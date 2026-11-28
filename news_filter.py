@@ -256,14 +256,18 @@ def fine_calendario() -> date:
 # Approssimazioni: bastano a capire se Yahoo DOVREBBE dare candele nuove.
 #  - "future" (oro e altri future CME, Globex): da domenica 18:00 a venerdì 17:00 di
 #    New York, con una pausa ogni giorno 17:00–18:00 ET; chiuso nei GIORNI_ORO_CHIUSI.
-#    Non conosce gli orari ridotti delle festività USA (es. Thanksgiving).
+#    Nelle festività USA si usa il calendario di Wall Street: chiuso tutto il giorno nei
+#    GIORNI_USA_CHIUSI (es. Thanksgiving: Yahoo non ha dati sui future) e fino alla
+#    chiusura anticipata nelle MEZZE_SEDUTE_USA (es. il giorno dopo: ultima candela 13:00 ET).
 #  - "usa" (indici e azioni): lunedì–venerdì 09:30–16:00 ET, esclusi GIORNI_USA_CHIUSI,
 #    e fino alla chiusura anticipata nelle MEZZE_SEDUTE_USA.
 def mercato_aperto(tipo: str, t: datetime) -> bool:
     et = t.astimezone(ET_TZ)
     d, ora, wd = et.date(), et.time(), et.weekday()
     if tipo == "future":
-        if d in GIORNI_ORO_CHIUSI or wd == 5:
+        if d in GIORNI_ORO_CHIUSI or d in GIORNI_USA_CHIUSI or wd == 5:
+            return False
+        if d in MEZZE_SEDUTE_USA and ora >= MEZZE_SEDUTE_USA[d]:
             return False
         if wd == 6:
             return ora >= time(18, 0)

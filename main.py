@@ -444,13 +444,21 @@ def job_resoconto():
 # ── Avvisi: dati Yahoo, calendario, battito ───────────────────────────────────
 DATI_FALLITI_DI_FILA = 3
 DATI_SILENZIO_MIN = 45
-ticker_in_errore: set = set()
+ticker_in_errore: set = set(avvisi.get("dati_assenti") or [])
 
 
 # Dati fermi: Yahoo risponde ma l'ultima candela non avanza. Avviso se, dalla chiusura
 # dell'ultima candela ricevuta, il mercato è rimasto aperto per più di DATI_FERMI_MIN minuti.
 DATI_FERMI_MIN = 120
-ticker_fermi: set = set()
+# Avvisi già inviati e non ancora rientrati: salvati nel file di stato, così un riavvio
+# o un deploy non li rimanda.
+ticker_fermi: set = set(avvisi.get("dati_fermi") or [])
+
+
+def _ricorda_avvisi_dati():
+    avvisi["dati_fermi"] = sorted(ticker_fermi)
+    avvisi["dati_assenti"] = sorted(ticker_in_errore)
+    salva_stato()
 
 
 def tipo_mercato(ticker):
@@ -479,6 +487,7 @@ def job_salute_dati():
             ore = (now - ultima).total_seconds() / 3600
             if aperto_min > DATI_FERMI_MIN and ticker not in ticker_fermi:
                 ticker_fermi.add(ticker)
+                _ricorda_avvisi_dati()
                 send_testo(f"⏸ <b>Dati fermi</b> per <code>{ticker}</code>: ultima candela chiusa "
                            f"{_descrivi_ora(ultima)} ({ore:.0f} ore fa), anche se il mercato dovrebbe "
                            f"essere aperto.\nYahoo risponde ma non aggiorna: le strategie su questo "
@@ -486,18 +495,21 @@ def job_salute_dati():
                            f"non conosce o un problema di Yahoo.")
             elif aperto_min <= DATI_FERMI_MIN and ticker in ticker_fermi:
                 ticker_fermi.discard(ticker)
+                _ricorda_avvisi_dati()
                 send_testo(f"✅ Dati di nuovo aggiornati per <code>{ticker}</code>")
         # ── download falliti
         fermo = s["fallimenti"] >= DATI_FALLITI_DI_FILA and (
             s["ultimo_ok"] is None or now - s["ultimo_ok"] > timedelta(minutes=DATI_SILENZIO_MIN))
         if fermo and ticker not in ticker_in_errore:
             ticker_in_errore.add(ticker)
+            _ricorda_avvisi_dati()
             quando = f"dalle {s['ultimo_ok']:%H:%M}" if s["ultimo_ok"] else "dall'avvio"
             send_testo(f"🚨 <b>Dati Yahoo non disponibili</b> per <code>{ticker}</code> {quando} "
                        f"({s['fallimenti']} tentativi falliti).\nUltimo errore: <code>{s['errore']}</code>\n"
                        f"Le strategie su questo strumento non possono dare segnali.")
         elif s["fallimenti"] == 0 and ticker in ticker_in_errore:
             ticker_in_errore.discard(ticker)
+            _ricorda_avvisi_dati()
             send_testo(f"✅ Dati Yahoo di nuovo disponibili per <code>{ticker}</code>")
 
 
