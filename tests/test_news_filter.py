@@ -31,3 +31,10 @@ def test_orari_usa():
 def test_minuti_di_mercato():
     # da venerdì 15:00 ET a lunedì 11:00 ET: venerdì 15:00–16:00 + lunedì 09:30–11:00 = 150 minuti
     assert nf.minuti_di_mercato("usa", _et(2026, 12, 4, 15, 0), _et(2026, 12, 7, 11, 0)) == 150
+
+
+def test_future_nei_giorni_festivi_usa():
+    assert not nf.mercato_aperto("future", _et(2026, 11, 26, 10, 0))     # Thanksgiving: niente dati
+    assert nf.mercato_aperto("future", _et(2026, 11, 27, 12, 0))         # giorno dopo, mattina
+    assert not nf.mercato_aperto("future", _et(2026, 11, 27, 13, 30))    # dopo la chiusura anticipata
+    assert not nf.mercato_aperto("future", _et(2026, 11, 27, 16, 0))
