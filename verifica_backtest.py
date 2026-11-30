@@ -113,21 +113,21 @@ def confronta(nome, live, back, dal=None):
 
 
 t0 = T.time()
-# 1) VWAP Reversal Oro: ai :02, :17, :32, :47 (come main.py), dati "5d"
+# 1) VWAP Reversal Oro: ai :12, :27, :42, :57 (come main.py: +10 min di ritardo Yahoo), dati "5d"
 g15 = dati("GC=F", "60d", "15m")
-live = replay("vwap", st.check_vwap_reversal_gold, g15, orari_ogni(g15, 15, 2), 4, max_righe=480)
+live = replay("vwap", st.check_vwap_reversal_gold, g15, orari_ogni(g15, 15, 12), 4, max_righe=480)
 confronta("VWAP REVERSAL ORO", live, backtest_segnali(bt.backtest_vwap_reversal_oro, "GC=F", "60d", "15m"))
 print(f"   ({T.time()-t0:.0f}s)")
 
 # 2) London Sweep: ogni 15 minuti tra 08:00 e 10:00 italiane
-live = replay("london", st.check_london_sweep_gold, g15, orari_ogni(g15, 15, 2), 12,
+live = replay("london", st.check_london_sweep_gold, g15, orari_ogni(g15, 15, 12), 12,
               finestra_job=lambda n: time(8, 0) <= n.time() <= time(10, 0), max_righe=300)
 confronta("LONDON SWEEP ORO", live, backtest_segnali(bt.backtest_london_sweep_oro, "GC=F", "60d", "15m"))
 print(f"   ({T.time()-t0:.0f}s)")
 
-# 3) Kumo Oro 4H: ogni ora ai :02 (come main.py), dati orari "2y"
+# 3) Kumo Oro 4H: ogni ora ai :12 (come main.py), dati orari "2y"
 g1h = dati("GC=F", "2y", "1h")
-live = replay("kumo_oro", st.check_kumo_gold_4h, g1h, orari_ogni(g1h, 60, 2), 12)
+live = replay("kumo_oro", st.check_kumo_gold_4h, g1h, orari_ogni(g1h, 60, 12), 12)
 back = backtest_segnali(bt.backtest_kumo_oro_4h, "GC=F", "2y", "1h")
 # Confronto per direzione e prezzo (l'orario registrato dal replay è l'ultima candela ORARIA)
 Lk = {(d, round(e, 2)): now for _, d, e, now in live}
