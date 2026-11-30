@@ -61,7 +61,7 @@ try:
         check_vwap_reversal_gold, check_london_sweep_gold,
         check_orb_sp500, check_kumo_gold_4h, check_kumo_nasdaq_1h,
         check_orb_ant, check_orb_cat, check_orb_avgo, analizza_pullback,
-        get_last_price, get_data, fmt, in_orario_et, ET_TZ, chiusura_intraday_et,
+        get_last_price, get_data, fmt, in_orario_et, ET_TZ, chiusura_intraday_et, misura_ritardo,
         ultimi_ingressi_azioni_et, SALUTE_DATI, TICKER_GOLD, TICKER_SP500, TICKER_NASDAQ,
         TICKER_ANT, TICKER_CAT, TICKER_AVGO,
     )
@@ -77,7 +77,7 @@ except Exception as e:
 
 try:
     from news_filter import (is_news_window, prossimo_sblocco, motivo_blocco, fine_calendario,
-                             minuti_di_mercato)
+                             minuti_di_mercato, mercato_aperto)
     logger.info("News filter importato OK")
 except Exception as e:
     logger.error(f"Errore import news_filter: {e}")
@@ -86,6 +86,7 @@ except Exception as e:
     def motivo_blocco(name=None): return None
     def fine_calendario(): return None
     def minuti_di_mercato(tipo, da, a, passo_min=5): return 0
+    def mercato_aperto(tipo, t): return False
 
 
 try:
@@ -104,6 +105,12 @@ try:
 except Exception as e:
     logger.error(f"Errore import registro: {e}")
     registro = None
+
+try:
+    import ritardi
+except Exception as e:
+    logger.error(f"Errore import ritardi: {e}")
+    ritardi = None
 
 
 # ── Logica bot ────────────────────────────────────────────────────────────────
@@ -435,7 +442,8 @@ def job_resoconto():
         return
     job_valuta_registro()
     try:
-        if send_testo(registro.riepilogo(7)):
+        extra = ritardi.blocco_resoconto(7) if ritardi is not None else ""
+        if send_testo(registro.riepilogo(7) + extra):
             logger.info("[registro] Resoconto settimanale inviato")
     except Exception as e:
         logger.error(f"[registro] Errore resoconto: {type(e).__name__}: {e}")
@@ -513,6 +521,32 @@ def job_salute_dati():
             send_testo(f"✅ Dati Yahoo di nuovo disponibili per <code>{ticker}</code>")
 
 
+# ── Ritardo dei dati Yahoo (misurato, nel resoconto del sabato) ──────────────
+def tickers_in_uso():
+    """Strumenti delle strategie attive o in solo registro (non quelle spente)."""
+    return sorted({SIGNAL_TICKER[n] for n in NOMI_STRATEGIE
+                   if n not in STRATEGIE_SPENTE and SIGNAL_TICKER.get(n)})
+
+
+def job_misura_ritardo():
+    """Ogni 30 minuti: per ogni strumento a mercato aperto (da almeno 20 minuti, per non
+    misurare la riapertura) registra il ritardo dell'ultima candela da 1 minuto."""
+    if ritardi is None:
+        return
+    now = datetime.now(ROME_TZ)
+    for ticker in tickers_in_uso():
+        tipo = tipo_mercato(ticker)
+        if not (mercato_aperto(tipo, now) and mercato_aperto(tipo, now - timedelta(minutes=20))):
+            continue
+        try:
+            minuti = misura_ritardo(ticker, now)
+            if minuti is not None:
+                ritardi.aggiungi(ticker, minuti, now)
+                logger.info(f"[ritardo] {ticker}: {minuti:.1f} min")
+        except Exception as e:
+            logger.warning(f"[ritardo] {ticker}: {type(e).__name__}: {e}")
+
+
 GIORNI_AVVISO_CALENDARIO = 60
 
 
@@ -567,16 +601,21 @@ try:
     # il segnale arriva subito, non fino a 15 minuti dopo come con un intervallo libero.
     # I 2 minuti lasciano a Yahoo il tempo di pubblicare la candela chiusa.
     QUARTI = "2,17,32,47"
-    _aggiungi_job(job_vwap_gold, "vwap_gold", "cron", minute=QUARTI)
-    _aggiungi_job(job_london_sweep, "london_sweep", "cron", minute=QUARTI)
+    # Oro: Yahoo pubblica il future COMEX (GC=F) con 10 minuti di ritardo (dichiarato da Yahoo
+    # e misurato il 30/11/2026). Con il controllo a :02 la candela appena chiusa non c'è ancora
+    # e il bot valuterebbe quella prima: per l'oro si controlla 12 minuti dopo la chiusura.
+    QUARTI_ORO = "12,27,42,57"
+    _aggiungi_job(job_vwap_gold, "vwap_gold", "cron", minute=QUARTI_ORO)
+    _aggiungi_job(job_london_sweep, "london_sweep", "cron", minute=QUARTI_ORO)
     _aggiungi_job(job_orb_sp500, "orb_sp500", "cron", minute=QUARTI)
     _aggiungi_job(job_orb_ant, "orb_ant", "cron", minute=QUARTI)
     _aggiungi_job(job_orb_cat, "orb_cat", "cron", minute=QUARTI)
     _aggiungi_job(job_orb_avgo, "orb_avgo", "cron", minute=QUARTI)
-    # Ogni ora ai :02: le candele 4H sono allineate in UTC, quindi in ora italiana si
+    # Ogni ora ai :12: le candele 4H sono allineate in UTC, quindi in ora italiana si
     # chiudono a orari diversi tra ora solare e legale. Controllando ogni ora il segnale
-    # arriva sempre ~2 minuti dopo la chiusura (la pausa di 12h evita doppioni).
-    _aggiungi_job(job_kumo_gold_4h, "kumo_gold_4h", "cron", minute=2)
+    # arriva sempre ~12 minuti dopo la chiusura (10 di ritardo dei dati Yahoo dell'oro + 2;
+    # la pausa di 12h evita doppioni).
+    _aggiungi_job(job_kumo_gold_4h, "kumo_gold_4h", "cron", minute=12)
     # Le candele orarie del Nasdaq iniziano alle :30 di New York
     _aggiungi_job(job_kumo_nasdaq, "kumo_nasdaq", "cron", minute=32)
     # Ritracciamento giornaliero: dopo la chiusura USA, in ora di New York (16:10 e 16:40 ET,
@@ -591,6 +630,7 @@ try:
     scheduler.add_job(job_valuta_registro, "cron", minute="8,38", id="registro_valuta")
     scheduler.add_job(job_resoconto, "cron", day_of_week="sat", hour=10, minute=7, id="resoconto")
     scheduler.add_job(job_salute_dati, "cron", minute="10,40", id="salute_dati")
+    scheduler.add_job(job_misura_ritardo, "cron", minute="20,50", id="misura_ritardo")
     scheduler.add_job(job_calendario, "cron", hour=9, minute=5, id="calendario")
     scheduler.add_job(job_battito, "interval", minutes=5, id="battito",
                       next_run_time=datetime.now(ROME_TZ))

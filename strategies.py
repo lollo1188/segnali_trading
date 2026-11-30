@@ -139,6 +139,24 @@ def get_data(ticker: str, period: str, interval: str) -> Optional[pd.DataFrame]:
         return None
 
 
+def misura_ritardo(ticker: str, ora: Optional[datetime] = None) -> Optional[float]:
+    """Minuti di ritardo dei dati Yahoo: ora attuale − fine dell'ultima candela da 1 minuto.
+    None se Yahoo non restituisce candele."""
+    try:
+        df = yf.Ticker(ticker).history(period="1d", interval="1m", auto_adjust=True)
+    except Exception as e:
+        logger.warning(f"Ritardo {ticker}: {type(e).__name__}")
+        return None
+    if df is None or len(df) == 0:
+        return None
+    ultima = df.index[-1]
+    if ultima.tzinfo is None:
+        ultima = ultima.tz_localize("UTC")
+    fine = ultima + pd.Timedelta(minutes=1)
+    ora = ora or datetime.now(ROME_TZ)
+    return max(0.0, (pd.Timestamp(ora) - fine).total_seconds() / 60)
+
+
 def get_last_price(ticker: str) -> Optional[float]:
     """Ultimo prezzo disponibile (candele da 1 minuto, poi 5), per misurare lo
     slittamento rispetto all'entry del segnale. None se non disponibile."""

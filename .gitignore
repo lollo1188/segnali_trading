@@ -5,3 +5,5 @@ stato.json.tmp
 registro.json
 registro.json.tmp
 .pytest_cache/
+ritardi.json
+ritardi.json.tmp

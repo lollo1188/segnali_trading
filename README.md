@@ -60,11 +60,11 @@ Le strategie USA (ORB, Kumo Nasdaq, ritracciamento) seguono l'**ora di New York*
 
 | Strategia | Orari possibili | Note |
 |-----------|-----------------|------|
-| VWAP Reversal Oro | ~08:15–21:45 | Controllo ogni 15 min; ultima candela 21:15 |
-| London Sweep Oro | ~08:30–10:00 | Solo long |
+| VWAP Reversal Oro | ~08:27–21:42 | Controllo ai :12/:27/:42/:57 (dati dell'oro ritardati di 10 min); ultima candela 21:15 |
+| London Sweep Oro | ~08:42–09:57 | Solo long |
 | ORB S&P500 | ~16:02–21:32 | Al massimo uno al giorno per direzione (può esserci un LONG e uno SHORT) |
 | ORB ANT / CAT / AVGO | ~16:00–20:30 | Come sopra |
-| Kumo Rider Oro 4H | ~2 minuti dopo la chiusura di una candela 4H (controllo ogni ora) | Raro: serve un incrocio Ichimoku |
+| Kumo Rider Oro 4H | ~12 minuti dopo la chiusura di una candela 4H (controllo ogni ora ai :12) | Raro: serve un incrocio Ichimoku |
 | Kumo Rider Nasdaq 1H | ~16:32, 17:32, 18:32, 19:32, 20:32, 21:32 (2 minuti dopo ogni candela oraria) | Raro |
 | Ritracciamento S&P500 / AVGO | ~22:10 e 22:40, lun–ven | Pochi segnali all'anno; promemoria serali finché la posizione teorica è aperta |
 
@@ -136,6 +136,18 @@ Se ci sono altre posizioni teoriche aperte (dal registro e dal ritracciamento), 
 - Il calcolo usa il rischio per trade e il limite totale delle variabili `RISCHIO_PER_TRADE` (default 1,5%) e `MAX_RISCHIO_TOTALE` (default 4%).
 - Gruppi che si muovono insieme: **oro** (VWAP, London Sweep, Kumo Oro) e **azionario USA** (ORB, Kumo Nasdaq, ritracciamento).
 - Sono posizioni **teoriche**: il bot non sa quali hai aperto davvero. Una posizione che ha appena toccato lo stop può risultare ancora aperta per al massimo 30 minuti.
+
+---
+
+## ⏱ Ritardo dei dati Yahoo (`ritardi.py`)
+
+Ogni 30 minuti, a mercato aperto, il bot scarica l'ultima candela da 1 minuto di ogni strumento in uso (strategie attive e in solo registro) e misura di quanti minuti è in ritardo. Le misure vanno in `ritardi.json` sul volume `/data` e nel **resoconto del sabato**:
+
+```
+⏱ Ritardo dati Yahoo (media | massimo, n. misure): GC=F 10,2 | 11,4 min (96) · ^GSPC 0,9 | 2,1 min (60) · ...
+```
+
+Il bot legge la candela appena chiusa solo se il ritardo è minore del margine dei controlli: 12 minuti per l'oro, 2 per gli altri strumenti. Senza scambi in un minuto la misura può risultare più alta di 1–2 minuti, quindi conta di più la media del massimo.
 
 ---
 
@@ -283,7 +295,8 @@ Su GitHub partono da soli a ogni pull request e a ogni push su `main` (`.github/
 ## 🧱 Limiti noti del bot
 
 - **Dati Yahoo Finance**, non il prezzo del CFD di Revolut. Per l'oro è il future, con prezzi diversi dallo spot: usa le distanze.
-- I controlli girano 2 minuti dopo la chiusura di ogni candela (:02, :17, :32, :47; Kumo Nasdaq ai :32). Se Yahoo pubblica i dati in ritardo (succede con i future come l'oro), il segnale può riferirsi alla candela precedente: il resoconto settimanale mostra il ritardo medio reale. Lo slittamento resta da controllare.
+- I controlli girano 2 minuti dopo la chiusura di ogni candela (:02, :17, :32, :47; Kumo Nasdaq ai :32), tranne l'oro: Yahoo pubblica il future COMEX con **10 minuti di ritardo** (dichiarato e misurato il 30/11/2026), quindi VWAP, London Sweep e Kumo Oro girano 12 minuti dopo la chiusura (:12, :27, :42, :57). Per lo stesso motivo il prezzo attuale usato per lo slittamento dell'oro è vecchio di circa 10 minuti: confrontalo con Revolut.
+- Yahoo dichiara 15–20 minuti di ritardo anche per alcune azioni (CAT 20, AVGO e ANT 15): se fosse vero, gli ORB su azioni leggerebbero la candela precedente. Il ritardo reale si misura (sezione sotto) prima di cambiare quei controlli.
 - Le varianti sperimentali dell'ORB e il backtest `azioni` usano ancora l'opening range delle 15:30 italiane: nelle settimane con ora legale sfasata simulano la candela sbagliata.
 - Festivi e mezze sedute di Wall Street sono bloccati dal filtro notizie solo se sono nel calendario di `news_filter.py` (oggi fino a fine 2027). Le strategie su azioni (6, 7, 8) controllano anche che la candela sia recente; le altre no, quindi con una data mancante possono proporre segnali su candele vecchie. Ignorali.
 - Il filtro notizie dipende da un calendario che aggiorni tu e non copre le notizie impreviste (vedi sezione dedicata).
