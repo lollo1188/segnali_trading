@@ -13,7 +13,7 @@ Bot di segnali semi-automatico per i CFD di Revolut. Gira H24 su Railway e ti ma
 | 3 | ORB S&P500 | S&P 500 | 15min | Breakout della prima candela USA (09:30 New York, di solito 15:30 italiane) + VWAP + EMA20 + RSI | 15:45–21:45 |
 | 4 | Kumo Rider Oro | Oro | 4H (swing) | Ichimoku 9/26/52 + RSI | sempre |
 | 5 | Kumo Rider Nasdaq | Nasdaq 100 | 1H (swing) | Ichimoku 9/26/52 + RSI | 15:30–21:00 |
-| 6 | ORB Anthropic | ANT (Nasdaq) | 15min | ORB adattata a un titolo singolo | 16:00–20:30 |
+| 6 | ORB Anthropic PBC | ANT (Nasdaq) | 15min | ORB adattata a un titolo singolo | 16:00–20:30 |
 | 7 | ORB Caterpillar | CAT (NYSE) | 15min | ORB adattata a un titolo singolo | 16:00–20:30 |
 | 8 | ORB Broadcom | AVGO (Nasdaq) | 15min | ORB adattata a un titolo singolo | 16:00–20:30 |
 | 9 | Ritracciamento S&P500 | S&P 500 | Giornaliero | RSI(2) < 10 sopra media 200gg, solo long | Controllo ~22:10 |
@@ -92,7 +92,7 @@ Le finestre sono definite in **ora di New York** e convertite in ora italiana pe
 - Chiusure USA 2026-2027 complete (fonte NYSE); mezze sedute: 27/11/2026, 24/12/2026, 26/11/2027
 - Utili Broadcom: reazione del titolo il 10/12/2026 (risultati il 9/12 dopo la chiusura)
 - Utili Caterpillar: 28/1/2027 prima dell'apertura (reazione lo stesso giorno)
-- **Da completare**: utili di Anthropic; calendario 2028
+- **Da completare**: utili di Anthropic PBC; calendario 2028
 
 **Ripresa dei controlli:** se un controllo viene saltato per una notizia e il blocco finisce entro 2 ore, il bot lo ripete un minuto dopo la fine del blocco, così la candela non va persa. Per blocchi lunghi (festivi, giorno degli utili) non ripete.
 

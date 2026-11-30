@@ -240,7 +240,7 @@ def send_startup_message(spente=None, nota_stato="", ombra=None):
         f"3️⃣ ORB S&amp;P500 15min (backtest: positivo ma su 60 giorni)\n"
         f"4️⃣ Kumo Rider Oro 4H swing (backtest: in perdita)\n"
         f"5️⃣ Kumo Rider Nasdaq 1H swing (backtest: in perdita)\n"
-        f"6️⃣ ORB Anthropic ANT 15min (sperimentale, senza backtest)\n"
+        f"6️⃣ ORB Anthropic PBC (ANT) 15min (sperimentale, senza backtest)\n"
         f"7️⃣ ORB Caterpillar CAT 15min (non validata)\n"
         f"8️⃣ ORB Broadcom AVGO 15min (non validata)\n"
         f"9️⃣ Ritracciamento S&amp;P500 giornaliero (solo long, demo)\n"

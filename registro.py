@@ -45,7 +45,7 @@ INTERVALLO = {"vwap_gold": "15m", "london_sweep": "15m", "orb_sp500": "15m",
               "orb_ant": "15m", "orb_cat": "15m", "orb_avgo": "15m",
               "kumo_gold_4h": "1h", "kumo_nasdaq": "1h"}
 NOMI = {"vwap_gold": "VWAP Reversal Oro", "london_sweep": "London Sweep Oro",
-        "orb_sp500": "ORB S&amp;P500", "orb_ant": "ORB ANT", "orb_cat": "ORB CAT",
+        "orb_sp500": "ORB S&amp;P500", "orb_ant": "ORB Anthropic PBC", "orb_cat": "ORB CAT",
         "orb_avgo": "ORB AVGO", "kumo_gold_4h": "Kumo Oro 4H", "kumo_nasdaq": "Kumo Nasdaq 1H"}
 STRATEGIE_USA_INTRADAY = {"orb_sp500", "orb_ant", "orb_cat", "orb_avgo"}
 GIORNI_SWING = 14
