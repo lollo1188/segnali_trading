@@ -207,7 +207,7 @@ Il bot confronta l'entry con l'ultimo prezzo disponibile al momento dell'invio:
 
 ### ⚠️ Oro: prezzi del future, non dello spot
 
-Le strategie sull'oro (1, 2, 4) leggono il **future COMEX** (`GC=F`), mentre il CFD oro di Revolut segue lo **spot** (XAU/USD). I due prezzi differiscono di solito di **decine di dollari**, quindi entry, stop e target del messaggio **non sono i livelli da inserire su Revolut**. I messaggi sull'oro lo segnalano: usa la riga **Distanze dall'entry** e applicala al tuo prezzo d'ingresso su Revolut (es. LONG entrato a 2620,50 con distanza stop −11,60 → stop a 2608,90). Le distanze sono quasi identiche tra future e spot.
+Le strategie sull'oro (1, 2, 4) leggono il **future COMEX** (`GC=F`), mentre il CFD oro di Revolut segue lo **spot** (XAU/USD). I due prezzi differiscono di solito di **decine di dollari**, quindi entry, stop e target del messaggio **non sono i livelli da inserire su Revolut**. I messaggi sull'oro lo segnalano: usa le **distanze** scritte accanto a stop e target (ripetute nella riga "⚠️ Oro") e applicale al tuo prezzo d'ingresso su Revolut (es. LONG entrato a 2620,50 con distanza stop −11,60 → stop a 2608,90). Le distanze sono quasi identiche tra future e spot.
 
 ---
 
