@@ -249,7 +249,7 @@ GRUPPO = {"vwap_gold": "oro", "london_sweep": "oro", "kumo_gold_4h": "oro",
           "orb_cat": "azionario USA", "orb_avgo": "azionario USA",
           "pullback_sp500": "azionario USA", "pullback_avgo": "azionario USA"}
 NOME_BREVE = {"vwap_gold": "VWAP Oro", "london_sweep": "London Sweep", "kumo_gold_4h": "Kumo Oro",
-              "orb_sp500": "ORB S&amp;P500", "kumo_nasdaq": "Kumo Nasdaq", "orb_ant": "ORB ANT",
+              "orb_sp500": "ORB S&amp;P500", "kumo_nasdaq": "Kumo Nasdaq", "orb_ant": "ORB Anthropic PBC",
               "orb_cat": "ORB CAT", "orb_avgo": "ORB AVGO",
               "pullback_sp500": "Ritracciamento S&amp;P500", "pullback_avgo": "Ritracciamento AVGO"}
 
@@ -354,7 +354,7 @@ def _job_orb_azione(name, label, fn):
 
 
 def job_orb_ant():
-    _job_orb_azione("orb_ant", "Anthropic (ANT)", check_orb_ant)
+    _job_orb_azione("orb_ant", "Anthropic PBC (ANT)", check_orb_ant)
 
 
 def job_orb_cat():

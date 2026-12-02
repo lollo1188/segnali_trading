@@ -5,7 +5,7 @@ STRATEGIE DI TRADING
 3. ORB S&P500 15min — intraday (backtest 60 giorni: PF 1,40 su 59 trade, campione piccolo)
 4. Kumo Rider Oro 4H — swing overnight OK (backtest 2 anni: PF 0,83 su 10 trade)
 5. Kumo Rider Nasdaq 1H — swing overnight OK (backtest 2 anni: 5 trade, tutti in perdita)
-6. ORB Anthropic ANT 15min — intraday (SPERIMENTALE: storico troppo breve per un backtest)
+6. ORB Anthropic PBC (ANT) 15min — intraday (SPERIMENTALE: storico troppo breve per un backtest)
 7. ORB Caterpillar CAT 15min — intraday (non validata: usa backtest.py azioni)
 8. ORB Broadcom AVGO 15min — intraday (non validata: usa backtest.py azioni)
 9-10. Ritracciamento nel trend giornaliero S&P 500 e AVGO — solo long
@@ -39,7 +39,7 @@ ET_TZ = pytz.timezone("America/New_York")
 TICKER_GOLD = "GC=F"   # future COMEX: su Revolut l'oro è SPOT, i prezzi differiscono (vedi notifier)
 TICKER_SP500 = "^GSPC"
 TICKER_NASDAQ = "^NDX"
-TICKER_ANT = os.environ.get("TICKER_ANT", "ANT")     # Anthropic, Nasdaq (da giovedì 19/11/2026)
+TICKER_ANT = os.environ.get("TICKER_ANT", "ANT")     # Anthropic PBC, Nasdaq (da giovedì 19/11/2026)
 TICKER_CAT = os.environ.get("TICKER_CAT", "CAT")     # Caterpillar, NYSE
 TICKER_AVGO = os.environ.get("TICKER_AVGO", "AVGO")  # Broadcom, Nasdaq
 
@@ -823,7 +823,7 @@ def _check_orb_azione(ticker: str, nome: str, asset: str, short_ok: bool,
 
 def check_orb_ant() -> Optional[dict]:
     return _check_orb_azione(
-        TICKER_ANT, "ORB ANTHROPIC (ANT)", "Anthropic (ANT)", ANT_ABILITA_SHORT, 0.05,
+        TICKER_ANT, "ORB ANTHROPIC PBC (ANT)", "Anthropic PBC (ANT)", ANT_ABILITA_SHORT, 0.05,
         "⚠️ Titolo IPO recente: gap e volatilità elevati, strategia NON testata")
 
 

@@ -13,7 +13,7 @@ Bot di segnali semi-automatico per i CFD di Revolut. Gira H24 su Railway e ti ma
 | 3 | ORB S&P500 | S&P 500 | 15min | Breakout della prima candela USA (09:30 New York, di solito 15:30 italiane) + VWAP + EMA20 + RSI | 15:45–21:45 |
 | 4 | Kumo Rider Oro | Oro | 4H (swing) | Ichimoku 9/26/52 + RSI | sempre |
 | 5 | Kumo Rider Nasdaq | Nasdaq 100 | 1H (swing) | Ichimoku 9/26/52 + RSI | 15:30–21:00 |
-| 6 | ORB Anthropic | ANT (Nasdaq) | 15min | ORB adattata a un titolo singolo | 16:00–20:30 |
+| 6 | ORB Anthropic PBC | ANT (Nasdaq) | 15min | ORB adattata a un titolo singolo | 16:00–20:30 |
 | 7 | ORB Caterpillar | CAT (NYSE) | 15min | ORB adattata a un titolo singolo | 16:00–20:30 |
 | 8 | ORB Broadcom | AVGO (Nasdaq) | 15min | ORB adattata a un titolo singolo | 16:00–20:30 |
 | 9 | Ritracciamento S&P500 | S&P 500 | Giornaliero | RSI(2) < 10 sopra media 200gg, solo long | Controllo ~22:10 |
@@ -92,7 +92,7 @@ Le finestre sono definite in **ora di New York** e convertite in ora italiana pe
 - Chiusure USA 2026-2027 complete (fonte NYSE); mezze sedute: 27/11/2026, 24/12/2026, 26/11/2027
 - Utili Broadcom: reazione del titolo il 10/12/2026 (risultati il 9/12 dopo la chiusura)
 - Utili Caterpillar: 28/1/2027 prima dell'apertura (reazione lo stesso giorno)
-- **Da completare**: utili di Anthropic; calendario 2028
+- **Da completare**: utili di Anthropic PBC; calendario 2028
 
 **Ripresa dei controlli:** se un controllo viene saltato per una notizia e il blocco finisce entro 2 ore, il bot lo ripete un minuto dopo la fine del blocco, così la candela non va persa. Per blocchi lunghi (festivi, giorno degli utili) non ripete.
 
@@ -167,37 +167,28 @@ Il bot ti scrive su Telegram quando:
 Esempio di segnale ORB:
 
 ```
-🟢 ORB S&P500
-━━━━━━━━━━━━━━━━━━━━
-📊 Asset: S&P 500
-⏱ TF: 15min
-🕯 Candela: 16:15–16:30 CET
-🎯 Entry: 7277.96
-🛑 Stop: 7152.66
-✅ Target: 7591.21
-📐 R:R: 1:2.5
-📏 Distanze dall'entry: stop -125.30 | TP1 +187.95 | target +313.25
-━━━━━━━━━━━━━━━━━━━━
-⏱ SLITTAMENTO: +17.04 pt (+0.23%) — 🟡 Slittamento moderato
-Prezzo ora 7295.00 vs entry 7277.96 (14% del rischio contro di te)
-📐 R:R entrando ora: 1:2.1 (stop e target del segnale)
-🔁 Stesse distanze dal prezzo ora → Stop 7169.70 | TP1 7482.95 | Target 7608.25
-ℹ️ Prezzo Yahoo: confrontalo con quello su Revolut
-━━━━━━━━━━━━━━━━━━━━
-📝 Breakout OR high 7260.17 | Sopra VWAP | TP1 7465.91 → sposta SL a BE | Chiudi entro 21:45
-⏱ INTRADAY — chiudi entro le 21:45 (ora italiana)
-⚠️ Rischia max 1.5% capitale
-🕐 Inviato 23/11 16:32
+🟢 LONG · ORB S&P500
+S&P 500 · 15min · candela 16:15–16:30
+▶️ ENTRA      7277.96
+🛑 STOP       7152.66  -125.30
+🎯 TP1        7465.91  +187.95
+✅ TARGET     7591.21  +313.25
+R:R 1:2.5 · a TP1 stop a pareggio · chiudi entro le 21:45
+
+🟡 Ora 7295.00 (+17.04, 14% del rischio contro di te): slittamento moderato · R:R ora 1:2.1
+↪️ Entrando ora: stop 7169.70 · TP1 7482.95 · target 7608.25
+📝 Breakout OR high 7260.17 · Sopra VWAP
+Rischio max 1,5% · prezzi Yahoo: confronta con Revolut · 23/11 16:32
 ```
 
 ### Come si legge
 
-- **Candela**: la candela su cui il bot ha deciso. L'entry è la chiusura di quella candela.
-- **Entry / Stop / Target**: livelli teorici calcolati sui dati di Yahoo Finance.
-- **R:R**: rapporto rischio/rendimento del segnale. È un testo calcolato con stop e target originali.
-- **Distanze dall'entry**: stop e target come differenza dal prezzo d'ingresso. Applicale al prezzo che vedi su Revolut quando i prezzi non coincidono.
-- **Inviato**: ora di invio, non della candela. Più è lontana dalla candela, più il segnale è vecchio.
-- **TP1 → sposta SL a BE** (solo ORB): arrivato a TP1, porta lo stop sul prezzo d'ingresso.
+- **Prima riga**: direzione (🟢 LONG / 🔴 SHORT) e strategia. Sotto: strumento, timeframe e candela su cui il bot ha deciso (l'entrata è la chiusura di quella candela).
+- **Riquadro dei livelli**: entrata, stop, TP1 (solo ORB) e target, ognuno con la **distanza dall'entrata**. Le distanze servono quando il prezzo di Revolut non coincide con quello di Yahoo (sempre per l'oro: vedi sotto).
+- **R:R** e regole di gestione: "a TP1 stop a pareggio" (solo ORB), orario di chiusura per le intraday o "swing, può restare aperto la notte".
+- **Riga "Ora"**: prezzo al momento dell'invio e slittamento (vedi sotto). Se lo slittamento supera il 10% del rischio compare anche "Entrando ora" con stop e target ricalcolati alle stesse distanze.
+- **📝 Nota**: le condizioni che hanno fatto scattare il segnale.
+- **Ultima riga**: promemoria del rischio e ora di invio. Più è lontana dalla candela, più il segnale è vecchio.
 
 ### Lo slittamento
 
@@ -210,13 +201,13 @@ Il bot confronta l'entry con l'ultimo prezzo disponibile al momento dell'invio:
 | 🔴 Forte | Oltre il 25%: meglio aspettare |
 | ⛔ Non entrare | Stop o target già superati, oppure R:R sceso sotto 1 |
 
-"Contro di te" vuol dire che entreresti a un prezzo peggiore di quello del segnale; "a tuo favore" il contrario. Il blocco mostra anche il **R:R entrando ora** (con stop e target originali) e i livelli **ricalcolati con le stesse distanze** dal prezzo attuale. Se il prezzo attuale non è disponibile, il blocco viene omesso.
+"Contro di te" vuol dire che entreresti a un prezzo peggiore di quello del segnale; "a tuo favore" il contrario. La riga mostra anche il **R:R entrando ora** (con stop e target originali) e, se lo slittamento supera il 10%, i livelli **ricalcolati con le stesse distanze** dal prezzo attuale. Se il prezzo attuale non è disponibile, il blocco viene omesso.
 
 > ℹ️ Il prezzo usato è quello di **Yahoo Finance**, non quello di Revolut. I CFD di Revolut hanno un prezzo e uno spread propri: confronta sempre con l'app prima di entrare.
 
 ### ⚠️ Oro: prezzi del future, non dello spot
 
-Le strategie sull'oro (1, 2, 4) leggono il **future COMEX** (`GC=F`), mentre il CFD oro di Revolut segue lo **spot** (XAU/USD). I due prezzi differiscono di solito di **decine di dollari**, quindi entry, stop e target del messaggio **non sono i livelli da inserire su Revolut**. I messaggi sull'oro lo segnalano: usa la riga **Distanze dall'entry** e applicala al tuo prezzo d'ingresso su Revolut (es. LONG entrato a 2620,50 con distanza stop −11,60 → stop a 2608,90). Le distanze sono quasi identiche tra future e spot.
+Le strategie sull'oro (1, 2, 4) leggono il **future COMEX** (`GC=F`), mentre il CFD oro di Revolut segue lo **spot** (XAU/USD). I due prezzi differiscono di solito di **decine di dollari**, quindi entry, stop e target del messaggio **non sono i livelli da inserire su Revolut**. I messaggi sull'oro lo segnalano: usa le **distanze** scritte accanto a stop e target (ripetute nella riga "⚠️ Oro") e applicale al tuo prezzo d'ingresso su Revolut (es. LONG entrato a 2620,50 con distanza stop −11,60 → stop a 2608,90). Le distanze sono quasi identiche tra future e spot.
 
 ---
 
