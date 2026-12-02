@@ -94,7 +94,34 @@ def test_messaggio_mostra_il_rischio(bot, monkeypatch):
            "entry": "100.00", "sl": "99.00", "tp": "102.50", "rr": "1:2.5",
            "rischio_aperti": "📂 <b>Già aperti (teorici):</b> Kumo Nasdaq LONG\n"}
     notifier.send_telegram(sig)
-    assert "Già aperti" in testi[0] and "Distanze dall'entry" in testi[0]
+    assert "Già aperti" in testi[0]
+    assert "🔴 <b>SHORT</b>" not in testi[0] and "🟢 <b>LONG</b> · <b>ORB S&amp;P500</b>" in testi[0]
+    assert "🛑 STOP" in testi[0] and "✅ TARGET" in testi[0] and "<pre>" in testi[0]
+
+
+def test_messaggio_compatto(monkeypatch):
+    """Livelli in un riquadro con le distanze, nota senza ripetizioni, avviso oro e slittamento."""
+    import notifier
+    testi = []
+    monkeypatch.setattr(notifier, "_send", lambda t: testi.append(t) or True)
+    notifier.send_telegram({"strategia": "🟢 ORB S&amp;P500", "asset": "S&amp;P 500", "timeframe": "15min",
+                            "direzione": "LONG", "entry": "100.00", "sl": "98.00", "tp": "105.00", "tp1": "103.00",
+                            "rr": "1:2.5", "chiudi_entro": "18:45", "prezzo_attuale": "100.60",
+                            "note": "Breakout OR high 99.50 | Sopra VWAP | TP1 103.00 → sposta SL a BE | Chiudi entro 18:45"})
+    t = testi[0]
+    import re
+    assert re.search(r"🛑 STOP +98\.00  -2\.00", t) and re.search(r"🎯 TP1 +103\.00  \+3\.00", t)
+    assert re.search(r"✅ TARGET +105\.00  \+5\.00", t)
+    assert "chiudi entro le 18:45" in t and "a TP1 stop a pareggio" in t
+    assert "📝 Breakout OR high 99.50 · Sopra VWAP\n" in t                 # TP1 e chiusura non ripetuti
+    assert "🔴 Ora <code>100.60</code>" in t and "30% del rischio contro di te" in t   # 0,60/2 = 30%: forte
+    assert "↪️ Entrando ora: stop <code>98.60</code>" in t
+    notifier.send_telegram({"strategia": "🟡 VWAP REVERSAL ORO", "asset": "Oro (future COMEX GC)", "prezzi_future": True,
+                            "timeframe": "15min", "direzione": "SHORT", "entry": "3650.00", "sl": "3661.60",
+                            "tp": "3628.80", "rr": "~1.8:1", "prezzo_attuale": "3700.00", "note": ""})
+    t = testi[1]
+    assert "🔴 <b>SHORT</b>" in t and "Usa le distanze dal tuo ingresso: stop +11.60 · target -21.20" in t
+    assert "⛔ <b>NON ENTRARE</b>" in t and "📝" not in t
 
 
 def _fermo(bot, ticker, ultima, ora):

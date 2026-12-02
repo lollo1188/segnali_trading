@@ -29,127 +29,128 @@ def send_testo(text: str) -> bool:
     return _send(text)
 
 
-def _blocco_slittamento(signal: dict) -> str:
-    """Confronta il prezzo attuale con l'entry del segnale ed evidenzia lo slittamento.
-    Serve 'prezzo_attuale' nel segnale; se manca, il blocco viene omesso."""
+def _num(x: float) -> str:
+    return f"{x:.2f}"
+
+
+def _livelli(signal: dict):
+    """(entry, sl, tp1 | None, tp, is_long) dal segnale, o None se mancano dati."""
     try:
-        px    = float(signal["prezzo_attuale"])
-        entry = float(signal["entry"])
-        sl    = float(signal["sl"])
-        tp    = float(signal["tp"])
+        entry, sl, tp = float(signal["entry"]), float(signal["sl"]), float(signal["tp"])
     except (KeyError, TypeError, ValueError):
-        return ""
+        return None
     tp1 = None
     try:
         if signal.get("tp1"):
             tp1 = float(signal["tp1"])
-    except ValueError:
+    except (TypeError, ValueError):
         pass
+    return entry, sl, tp1, tp, signal.get("direzione") == "LONG"
 
-    is_long = signal.get("direzione") == "LONG"
+
+def _blocco_livelli(signal: dict) -> str:
+    """Riquadro con entrata, stop e target ben allineati: livello e distanza dall'entrata."""
+    lv = _livelli(signal)
+    if lv is None:
+        return ""
+    entry, sl, tp1, tp, _ = lv
+    righe = [f"▶️ ENTRA   {_num(entry):>10}",
+             f"🛑 STOP    {_num(sl):>10}  {sl - entry:+.2f}"]
+    if tp1 is not None:
+        righe.append(f"🎯 TP1     {_num(tp1):>10}  {tp1 - entry:+.2f}")
+    righe.append(f"✅ TARGET  {_num(tp):>10}  {tp - entry:+.2f}")
+    return "<pre>" + "\n".join(righe) + "</pre>\n"
+
+
+def _blocco_slittamento(signal: dict) -> str:
+    """Prezzo al momento dell'invio rispetto all'entrata, in una o due righe.
+    Serve 'prezzo_attuale' nel segnale; se manca, il blocco viene omesso."""
+    lv = _livelli(signal)
+    try:
+        px = float(signal["prezzo_attuale"])
+    except (KeyError, TypeError, ValueError):
+        return ""
+    if lv is None:
+        return ""
+    entry, sl, tp1, tp, is_long = lv
     rischio = abs(entry - sl)
     if rischio == 0:
         return ""
-
-    slip    = px - entry                       # + = prezzo salito
+    slip = px - entry                          # + = prezzo salito
     adverso = slip if is_long else -slip       # + = entrata peggiore di quella del segnale
-    perc    = adverso / rischio * 100          # slittamento in % del rischio
+    perc = adverso / rischio * 100             # slittamento in % del rischio
     scaduto = (px <= sl or px >= tp) if is_long else (px >= sl or px <= tp)
     rischio_ora = abs(px - sl)
     rr_ora = abs(tp - px) / rischio_ora if rischio_ora > 0 else 0.0
-
     if scaduto or rr_ora < 1.0:
-        verdetto = "⛔ <b>NON ENTRARE</b> — segnale scaduto"
-    elif perc > 25:
-        verdetto = "🔴 <b>Slittamento forte</b> — meglio aspettare"
+        return (f"⛔ <b>NON ENTRARE</b>: prezzo ora <code>{_num(px)}</code>, "
+                + ("stop o target già superati" if scaduto else f"R:R entrando ora 1:{rr_ora:.1f}") + "\n")
+    if perc > 25:
+        icona, giudizio = "🔴", "forte, meglio aspettare"
     elif perc > 10:
-        verdetto = "🟡 <b>Slittamento moderato</b>"
+        icona, giudizio = "🟡", "moderato"
     else:
-        verdetto = "🟢 <b>Slittamento trascurabile</b>"
+        icona, giudizio = "🟢", "trascurabile"
     lato = "contro di te" if adverso > 0 else "a tuo favore"
-
-    if scaduto:
-        # Stop o target già superati: R:R e livelli ricalcolati non avrebbero senso
-        return (
-            f"⏱ <b>SLITTAMENTO:</b> {slip:+.2f} pt ({slip / entry * 100:+.2f}%) — {verdetto}\n"
-            f"Prezzo ora <code>{px:.2f}</code> ha già superato lo stop o il target "
-            f"(entry <code>{entry:.2f}</code>)\n"
-            f"━━━━━━━━━━━━━━━━━━━━\n"
-        )
-
-    d_sl = sl - entry
-    d_tp = tp - entry
-    ricalcolo = f"Stop <code>{px + d_sl:.2f}</code>"
-    if tp1 is not None:
-        ricalcolo += f" | TP1 <code>{px + (tp1 - entry):.2f}</code>"
-    ricalcolo += f" | Target <code>{px + d_tp:.2f}</code>"
-
-    return (
-        f"⏱ <b>SLITTAMENTO:</b> {slip:+.2f} pt ({slip / entry * 100:+.2f}%) — {verdetto}\n"
-        f"Prezzo ora <code>{px:.2f}</code> vs entry <code>{entry:.2f}</code> "
-        f"({abs(perc):.0f}% del rischio {lato})\n"
-        f"📐 R:R entrando ora: 1:{rr_ora:.1f} (stop e target del segnale)\n"
-        f"🔁 Stesse distanze dal prezzo ora → {ricalcolo}\n"
-        f"ℹ️ Prezzo Yahoo: confrontalo con quello su Revolut\n"
-        f"━━━━━━━━━━━━━━━━━━━━\n"
-    )
-
-
-def _blocco_distanze(signal: dict) -> str:
-    """Stop e target come DISTANZA dall'entry. Servono quando il prezzo del bot non
-    coincide con quello di Revolut (es. oro: il bot legge il future, Revolut lo spot)."""
-    try:
-        entry = float(signal["entry"])
-        sl    = float(signal["sl"])
-        tp    = float(signal["tp"])
-    except (KeyError, TypeError, ValueError):
-        return ""
-    is_long = signal.get("direzione") == "LONG"
-    parti = [f"stop <code>{sl - entry:+.2f}</code>"]
-    try:
-        if signal.get("tp1"):
-            parti.append(f"TP1 <code>{float(signal['tp1']) - entry:+.2f}</code>")
-    except ValueError:
-        pass
-    parti.append(f"target <code>{tp - entry:+.2f}</code>")
-    riga = f"📏 <b>Distanze dall'entry:</b> {' | '.join(parti)}\n"
-    if signal.get("prezzi_future"):
-        riga += (
-            "⚠️ <b>Prezzi del future COMEX</b>, non dello spot di Revolut: possono differire "
-            "di decine di $. <b>Su Revolut usa le distanze</b> dal tuo prezzo d'ingresso "
-            f"(es. stop = ingresso {'−' if is_long else '+'} {abs(sl - entry):.2f}).\n"
-        )
+    riga = (f"{icona} Ora <code>{_num(px)}</code> ({slip:+.2f}, {abs(perc):.0f}% del rischio {lato}): "
+            f"slittamento {giudizio} · R:R ora 1:{rr_ora:.1f}\n")
+    if perc > 10:                              # livelli ricalcolati solo se servono davvero
+        nuovi = [f"stop <code>{_num(px + sl - entry)}</code>"]
+        if tp1 is not None:
+            nuovi.append(f"TP1 <code>{_num(px + tp1 - entry)}</code>")
+        nuovi.append(f"target <code>{_num(px + tp - entry)}</code>")
+        riga += f"↪️ Entrando ora: {' · '.join(nuovi)}\n"
     return riga
 
 
+def _nota_breve(nota: str) -> str:
+    """Toglie dalla nota della strategia ciò che il messaggio mostra già altrove."""
+    parti = [p.strip() for p in (nota or "").split("|")]
+    tieni = [p for p in parti if p and not p.startswith(("TP1 ", "Chiudi entro"))]
+    return " · ".join(tieni)
+
+
 def send_telegram(signal: dict) -> bool:
-    now  = datetime.now(ROME_TZ).strftime("%d/%m %H:%M")
-    chiudi = signal.get("chiudi_entro", "21:45")
-    overnight = "⏰ <b>SWING — può restare overnight</b>" if "4H" in signal.get("timeframe","") or "1H" in signal.get("timeframe","") else f"⏱ <b>INTRADAY — chiudi entro le {chiudi} (ora italiana)</b>"
+    now = datetime.now(ROME_TZ).strftime("%d/%m %H:%M")
+    lv = _livelli(signal)
+    is_long = signal.get("direzione") == "LONG"
+    tf = signal.get("timeframe", "")
+    swing = "4H" in tf or "1H" in tf
 
-    # Orario della candela su cui si basa il segnale (es. "16:15–16:30 CET").
-    # Se la strategia non lo fornisce, la riga viene omessa.
-    candela = signal.get("candela")
-    riga_candela = f"🕯 <b>Candela:</b> {candela}\n" if candela else ""
+    # Titolo: direzione ben visibile + nome della strategia (senza l'emoji iniziale)
+    nome = signal.get("strategia", "")
+    if nome[:1] and not nome[:1].isalnum():
+        nome = nome.split(" ", 1)[-1]
+    direzione = "🟢 <b>LONG</b>" if is_long else "🔴 <b>SHORT</b>"
+    sotto = " · ".join(x for x in (signal.get("asset", ""), tf.replace(" (swing)", ""),
+                                  f"candela {signal['candela'].replace(' CET', '')}" if signal.get("candela") else "")
+                       if x)
 
+    # Riga di gestione sotto i livelli
+    gestione = [f"R:R {signal['rr']}"] if signal.get("rr") else []
+    if signal.get("tp1"):
+        gestione.append("a TP1 stop a pareggio")
+    gestione.append("swing, può restare aperto la notte" if swing
+                    else f"chiudi entro le {signal.get('chiudi_entro', '21:45')}")
+
+    avviso_oro = ""
+    if signal.get("prezzi_future") and lv is not None:
+        entry, sl, _, tp, _ = lv
+        avviso_oro = (f"⚠️ <b>Oro: prezzi del future</b>, non di Revolut. Usa le distanze dal tuo "
+                      f"ingresso: stop {sl - entry:+.2f} · target {tp - entry:+.2f}\n")
+
+    nota = _nota_breve(signal.get("note", ""))
     msg = (
-        f"<b>{signal['strategia']}</b>\n"
-        f"━━━━━━━━━━━━━━━━━━━━\n"
-        f"📊 <b>Asset:</b> {signal['asset']}\n"
-        f"⏱ <b>TF:</b> {signal['timeframe']}\n"
-        f"{riga_candela}"
-        f"🎯 <b>Entry:</b> <code>{signal['entry']}</code>\n"
-        f"🛑 <b>Stop:</b>  <code>{signal['sl']}</code>\n"
-        f"✅ <b>Target:</b> <code>{signal['tp']}</code>\n"
-        f"📐 <b>R:R:</b> {signal['rr']}\n"
-        f"{_blocco_distanze(signal)}"
-        f"{signal.get('rischio_aperti', '')}"
-        f"━━━━━━━━━━━━━━━━━━━━\n"
+        f"{direzione} · <b>{nome}</b>\n"
+        f"{sotto}\n"
+        f"{_blocco_livelli(signal)}"
+        f"{' · '.join(gestione)}\n"
+        f"{avviso_oro}"
+        f"\n"
         f"{_blocco_slittamento(signal)}"
-        f"📝 {signal.get('note','')}\n\n"
-        f"{overnight}\n"
-        f"⚠️ <b>Rischia max 1.5% capitale</b>\n"
-        f"🕐 Inviato {now}"
+        f"{signal.get('rischio_aperti', '')}"
+        + (f"📝 {nota}\n" if nota else "")
+        + f"<i>Rischio max 1,5% · prezzi Yahoo: confronta con Revolut · {now}</i>"
     )
     return _send(msg)
 

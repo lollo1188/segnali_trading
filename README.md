@@ -167,37 +167,28 @@ Il bot ti scrive su Telegram quando:
 Esempio di segnale ORB:
 
 ```
-🟢 ORB S&P500
-━━━━━━━━━━━━━━━━━━━━
-📊 Asset: S&P 500
-⏱ TF: 15min
-🕯 Candela: 16:15–16:30 CET
-🎯 Entry: 7277.96
-🛑 Stop: 7152.66
-✅ Target: 7591.21
-📐 R:R: 1:2.5
-📏 Distanze dall'entry: stop -125.30 | TP1 +187.95 | target +313.25
-━━━━━━━━━━━━━━━━━━━━
-⏱ SLITTAMENTO: +17.04 pt (+0.23%) — 🟡 Slittamento moderato
-Prezzo ora 7295.00 vs entry 7277.96 (14% del rischio contro di te)
-📐 R:R entrando ora: 1:2.1 (stop e target del segnale)
-🔁 Stesse distanze dal prezzo ora → Stop 7169.70 | TP1 7482.95 | Target 7608.25
-ℹ️ Prezzo Yahoo: confrontalo con quello su Revolut
-━━━━━━━━━━━━━━━━━━━━
-📝 Breakout OR high 7260.17 | Sopra VWAP | TP1 7465.91 → sposta SL a BE | Chiudi entro 21:45
-⏱ INTRADAY — chiudi entro le 21:45 (ora italiana)
-⚠️ Rischia max 1.5% capitale
-🕐 Inviato 23/11 16:32
+🟢 LONG · ORB S&P500
+S&P 500 · 15min · candela 16:15–16:30
+▶️ ENTRA      7277.96
+🛑 STOP       7152.66  -125.30
+🎯 TP1        7465.91  +187.95
+✅ TARGET     7591.21  +313.25
+R:R 1:2.5 · a TP1 stop a pareggio · chiudi entro le 21:45
+
+🟡 Ora 7295.00 (+17.04, 14% del rischio contro di te): slittamento moderato · R:R ora 1:2.1
+↪️ Entrando ora: stop 7169.70 · TP1 7482.95 · target 7608.25
+📝 Breakout OR high 7260.17 · Sopra VWAP
+Rischio max 1,5% · prezzi Yahoo: confronta con Revolut · 23/11 16:32
 ```
 
 ### Come si legge
 
-- **Candela**: la candela su cui il bot ha deciso. L'entry è la chiusura di quella candela.
-- **Entry / Stop / Target**: livelli teorici calcolati sui dati di Yahoo Finance.
-- **R:R**: rapporto rischio/rendimento del segnale. È un testo calcolato con stop e target originali.
-- **Distanze dall'entry**: stop e target come differenza dal prezzo d'ingresso. Applicale al prezzo che vedi su Revolut quando i prezzi non coincidono.
-- **Inviato**: ora di invio, non della candela. Più è lontana dalla candela, più il segnale è vecchio.
-- **TP1 → sposta SL a BE** (solo ORB): arrivato a TP1, porta lo stop sul prezzo d'ingresso.
+- **Prima riga**: direzione (🟢 LONG / 🔴 SHORT) e strategia. Sotto: strumento, timeframe e candela su cui il bot ha deciso (l'entrata è la chiusura di quella candela).
+- **Riquadro dei livelli**: entrata, stop, TP1 (solo ORB) e target, ognuno con la **distanza dall'entrata**. Le distanze servono quando il prezzo di Revolut non coincide con quello di Yahoo (sempre per l'oro: vedi sotto).
+- **R:R** e regole di gestione: "a TP1 stop a pareggio" (solo ORB), orario di chiusura per le intraday o "swing, può restare aperto la notte".
+- **Riga "Ora"**: prezzo al momento dell'invio e slittamento (vedi sotto). Se lo slittamento supera il 10% del rischio compare anche "Entrando ora" con stop e target ricalcolati alle stesse distanze.
+- **📝 Nota**: le condizioni che hanno fatto scattare il segnale.
+- **Ultima riga**: promemoria del rischio e ora di invio. Più è lontana dalla candela, più il segnale è vecchio.
 
 ### Lo slittamento
 
@@ -210,7 +201,7 @@ Il bot confronta l'entry con l'ultimo prezzo disponibile al momento dell'invio:
 | 🔴 Forte | Oltre il 25%: meglio aspettare |
 | ⛔ Non entrare | Stop o target già superati, oppure R:R sceso sotto 1 |
 
-"Contro di te" vuol dire che entreresti a un prezzo peggiore di quello del segnale; "a tuo favore" il contrario. Il blocco mostra anche il **R:R entrando ora** (con stop e target originali) e i livelli **ricalcolati con le stesse distanze** dal prezzo attuale. Se il prezzo attuale non è disponibile, il blocco viene omesso.
+"Contro di te" vuol dire che entreresti a un prezzo peggiore di quello del segnale; "a tuo favore" il contrario. La riga mostra anche il **R:R entrando ora** (con stop e target originali) e, se lo slittamento supera il 10%, i livelli **ricalcolati con le stesse distanze** dal prezzo attuale. Se il prezzo attuale non è disponibile, il blocco viene omesso.
 
 > ℹ️ Il prezzo usato è quello di **Yahoo Finance**, non quello di Revolut. I CFD di Revolut hanno un prezzo e uno spread propri: confronta sempre con l'app prima di entrare.
 
