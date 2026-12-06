@@ -127,9 +127,11 @@ UTILI = {
     "orb_avgo": [date(2026, 12, 10)],
     # Caterpillar: risultati giovedì 28/1/2027 prima dell'apertura USA (data indicata da
     # Revolut) -> reazione lo stesso giorno. Conferma su investors.caterpillar.com.
-    # Anthropic PBC: prima trimestrale da società quotata non ancora annunciata.
     "orb_cat": [date(2027, 1, 28)],
-    "orb_ant": [],
+    # Anthropic PBC: conference call sui risultati il 1/6/2027 (data segnalata dall'utente il
+    # 6/12/2026, non trovata in fonti ufficiali). Orario non noto: bloccati il 1/6 (risultati
+    # prima dell'apertura) e il 2/6 (risultati dopo la chiusura). Confermare quando possibile.
+    "orb_ant": [date(2027, 6, 1), date(2027, 6, 2)],
     # Ritracciamento giornaliero: si guarda il giorno in cui si ENTRA (apertura del giorno dopo il segnale).
     "pullback_avgo": [date(2026, 12, 10)],
     "pullback_sp500": [],

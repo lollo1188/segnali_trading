@@ -92,14 +92,14 @@ Le finestre sono definite in **ora di New York** e convertite in ora italiana pe
 - Chiusure USA 2026-2027 complete (fonte NYSE); mezze sedute: 27/11/2026, 24/12/2026, 26/11/2027
 - Utili Broadcom: reazione del titolo il 10/12/2026 (risultati il 9/12 dopo la chiusura)
 - Utili Caterpillar: 28/1/2027 prima dell'apertura (reazione lo stesso giorno)
-- **Da completare**: utili di Anthropic PBC; calendario 2028
+- Utili Anthropic PBC: conference call il 1/6/2027 (orario non noto, bloccati 1 e 2 giugno; data da confermare)
+- **Da completare**: calendario 2028
 
 **Ripresa dei controlli:** se un controllo viene saltato per una notizia e il blocco finisce entro 2 ore, il bot lo ripete un minuto dopo la fine del blocco, così la candela non va persa. Per blocchi lunghi (festivi, giorno degli utili) non ripete.
 
 **Limiti da conoscere:**
 - Il calendario si aggiorna a mano: se manca una data, il bot non blocca nulla.
 - Non copre ISM, discorsi Fed, PCE e altri dati non inseriti, né notizie improvvise.
-- La data degli utili di ANT non è ancora inserita.
 - Il calendario copre fino a dicembre 2027: va esteso al 2028.
 - Gli orari dell'oro nei giorni festivi sono un'approssimazione: verifica quelli del tuo CFD.
 - Le strategie USA usano anch'esse l'ora di New York (opening range = candela delle 09:30 ET). Le strategie sull'oro restano in ora italiana.
