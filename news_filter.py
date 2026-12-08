@@ -248,6 +248,31 @@ def eventi_del_giorno(d: date) -> List[str]:
     return [desc for (dd, _, _, desc) in EVENTI_ALTO_IMPATTO if dd == d]
 
 
+def agenda_del_giorno(d: date, strategie=None, nomi=None) -> List[str]:
+    """Righe per il messaggio del buongiorno: cosa succede il giorno d (data italiana),
+    con gli orari in ora italiana. `strategie`: strategie attive (per gli utili),
+    `nomi`: nome da mostrare per ogni strategia."""
+    nomi = nomi or {}
+    righe: List[str] = []
+    for (dd, t1, t2, desc) in EVENTI_ALTO_IMPATTO:
+        if dd == d:
+            righe.append(f"⚠️ {desc}: strategie bloccate {_et(d, t1):%H:%M}–{_et(d, t2):%H:%M}")
+    if d.weekday() < 5:
+        if d in GIORNI_USA_CHIUSI:
+            righe.append("🇺🇸 Wall Street chiusa (festività): niente strategie USA")
+        elif d in MEZZE_SEDUTE_USA:
+            righe.append(f"🇺🇸 Mezza seduta: Wall Street {_et(d, time(9, 30)):%H:%M}–"
+                         f"{_et(d, MEZZE_SEDUTE_USA[d]):%H:%M}")
+        else:
+            righe.append(f"🇺🇸 Wall Street {_et(d, time(9, 30)):%H:%M}–{_et(d, time(16, 0)):%H:%M}")
+    if d in GIORNI_ORO_CHIUSI:
+        righe.append("🥇 Mercato dell'oro chiuso")
+    for s in sorted(strategie or []):
+        if d in UTILI.get(s, []):
+            righe.append(f"📊 Risultati trimestrali: {nomi.get(s, s)} bloccata oggi")
+    return righe
+
+
 def fine_calendario() -> date:
     """Ultima data coperta dal calendario (eventi ad alto impatto e chiusure USA).
     Dopo questa data il filtro non blocca più NFP, CPI, FOMC e festività."""

@@ -121,6 +121,12 @@ def aperti(ora: Optional[datetime] = None) -> List[dict]:
         return [dict(r) for r in _tutti() if r.get("esito") is None and r["scadenza"] > ora]
 
 
+def inviati_tra(dal: datetime, al: datetime) -> List[dict]:
+    """Segnali (anche solo registro) inviati tra `dal` (incluso) e `al` (escluso)."""
+    with _lock:
+        return [dict(r) for r in _tutti() if dal <= r["inviato"] < al]
+
+
 def _valuta_uno(rec: dict, df: pd.DataFrame, ora: datetime) -> bool:
     """Aggiorna rec se la posizione teorica si è chiusa. True se chiusa ora."""
     d = 1 if rec["direzione"] == "LONG" else -1

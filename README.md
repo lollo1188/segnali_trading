@@ -160,6 +160,18 @@ Il bot ti scrive su Telegram quando:
 - il **calendario notizie** sta per finire: dai 60 giorni prima dell'ultima data, al massimo una volta a settimana;
 - lo **scheduler si blocca**: se per 20 minuti non dà segni di vita il bot si riavvia da solo (Railway lo riavvia) e il controllo di salute risponde `503` invece di `OK`.
 
+### ☀️ Buongiorno (`buongiorno.py`)
+
+Ogni giorno di mercato (lunedì–venerdì) **alle 07:50** arriva un messaggio breve con:
+- da quanto il bot gira senza riavvii (e quando si è riavviato, se nelle ultime 24 ore) e l'ora dell'ultimo battito;
+- l'**agenda del giorno** in ora italiana: NFP, CPI e FOMC con l'orario di blocco, orari di Wall Street (o chiusura / mezza seduta), mercato dell'oro chiuso, risultati trimestrali delle strategie attive;
+- strategie attive e in solo registro;
+- i **segnali del giorno precedente** (il lunedì: da venerdì) con l'esito teorico in R, anche quelli 👻 solo registro;
+- le posizioni teoriche ancora aperte;
+- problemi in corso (strategie in errore, dati assenti o fermi) ed errori comparsi nei log; altrimenti "nessun errore".
+
+**Se una mattina il messaggio non arriva, il bot non sta girando**: controlla il servizio su Railway. È l'unico avviso che funziona anche quando il bot è fermo del tutto, perché te ne accorgi dall'assenza.
+
 ---
 
 ## 💬 Formato dei segnali Telegram

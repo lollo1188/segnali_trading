@@ -10,6 +10,7 @@ logging.basicConfig(level=logging.INFO, stream=sys.stdout,
 logger = logging.getLogger(__name__)
 
 ROME_TZ = pytz.timezone("Europe/Rome")
+AVVIO = datetime.now(ROME_TZ)          # per il buongiorno: "bot attivo da ..."
 
 
 # ── Health server — avvia PRIMA di qualsiasi import pesante ──────────────────
@@ -77,7 +78,7 @@ except Exception as e:
 
 try:
     from news_filter import (is_news_window, prossimo_sblocco, motivo_blocco, fine_calendario,
-                             minuti_di_mercato, mercato_aperto)
+                             minuti_di_mercato, mercato_aperto, agenda_del_giorno)
     logger.info("News filter importato OK")
 except Exception as e:
     logger.error(f"Errore import news_filter: {e}")
@@ -87,6 +88,7 @@ except Exception as e:
     def fine_calendario(): return None
     def minuti_di_mercato(tipo, da, a, passo_min=5): return 0
     def mercato_aperto(tipo, t): return False
+    def agenda_del_giorno(d, strategie=None, nomi=None): return ["⚠️ Calendario notizie non disponibile"]
 
 
 try:
@@ -111,6 +113,15 @@ try:
 except Exception as e:
     logger.error(f"Errore import ritardi: {e}")
     ritardi = None
+
+try:
+    import buongiorno
+    CONTA_ERRORI = buongiorno.ContaErrori()
+    logging.getLogger().addHandler(CONTA_ERRORI)
+except Exception as e:
+    logger.error(f"Errore import buongiorno: {e}")
+    buongiorno = None
+    CONTA_ERRORI = None
 
 
 # ── Logica bot ────────────────────────────────────────────────────────────────
@@ -579,6 +590,57 @@ def job_battito():
     ULTIMO_BATTITO = datetime.now(ROME_TZ)
 
 
+# ── Buongiorno: ogni giorno di mercato alle 07:50 ─────────────────────────────
+# Se una mattina non arriva, il bot non sta girando.
+def problemi_in_corso():
+    """Righe dei problemi ancora aperti (strategie in errore, dati assenti o fermi)."""
+    righe = [f"🚨 {NOME_BREVE.get(n, n)}: controlli in errore" for n in sorted(job_in_errore)]
+    righe += [f"🚨 Dati Yahoo non disponibili: <code>{t}</code>" for t in sorted(ticker_in_errore)]
+    righe += [f"⏸ Dati fermi: <code>{t}</code>" for t in sorted(ticker_fermi)]
+    return righe
+
+
+def posizioni_aperte_righe(ora):
+    righe = []
+    if registro is not None:
+        for r in registro.aperti(ora):
+            if not r.get("ombra"):
+                righe.append(f"{NOME_BREVE.get(r['strategia'], r['strategia'])} {r['direzione']} "
+                             f"dal {r['inviato']:%d/%m} (entry {r['entry']:.2f}, stop {r['sl']:.2f}, "
+                             f"target {r['tp']:.2f})")
+    for k, v in posizioni_pb.items():
+        quando = v.get("entry_date")
+        righe.append(f"{NOME_BREVE.get(k, k)} LONG" + (f" dal {quando:%d/%m}" if quando else ""))
+    return righe
+
+
+def testo_buongiorno(ora=None):
+    ora = ora or datetime.now(ROME_TZ)
+    attive = [n for n in NOMI_STRATEGIE if n not in STRATEGIE_SPENTE and n not in STRATEGIE_OMBRA]
+    segnali = []
+    if registro is not None:
+        segnali = registro.inviati_tra(buongiorno.inizio_periodo(ora), ora)
+    return buongiorno.testo(
+        ora=ora, avvio=AVVIO, ultimo_battito=ULTIMO_BATTITO,
+        agenda=agenda_del_giorno(ora.date(), attive, NOME_BREVE),
+        attive=attive, ombra=sorted(STRATEGIE_OMBRA), segnali=segnali,
+        aperte=posizioni_aperte_righe(ora), problemi=problemi_in_corso(),
+        errori_log=CONTA_ERRORI.preleva() if CONTA_ERRORI is not None else 0, nomi=NOME_BREVE)
+
+
+def job_buongiorno():
+    if buongiorno is None:
+        return
+    job_valuta_registro()          # esiti dei segnali di ieri aggiornati
+    try:
+        if send_testo(testo_buongiorno()):
+            logger.info("[buongiorno] Messaggio inviato")
+        else:
+            logger.error("[buongiorno] Invio Telegram fallito")
+    except Exception as e:
+        logger.error(f"[buongiorno] Errore: {type(e).__name__}: {e}")
+
+
 # ── Main ──────────────────────────────────────────────────────────────────────
 logger.info("═══════════════════════════════════════")
 logger.info(f" TRADING BOT — {len(NOMI_STRATEGIE) - len(STRATEGIE_SPENTE) - len(STRATEGIE_OMBRA)} strategie attive"
@@ -632,6 +694,7 @@ try:
     scheduler.add_job(job_salute_dati, "cron", minute="10,40", id="salute_dati")
     scheduler.add_job(job_misura_ritardo, "cron", minute="20,50", id="misura_ritardo")
     scheduler.add_job(job_calendario, "cron", hour=9, minute=5, id="calendario")
+    scheduler.add_job(job_buongiorno, "cron", day_of_week="mon-fri", hour=7, minute=50, id="buongiorno")
     scheduler.add_job(job_battito, "interval", minutes=5, id="battito",
                       next_run_time=datetime.now(ROME_TZ))
     scheduler.start()
