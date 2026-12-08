@@ -92,14 +92,14 @@ Le finestre sono definite in **ora di New York** e convertite in ora italiana pe
 - Chiusure USA 2026-2027 complete (fonte NYSE); mezze sedute: 27/11/2026, 24/12/2026, 26/11/2027
 - Utili Broadcom: reazione del titolo il 10/12/2026 (risultati il 9/12 dopo la chiusura)
 - Utili Caterpillar: 28/1/2027 prima dell'apertura (reazione lo stesso giorno)
-- **Da completare**: utili di Anthropic PBC; calendario 2028
+- Utili Anthropic PBC: conference call il 1/6/2027 (orario non noto, bloccati 1 e 2 giugno; data da confermare)
+- **Da completare**: calendario 2028
 
 **Ripresa dei controlli:** se un controllo viene saltato per una notizia e il blocco finisce entro 2 ore, il bot lo ripete un minuto dopo la fine del blocco, così la candela non va persa. Per blocchi lunghi (festivi, giorno degli utili) non ripete.
 
 **Limiti da conoscere:**
 - Il calendario si aggiorna a mano: se manca una data, il bot non blocca nulla.
 - Non copre ISM, discorsi Fed, PCE e altri dati non inseriti, né notizie improvvise.
-- La data degli utili di ANT non è ancora inserita.
 - Il calendario copre fino a dicembre 2027: va esteso al 2028.
 - Gli orari dell'oro nei giorni festivi sono un'approssimazione: verifica quelli del tuo CFD.
 - Le strategie USA usano anch'esse l'ora di New York (opening range = candela delle 09:30 ET). Le strategie sull'oro restano in ora italiana.
@@ -159,6 +159,18 @@ Il bot ti scrive su Telegram quando:
 - **i dati sono fermi**: Yahoo risponde ma l'ultima candela non avanza da più di 2 ore di mercato aperto (e quando riprendono). Orari usati: future (oro) da domenica 18:00 a venerdì 17:00 di New York con pausa 17–18; indici e azioni 09:30–16:00 di New York, con festività e mezze sedute del calendario. Per i future usa anche il calendario di Wall Street: chiusi nei giorni di chiusura USA (es. Thanksgiving) e dopo la chiusura anticipata nelle mezze sedute. Gli avvisi già inviati sono ricordati nel file di stato, così un riavvio non li ripete;
 - il **calendario notizie** sta per finire: dai 60 giorni prima dell'ultima data, al massimo una volta a settimana;
 - lo **scheduler si blocca**: se per 20 minuti non dà segni di vita il bot si riavvia da solo (Railway lo riavvia) e il controllo di salute risponde `503` invece di `OK`.
+
+### ☀️ Buongiorno (`buongiorno.py`)
+
+Ogni giorno di mercato (lunedì–venerdì) **alle 07:50** arriva un messaggio breve con:
+- da quanto il bot gira senza riavvii (e quando si è riavviato, se nelle ultime 24 ore) e l'ora dell'ultimo battito;
+- l'**agenda del giorno** in ora italiana: NFP, CPI e FOMC con l'orario di blocco, orari di Wall Street (o chiusura / mezza seduta), mercato dell'oro chiuso, risultati trimestrali delle strategie attive;
+- strategie attive e in solo registro;
+- i **segnali del giorno precedente** (il lunedì: da venerdì) con l'esito teorico in R, anche quelli 👻 solo registro;
+- le posizioni teoriche ancora aperte;
+- problemi in corso (strategie in errore, dati assenti o fermi) ed errori comparsi nei log; altrimenti "nessun errore".
+
+**Se una mattina il messaggio non arriva, il bot non sta girando**: controlla il servizio su Railway. È l'unico avviso che funziona anche quando il bot è fermo del tutto, perché te ne accorgi dall'assenza.
 
 ---
 

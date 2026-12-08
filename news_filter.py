@@ -127,9 +127,11 @@ UTILI = {
     "orb_avgo": [date(2026, 12, 10)],
     # Caterpillar: risultati giovedì 28/1/2027 prima dell'apertura USA (data indicata da
     # Revolut) -> reazione lo stesso giorno. Conferma su investors.caterpillar.com.
-    # Anthropic PBC: prima trimestrale da società quotata non ancora annunciata.
     "orb_cat": [date(2027, 1, 28)],
-    "orb_ant": [],
+    # Anthropic PBC: conference call sui risultati il 1/6/2027 (data segnalata dall'utente il
+    # 6/12/2026, non trovata in fonti ufficiali). Orario non noto: bloccati il 1/6 (risultati
+    # prima dell'apertura) e il 2/6 (risultati dopo la chiusura). Confermare quando possibile.
+    "orb_ant": [date(2027, 6, 1), date(2027, 6, 2)],
     # Ritracciamento giornaliero: si guarda il giorno in cui si ENTRA (apertura del giorno dopo il segnale).
     "pullback_avgo": [date(2026, 12, 10)],
     "pullback_sp500": [],
@@ -244,6 +246,31 @@ def utili_il(strategia: str, d: date) -> bool:
 def eventi_del_giorno(d: date) -> List[str]:
     """Eventi ad alto impatto (NFP, CPI, FOMC...) in calendario per il giorno d (data USA)."""
     return [desc for (dd, _, _, desc) in EVENTI_ALTO_IMPATTO if dd == d]
+
+
+def agenda_del_giorno(d: date, strategie=None, nomi=None) -> List[str]:
+    """Righe per il messaggio del buongiorno: cosa succede il giorno d (data italiana),
+    con gli orari in ora italiana. `strategie`: strategie attive (per gli utili),
+    `nomi`: nome da mostrare per ogni strategia."""
+    nomi = nomi or {}
+    righe: List[str] = []
+    for (dd, t1, t2, desc) in EVENTI_ALTO_IMPATTO:
+        if dd == d:
+            righe.append(f"⚠️ {desc}: strategie bloccate {_et(d, t1):%H:%M}–{_et(d, t2):%H:%M}")
+    if d.weekday() < 5:
+        if d in GIORNI_USA_CHIUSI:
+            righe.append("🇺🇸 Wall Street chiusa (festività): niente strategie USA")
+        elif d in MEZZE_SEDUTE_USA:
+            righe.append(f"🇺🇸 Mezza seduta: Wall Street {_et(d, time(9, 30)):%H:%M}–"
+                         f"{_et(d, MEZZE_SEDUTE_USA[d]):%H:%M}")
+        else:
+            righe.append(f"🇺🇸 Wall Street {_et(d, time(9, 30)):%H:%M}–{_et(d, time(16, 0)):%H:%M}")
+    if d in GIORNI_ORO_CHIUSI:
+        righe.append("🥇 Mercato dell'oro chiuso")
+    for s in sorted(strategie or []):
+        if d in UTILI.get(s, []):
+            righe.append(f"📊 Risultati trimestrali: {nomi.get(s, s)} bloccata oggi")
+    return righe
 
 
 def fine_calendario() -> date:
