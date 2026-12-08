@@ -364,20 +364,22 @@ Senza volume il bot funziona lo stesso, ma la memoria si perde a ogni deploy. Pe
 
 ## 📋 Elenco dei CFD Revolut (`data/cfd_revolut.csv`)
 
-Revolut non pubblica l'elenco dei CFD e non ha un'API: il file è ricavato dalle **registrazioni dello schermo** dell'app con `strumenti/cfd_da_video.py`. Lo script estrae 2 fotogrammi al secondo, legge i nomi con l'OCR (Tesseract), unisce le letture e controlla su Yahoo che ogni ticker abbia dati.
+Revolut non pubblica l'elenco dei CFD e non ha un'API: il file è ricavato dalle **registrazioni dello schermo** dell'app con `strumenti/cfd_da_video.py`. Lo script estrae 2 fotogrammi al secondo, legge i nomi con l'OCR (Tesseract) e unisce le letture di tutti i video. Poi chiede a Yahoo, per ogni ticker, se ha dati, il tipo di strumento (azione o ETF) e il nome ufficiale. Con il nome ufficiale corregge i ticker letti male: un ticker viene accettato solo se il nome di Yahoo somiglia a quello letto nell'app.
 
-Colonne: `categoria` (Azioni, ETF, Materie prime, Indici, Obbligazioni), `nome` e `ticker_revolut` come nell'app, `ticker_yahoo` da usare nel bot e nel backtest, `yahoo_ok` (sì se Yahoo ha dati).
+Colonne: `categoria` (Azioni, ETF, Altro, Materie prime, Indici, Obbligazioni, oppure Non verificato se Yahoo non ha dati), `nome` e `ticker_revolut` come nell'app, `ticker_yahoo` da usare nel bot e nel backtest, `yahoo_ok`, `nome_yahoo` (nome ufficiale, utile per controllare).
 
-Aggiornamento dell'8/12/2026: 999 azioni, 998 ETF (l'app ne indica 1.000 per lista: un paio sfuggono all'OCR), 11 materie prime, 4 indici, 2 obbligazioni (materie prime, indici e obbligazioni trascritti dagli screenshot).
+**Aggiornamento dell'8/12/2026: 4.465 CFD**, di cui 4.412 con dati Yahoo: 3.276 azioni, 1.120 ETF, 11 materie prime, 4 indici e 2 obbligazioni (materie prime, indici e obbligazioni trascritti dagli screenshot). I 52 "Non verificato" sono titoli che su Yahoo non hanno dati recenti (rinominati, acquisiti o tolti dal listino) e qualche nome rovinato dall'OCR.
 
-⚠️ **L'app mostra al massimo 1.000 voci per lista.** Le liste di azioni ed ETF sono più lunghe: nei video ordinati per "1D Price Change" decrescente mancano i titoli scesi quel giorno (per esempio CAT, AVGO e NVDA). Per completarle registra di nuovo le due liste con **l'ordinamento opposto** e passa tutti i video allo script con la stessa categoria: le voci vengono unite.
+⚠️ **L'app mostra al massimo 1.000 voci per lista.** Per vederle tutte si usano due filtri personalizzati, "1 day change" ≤ 0% e ≥ 0%, e ciascuno si registra **due volte con ordinamento opposto** ("1D Price Change" decrescente e crescente). In un giorno qualsiasi ogni CFD sta in almeno una delle quattro liste.
 
 Per aggiornare (serve `apt-get install ffmpeg tesseract-ocr`):
 ```bash
-python strumenti/cfd_da_video.py --categoria Azioni azioni.mp4 --categoria Azioni azioni_inverso.mp4 \
-    --categoria ETF etf.mp4 --categoria ETF etf_inverso.mp4 --uscita data/cfd_revolut.csv
+python strumenti/cfd_da_video.py video1.mp4 video2.mp4 video3.mp4 video4.mp4 \
+    --uscita data/cfd_revolut.csv --cache cache_cfd
 ```
-Come registrare: inizia in cima alla lista e scorri a velocità costante; ogni riga deve restare visibile per almeno mezzo secondo. Bastano video a 360p.
+Con `--cache` le letture OCR e le risposte di Yahoo vengono salvate: se rilanci, non si rifanno.
+
+Come registrare: inizia in cima alla lista e scorri a velocità costante; ogni riga deve restare visibile per almeno mezzo secondo. Bastano video a 360p. **Non caricare i video su `main`**: ogni file resta per sempre nella storia del repository e ogni caricamento fa ripartire il bot su Railway. Meglio un branch a parte o una release.
 
 ---
 

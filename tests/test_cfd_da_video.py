@@ -53,17 +53,46 @@ def test_correzioni_ocr():
     assert "AIPI" in c.candidati_ocr("AIPL")
 
 
-def test_collega_yahoo_scarta_doppioni(monkeypatch):
-    validi = {"IQV", "IYW", "WFRD", "AAPL"}
-    monkeypatch.setattr(c, "_ha_dati", lambda ts: {t: t in validi for t in ts})
+def test_voci_uniche_tiene_il_nome_piu_letto():
+    voci = [("IQV", "IQVIA Holdings", 9), ("IQV", "lQVIA Holdings", 2), ("AAPL", "Apple", 3)]
+    assert c.voci_uniche(voci) == [("IQVIA Holdings", "IQV"), ("Apple", "AAPL")]
+
+
+def test_collega_yahoo_categorie_e_doppioni(monkeypatch):
+    tipi = {"IQV": ("EQUITY", "IQVIA Holdings Inc."), "IYW": ("ETF", "iShares U.S. Technology ETF"),
+            "WFRD": ("EQUITY", "Weatherford International plc"), "AAPL": ("EQUITY", "Apple Inc."),
+            "BUCK": ("MUTUALFUND", "Simplify Treasury Option Income ETF"),
+            "IMA": ("EQUITY", "ImageneBio, Inc."), "MA": ("EQUITY", "Mastercard Incorporated"),
+            "TEX": ("EQUITY", "Terex Corporation"), "VTEX": ("EQUITY", "VTEX")}
+    monkeypatch.setattr(c, "_info_yahoo", lambda ts: {t: tipi.get(t) for t in ts})
     righe = c.collega_yahoo([
-        ("Azioni", "IQVIA Holdings", "IQV"),
-        ("Azioni", "lQVIA Holdings", "1QV"),          # doppione letto male: scartato
-        ("ETF", "iShares US Technology ETF", "YW"),   # I persa: corretto in IYW
-        ("Azioni", "Weatherford International", "WFRD"),
-        ("Azioni", "eaemeeiniiee", "WERD"),           # correzione nota -> WFRD già presente
-        ("Azioni", "", "XC"),                         # senza nome e senza dati
-        ("Azioni", "Apple", "AAPL"),
+        ("IQVIA Holdings", "IQV"),
+        ("lQVIA Holdings", "1QV"),            # doppione letto male: scartato
+        ("iShares US Technology ETF", "YW"),  # I persa: corretto in IYW
+        ("Weatherford International", "WFRD"),
+        ("eaemeeiniiee", "WERD"),             # correzione nota -> WFRD già presente
+        ("", "XC"),                           # senza nome e senza dati
+        ("Apple", "AAPL"),
+        ("Simplify Treasury Option", "BUCK"),
+        ("Pure Storage", "PSTG"),             # nessun dato su Yahoo
+        ("Mastercard", "MA"),
+        ("VTEX", "VTEX"),
+        ("VTEX", "TEX"),                      # V persa: Terex non c'entra, scartato
     ])
     assert [(r["categoria"], r["ticker_revolut"], r["yahoo_ok"]) for r in righe] == [
-        ("Azioni", "IQV", "sì"), ("ETF", "IYW", "sì"), ("Azioni", "WFRD", "sì"), ("Azioni", "AAPL", "sì")]
+        ("Azioni", "IQV", "sì"), ("ETF", "IYW", "sì"), ("Azioni", "WFRD", "sì"), ("Azioni", "AAPL", "sì"),
+        ("Altro", "BUCK", "sì"), ("Non verificato", "PSTG", "no"), ("Azioni", "MA", "sì"),
+        ("Azioni", "VTEX", "sì")]
+
+
+def test_correzione_ocr_solo_se_il_nome_torna(monkeypatch):
+    # "ervice" non esiste; IERVICE neppure. "Mastercard" letto "A" -> IA esiste ma è un'altra società
+    tipi = {"IA": ("EQUITY", "Altra Societa Inc.")}
+    monkeypatch.setattr(c, "_info_yahoo", lambda ts: {t: tipi.get(t) for t in ts})
+    righe = c.collega_yahoo([("Mastercard", "A")])
+    assert [(r["ticker_revolut"], r["yahoo_ok"]) for r in righe] == [("A", "no")]
+
+
+def test_somiglianza():
+    assert c.somiglianza("Weatherford International", "Weatherford International plc") > 0.9
+    assert c.somiglianza("Mastercard", "ImageneBio, Inc.") < c.SOGLIA_NOME
