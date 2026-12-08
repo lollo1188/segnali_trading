@@ -1,0 +1,2015 @@
+categoria,nome,ticker_revolut,ticker_yahoo,yahoo_ok
+Azioni,Applied Aerospace and Defense Inc,AADX,AADX,sì
+Azioni,AAON,AAON,AAON,sì
+Azioni,Apple,AAPL,AAPL,sì
+Azioni,AbbVie,ABBV,ABBV,sì
+Azioni,ABM Industries,ABM,ABM,sì
+Azioni,Airbnb Inc,ABNB,ABNB,sì
+Azioni,Abbott Labs,ABT,ABT,sì
+Azioni,American Bitcoin Corp,ABTC,ABTC,sì
+Azioni,Acadia Pharmaceuticals,ACAD,ACAD,sì
+Azioni,ACI Worldwide,ACIW,ACIW,sì
+Azioni,Accenture,ACN,ACN,sì
+Azioni,Ares Commercial Real Estate Corp,ACRE,ACRE,sì
+Azioni,Adobe,ADBE,ADBE,sì
+Azioni,Adeia,ADEA,ADEA,sì
+Azioni,Automatic Data Processing,ADP,ADP,sì
+Azioni,Autodesk,ADSK,ADSK,sì
+Azioni,Adtran,ADTN,ADTN,sì
+Azioni,ON Aegon Ltd,AEG,AEG,sì
+Azioni,Agnico Eagle Mines,AEM,AEM,sì
+Azioni,Agencia Comercial Spirits Lt,AGCC,AGCC,sì
+Azioni,Abrdn Gibl Dynm Divid,AGD,AGD,sì
+Azioni,Agilysys,AGYS,AGYS,sì
+Azioni,POWERFLEET INC,AIOT,AIOT,sì
+Azioni,AAR Corp,AIR,AIR,sì
+Azioni,Akamai Technologies,AKAM,AKAM,sì
+Azioni,Allegro Microsystems,ALGM,ALGM,sì
+Azioni,Almonty Industries Inc,ALM,ALM,sì
+Azioni,Aeluma Inc,ALMU,ALMU,sì
+Azioni,Allient Inc,ALNT,ALNT,sì
+Azioni,Alnylam Pharmaceuticals,ALNY,ALNY,sì
+Azioni,Alarm.com,ALRM,ALRM,sì
+Azioni,Antero Midstream Partners LP,AM,AM,sì
+Azioni,Applied Materials,AMAT,AMAT,sì
+Azioni,S) Ambarella,AMBA,AMBA,sì
+Azioni,"Ambig Micro, Inc.",AMBQ,AMBQ,sì
+Azioni,Affiliated Managers Group,AMG,AMG,sì
+Azioni,Amphastar Pharmaceuticals,AMPH,AMPH,sì
+Azioni,Amplitude Inc,AMPL,AMPL,sì
+Azioni,Amprius Technologies Inc,AMPX,AMPX,sì
+Azioni,Amneal Pharmaceuticals,AMRX,AMRX,sì
+Azioni,American Superconductor Corporation,AMSC,AMSC,sì
+Azioni,American Well Corporation,AMWL,AMWL,sì
+Azioni,America Movil S.A.B. de C.V.,AMX,AMX,sì
+Azioni,AMazon,AMZN,AMZN,sì
+Azioni,Arista Networks,ANET,ANET,sì
+Azioni,AngioDynamics,ANGO,ANGO,sì
+Azioni,Angel Studios Inc,ANGX,ANGX,sì
+Azioni,Anika Therapeutics,ANIK,ANIK,sì
+Azioni,Artivion,AORT,AORT,sì
+Azioni,ARKO Petroleum Corp.,APC,APC,sì
+Azioni,American Public Education,APEI,APEI,sì
+Azioni,APi Group Corp,APG,APG,sì
+Azioni,Apollo Global Management,APO,APO,sì
+Azioni,AppLovin Corp,APP,APP,sì
+Azioni,Appian Corporation,APPN,APPN,sì
+Azioni,Digital Turbine,APPS,APPS,sì
+Azioni,Antero Resources Corporation,AR,AR,sì
+Azioni,Alexandria Real Estate Equities,ARE,ARE,sì
+Azioni,Ares Management,ARES,ARES,sì
+Azioni,Arlo Technologies,ARLO,ARLO,sì
+Azioni,Aramark,ARMK,ARMK,sì
+Azioni,Archrock Inc,AROC,AROC,sì
+Azioni,Arxis Inc.,ARXS,ARXS,sì
+Azioni,Asana Inc,ASAN,ASAN,sì
+Azioni,Ardmore Shipping,ASC,ASC,sì
+Azioni,ASP Isotopes Inc,ASPI,ASPI,sì
+Azioni,Astec Industries,ASTE,ASTE,sì
+Azioni,Asure Software,ASUR,ASUR,sì
+Azioni,10 Network,ATEN,ATEN,sì
+Azioni,Adtalem Global Education Inc,ATGE,ATGE,no
+Azioni,ATI Inc.,ATI,ATI,sì
+Azioni,Atlanticus Holdings Corp,ATLC,ATLC,sì
+Azioni,ATN International Inc,ATNI,ATNI,sì
+Azioni,AudioCodes Ltd,AUDC,AUDC,sì
+Azioni,Aurinia Pharmaceuticals Inc,AUPH,AUPH,sì
+Azioni,"7, _ AeroVironment",AVAV,AVAV,sì
+Azioni,Aevex Corp.,AVEX,AVEX,sì
+Azioni,Aviat Networks,AVNW,AVNW,sì
+Azioni,i) AvePoint,AVPT,AVPT,sì
+Azioni,Avnet,AVT,AVT,sì
+Azioni,Axon Enterprise Inc,AXON,AXON,sì
+Azioni,Axsome Therapeutics,AXSM,AXSM,sì
+Azioni,A2Z Cust2Mate Solutions Corp,AZ,AZ,sì
+Azioni,Azenta,AZTA,AZTA,sì
+Azioni,Alibaba,BABA,BABA,sì
+Azioni,Booz Allen Hamilton,BAH,BAH,sì
+Azioni,brookfield Asset Management,BAM,BAM,sì
+Azioni,Bandwidth,BAND,BAND,sì
+Azioni,Credicorp,BAP,BAP,sì
+Azioni,Atlanta Braves Holdings - Class A,BATRA,BATRA,sì
+Azioni,Atlanta Braves Holdings Inc . CI-C,BATRK,BATRK,sì
+Azioni,BlackBerry,BB,BB,sì
+Azioni,Banco Bradesco S.A. - Preferred Shares,BBD,BBD,sì
+Azioni,Beta Bionics Inc,BBNX,BBNX,sì
+Azioni,Barrett Business Services,BBSI,BBSI,sì
+Azioni,Brookfield Business Corp,BBUC,BBUC,sì
+Azioni,Build-A-Bear Workshop,BBW,BBW,sì
+Azioni,Blackrock Capital Alloc Tr,BCAT,BCAT,sì
+Azioni,BCE,BCE,BCE,sì
+Azioni,Banco De Chile,BCH1,BCH,sì
+Azioni,Balchem Corporation,BCPC,BCPC,sì
+Azioni,Ke Holdings,BEKE,BEKE,sì
+Azioni,Bread Financial Holdings,BFH,BFH,sì
+Azioni,Butterfly Network Inc,BFLY,BFLY,sì
+Azioni,Bgin Blockchain Ltd CIA,BGIN,BGIN,sì
+Azioni,BeiGene,BGNE,ONC,sì
+Azioni,Burke & Herbert Bank & Trust Co,BHRB,BHRB,sì
+Azioni,Bigcommerce Holdings Inc,BIGC,BIGC,no
+Azioni,Biogen,BIIB,BIIB,sì
+Azioni,Bilibili,BILI,BILI,sì
+Azioni,Bill.com Holdings,BILL,BILL,sì
+Azioni,Brookfield Infrastructure Corp,BIPC,BIPC,no
+Azioni,Brookdale Senior Living,BKD,BKD,sì
+Azioni,Buckle,BKE,BKE,sì
+Azioni,Booking,BKNG,BKNG,sì
+Azioni,Baker Hughes,BKR,BKR,sì
+Azioni,BlackSky Technology Inc,BKSY,BKSY,sì
+Azioni,BKV Corp.,BKV,BKV,sì
+Azioni,BlackLine,BL,BL,sì
+Azioni,Blackbaud,BLKB,BLKB,sì
+Azioni,BillionToOne Inc,BLLN,BLLN,sì
+Azioni,Blend Labs Inc,BLND,BLND,sì
+Azioni,Backblaze,BLZE,BLZE,sì
+Azioni,Banco Macro,BMA,BMA,sì
+Azioni,Brookfield Corporation,BN,BN,sì
+Azioni,Barnes & Noble Education,BNED,BNED,sì
+Azioni,Bank of Nova Scotia,BNS,BNS,sì
+Azioni,BNY Mellon,BNY,BNY,sì
+Azioni,Boston Omaha Corporation,BOC,BOC,sì
+Azioni,Box,BOX,BOX,sì
+Azioni,Bluerock Private Real Estate,BPRE,BPRE,sì
+Azioni,Broadridge Financial Solutions,BR,BR,sì
+Azioni,Brady Corporation,BRC,BRC,sì
+Azioni,"Braveheart Bio, Inc.",BRVE,BRVE,sì
+Azioni,Bentley Systems,BSY,BSY,sì
+Azioni,Bitdeer Technologies Group,BTDR,BTDR,sì
+Azioni,Baytex Energy Corp,BTE,BTE,sì
+Azioni,y) BRIGHTSPRING HEALTH SERVICES INC.,BTSG,BTSG,sì
+Azioni,BUUU Group Ltd,BUUU,BUUU,sì
+Azioni,Bioventus Inc,BVS,BVS,sì
+Azioni,BW LPG Ltd (US),BWLP,BWLP,sì
+Azioni,"Betterware de Mexico, S.A.B. de C.V.",BWMX,BWMX,sì
+Azioni,Blackstone Mortgage Trust Inc,BXMT,BXMT,sì
+Azioni,Paycom Software » Boyd Gaming Corporation,BYD,BYD,sì
+Azioni,Kanzhun Limited,BZ,BZ,sì
+Azioni,Corporacion America dj Airports SA,CAAP,CAAP,sì
+Azioni,Caci international,CACI,CACI,sì
+Azioni,Cardinal Health,CAH,CAH,sì
+Azioni,Caris Life Sciences Inc,CAI,CAI,sì
+Azioni,Capricor Therapeutics Inc,CAPR,CAPR,sì
+Azioni,CarGurus,CARG,CARG,sì
+Azioni,Cars.com,CARS,CARS,sì
+Azioni,"Colony Bankcorp, Inc.",CBAN,CBAN,sì
+Azioni,Cboe Global Markets Inc,CBOE,CBOE,sì
+Azioni,CBRE Group,CBRE,CBRE,sì
+Azioni,Crescent Capital BDC,CCAP,CCAP,sì
+Azioni,Carnival,CCL,CCL,sì
+Azioni,Consensus Cloud Solutions,CCSI,CCSI,sì
+Azioni,Cadence Design Systems,CDNS,CDNS,sì
+Azioni,COPT Defense Properties,CDP,CDP,sì
+Azioni,CDW,CDW,CDW,sì
+Azioni,Central Garden & Pet,CENT,CENT,sì
+Azioni,Shares,CENTA,CENTA,sì
+Azioni,Central Puerto SA,CEPU,CEPU,sì
+Azioni,CFD ) Cerus Corp,CERS,CERS,sì
+Azioni,"mr, - Carlyle Group",CG,CG,sì
+Azioni,Carlyle Secured Lending Inc,CGBD,CGBD,sì
+Azioni,Compugen Ltd,CGEN,CGEN,sì
+Azioni,Cognyte Software Ltd,CGNT,CGNT,sì
+Azioni,Chef's Warehouse,CHEF,CHEF,sì
+Azioni,Choice Hotels International,CHH,CHH,sì
+Azioni,Check Point Software ” Technologies,CHKP,CHKP,sì
+Azioni,Charter Communications,CHTR,CHTR,sì
+Azioni,Chewy,CHWY,CHWY,sì
+Azioni,Core Laboratories Inc,CLB,CLB,sì
+Azioni,Cellebrite,CLBT,CLBT,sì
+Azioni,Climb Global Solutions Inc,CLMB,CLMB,sì
+Azioni,CMB.TECH NV,CMBT,CMBT,sì
+Azioni,Comcast,CMCSA,CMCSA,sì
+Azioni,CME Group (Class A),CME,CME,sì
+Azioni,Costamare,CMRE,CMRE,sì
+Azioni,Conduent,CNDT,CNDT,sì
+Azioni,t+ Cinemark Holdings,CNK,CNK,sì
+Azioni,Core & Main,CNM,CNM,sì
+Azioni,Canadian Natural Resources,CNQ,CNQ,sì
+Azioni,PC CONNECTION INC,CNXN,CNXN,sì
+Azioni,Collegium Pharmaceutical,COLL,COLL,sì
+Azioni,ConocoPhillips,COP,COP,sì
+Azioni,oA Cencora Inc,COR,COR,sì
+Azioni,Coursera,COUR,COUR,sì
+Azioni,Coupang,CPNG,CPNG,sì
+Azioni,Capri Holdings,CPRI,CPRI,sì
+Azioni,CoOpart,CPRT,CPRT,sì
+Azioni,CRA International,CRAI,CRAI,sì
+Azioni,Circle Internet Group,CRCL,CRCL,sì
+Azioni,Crawford & Company,CRD.A,CRD-A,sì
+Azioni,Crescent Energy,CRGY,CRGY,sì
+Azioni,Salesforce,CRM,CRM,sì
+Azioni,Cerence,CRNC,CRNC,sì
+Azioni,Carpenter Technology Corporation,CRS,CRS,sì
+Azioni,Criteo,CRTO,CRTO,sì
+Azioni,CrowdsStrike,CRWD,CRWD,sì
+Azioni,Cisco,CSCO,CSCO,sì
+Azioni,CoStar Group,CSGP,CSGP,sì
+Azioni,Wy Castle Biosciences,CSTL,CSTL,sì
+Azioni,Cytek Biosciences,CTKB,CTKB,sì
+Azioni,Citi Trends,CTRN,CTRN,sì
+Azioni,Cognizant Technology Solutions,CTSH,CTSH,sì
+Azioni,Customers Bancorp,CUBI,CUBI,sì
+Azioni,CVB Financial Corporation,CVBF,CVBF,sì
+Azioni,CommVault,CVLT,CVLT,sì
+Azioni,Carvana Co.,CVNA,CVNA,sì
+Azioni,Curtiss-Wright Corporation,CW,CW,sì
+Azioni,Consolidated Water Co. Ltd.,CWCO,CWCO,sì
+Azioni,Sprinkir Inc.,CXM,CXM,sì
+Azioni,Corecivic Inc,CXW,CXW,sì
+Azioni,China Yuchai International Limited,CYD,CYD,sì
+Azioni,Daktronics,DAKT,DAKT,sì
+Azioni,Dana Holding,DAN,DAN,sì
+Azioni,"""1 Youdao",DAO,DAO,sì
+Azioni,Dave Inc,DAVE,DAVE,sì
+Azioni,Designer Brands,DBI,DBI,sì
+Azioni,Dropbox,DBX,DBX,sì
+Azioni,Docebo,DCBO,DCBO,sì
+Azioni,Ducommun,DCO,DCO,sì
+Azioni,Datadog,DDOG,DDOG,sì
+Azioni,Douglas Emmett Inc,DEI,DEI,sì
+Azioni,Dell Technologies,DELL,DELL,sì
+Azioni,Donnelley Financial Solutions,DFIN,DFIN,sì
+Azioni,Danaher,DHR,DHR,sì
+Azioni,Dick's Sporting Goods,DKS,DKS,sì
+Azioni,Dolby Laboratories,DLB,DLB,sì
+Azioni,dLocal,DLO,DLO,sì
+Azioni,Doubleline Yield Opport,DLY,DLY,sì
+Azioni,Destra Multi-Alternative,DMA,DMA,sì
+Azioni,Damora Therapeutics Inc,DMRA,DMRA,sì
+Azioni,Ginkgo Bioworks Holdings Inc,DNA,DNA,sì
+Azioni,Denison Mines Corp,DNN,DNN,sì
+Azioni,DNOW Inc.,DNOW,DNOW,sì
+Azioni,DigitalOcean Holdings,DOCN,DOCN,sì
+Azioni,DocuSign,DOCU,DOCU,sì
+Azioni,Dole pic,DOLE,DOLE,sì
+Azioni,DRDGold Ltd,DRD,DRD,sì
+Azioni,Diamondrock Hospitality,DRH,DRH,sì
+Azioni,Design Therapeautics,DSGN,DSGN,sì
+Azioni,Descartes Systems Group Inc,DSGX,DSGX,sì
+Azioni,Viant Technology Inc,DSP,DSP,sì
+Azioni,Dynatrace,DT,DT,sì
+Azioni,DT Midstream,DTM,DTM,sì
+Azioni,Duos Technologies Group Inc,DUOT,DUOT,sì
+Azioni,DXC Technology,DXC,DXC,sì
+Azioni,DexCom Inc,DXCM,DXCM,sì
+Azioni,Destiny Tech100 Inc,DXYZ,DXYZ,sì
+Azioni,Centrais Eletricas Brasileiras S.A.,EBR,EBR,no
+Azioni,Blackrock Esg Cap All Trm Tr,ECAT,ECAT,sì
+Azioni,Okeanis Eco Tankers Corp,ECO,ECO,sì
+Azioni,Ellington Financial LLC,EFC,EFC,sì
+Azioni,VAALCO Energy,EGY,EGY,sì
+Azioni,EHang Holdings Limited,EH,EH,sì
+Azioni,Eikon Therapeutics Inc.,EIKN,EIKN,sì
+Azioni,Estee Lauder,EL,EL,sì
+Azioni,Elanco Animal Health,ELAN,ELAN,sì
+Azioni,Elemental Royalty Corp,ELE,ELE,sì
+Azioni,e.l.f. Beauty,ELF,ELF,sì
+Azioni,Electromed Inc,ELMD,ELMD,sì
+Azioni,Embecta,EMBC,EMBC,sì
+Azioni,Embraer,EMBJ,EMBJ,sì
+Azioni,Enlight Renewable Energy,ENLT,ENLT,sì
+Azioni,Enovis,ENOV,ENOV,sì
+Azioni,Enersys,ENS,ENS,sì
+Azioni,The Ensign Group,ENSG,ENSG,sì
+Azioni,i) Enova International,ENVA,ENVA,sì
+Azioni,Enovix,ENVX,ENVX,sì
+Azioni,Eupraxia Pharmaceuticals Inc,EPRX,EPRX,sì
+Azioni,EQT Corporation,EQT,EQT,sì
+Azioni,Ericsson,ERIC,ERIC,sì
+Azioni,ABBV:CED ) Energy Recovery Inc,ERIE,ERIE,sì
+Azioni,Energy Recovery Inc,ERII,ERII,sì
+Azioni,ESCO Technologies Inc,ESE,ESE,sì
+Azioni,Euroseas Ltd,ESEA,ESEA,sì
+Azioni,Elbit Systems,ESLT,ESLT,sì
+Azioni,Establishment Labs Holdings Inc,ESTA,ESTA,sì
+Azioni,Elastic,ESTC,ESTC,sì
+Azioni,Eton Pharmaceuticals Inc,ETON,ETON,sì
+Azioni,eToro Group Ltd.,ETOR,ETOR,sì
+Azioni,Entravision Communications Corp,EVC,EVC,sì
+Azioni,EverQuote,EVER,EVER,sì
+Azioni,Evercore,EVR,EVR,sì
+Azioni,East West Bancorp,EWBC,EWBC,sì
+Azioni,Expand Energy Corp,EXE,EXE,sì
+Azioni,Expensify,EXFY,EXFY,sì
+Azioni,ExlService Holdings,EXLS,EXLS,sì
+Azioni,eXp World Holdings Inc,EXPI,EXPI,no
+Azioni,Exponent Inc,EXPO,EXPO,sì
+Azioni,Extreme Network,EXTR,EXTR,sì
+Azioni,EZCORP,EZPW,EZPW,sì
+Azioni,Factorial Energy,FAC,FAC,sì
+Azioni,Diamondback Energy Inc,FANG,FANG,sì
+Azioni,FB Bancorp Inc,FBLA,FBLA,sì
+Azioni,FactSet Research Systems,FDS,FDS,sì
+Azioni,Forum Energy Technologies,FET,FET,sì
+Azioni,F5 Networks,FFIV,FFIV,sì
+Azioni,F&G Annuities & Life,FG,FG,sì
+Azioni,Figma,FIG,FIG,sì
+Azioni,a) FinVolution Group,FINV,FINV,sì
+Azioni,Deep Fission,FISN,FISN,sì
+Azioni,Five Below,FIVE,FIVE,sì
+Azioni,Five9,FIVN,FIVN,sì
+Azioni,Fulgent Genetics Inc,FLGT,FLGT,sì
+Azioni,>n Fluor Corporation,FLR,FLR,sì
+Azioni,Firefly Aerospace Inc.,FLY,FLY,sì
+Azioni,FMC Corporation,FMC,FMC,sì
+Azioni,Forrester Research,FORR,FORR,sì
+Azioni,Fossil Group Inc,FOSL,FOSL,sì
+Azioni,x) Fox Corporation (Class B),FOX,FOX,sì
+Azioni,Fox Corporation,FOXA,FOXA,sì
+Azioni,First Industrial Realty Trust Inc,FR,FR,sì
+Azioni,Forbright,FRBT,FRBT,sì
+Azioni,Frontline Ltd.,FRO,FRO,sì
+Azioni,JFrog Ltd,FROG,FROG,sì
+Azioni,Freshworks,FRSH,FRSH,sì
+Azioni,Five Star Bancorp,FSBC,FSBC,sì
+Azioni,FS Credit Opportunities Corp,FSCO,FSCO,sì
+Azioni,Fastly,FSLY,FSLY,sì
+Azioni,Foster Co,FSTR,FSTR,sì
+Azioni,FirstService,FSV,FSV,sì
+Azioni,TechnipFMC,FTI,FTI,sì
+Azioni,Fortinet,FTNT,FTNT,sì
+Azioni,BitFuFu Inc,FUFU,FUFU,sì
+Azioni,Futu Holdings,FUTU,FUTU,sì
+Azioni,Fiverr,FVRR,FVRR,sì
+Azioni,Liberty Media Corp Series C,FWONK,FWONK,sì
+Azioni,Genpact,G,G,sì
+Azioni,Gap,GAP,GAP,sì
+Azioni,StealthGas,GASS,GASS,sì
+Azioni,s) Greene County Bancorp Inc,GCBC,GCBC,sì
+Azioni,General Dynamics,GD,GD,sì
+Azioni,Gen Digital Inc,GEN,GEN,sì
+Azioni,"o) The GEO Group, Inc.",GEO,GEO,sì
+Azioni,Geron Corporation,GERN,GERN,sì
+Azioni,Gevo Inc,GEVO,GEVO,sì
+Azioni,Gold Fields,GFI,GFI,sì
+Azioni,GlobalFoundries,GFS,GFS,sì
+Azioni,Grupo Financiero Galicia,GGAL,GGAL,sì
+Azioni,Guardant Health,GH,GH,sì
+Azioni,CGI,GIB,GIB,sì
+Azioni,Gilat Satellite Networks,GILT,GILT,sì
+Azioni,GCI Liberty Inc Series A,GLIBA,GLIBA,sì
+Azioni,GCI Liberty Inc Series C,GLIBK,GLIBK,sì
+Azioni,Golar LNG Ltd.,GLNG,GLNG,sì
+Azioni,Globant,GLOB,GLOB,sì
+Azioni,Genmab AS,GMAB,GMAB,sì
+Azioni,GameStop,GME,GME,sì
+Azioni,4 Guardian Metal Resources PLC,GMTL,GMTL,sì
+Azioni,Grocery Outlet Holding,GO,GO,sì
+Azioni,Gossamer Bio Inc,GOSS,GOSS,sì
+Azioni,Gulfport Energy,GPOR,GPOR,sì
+Azioni,GeoPark Ltd,GPRK,GPRK,sì
+Azioni,GRAIL Inc.,GRAL,GRAL,sì
+Azioni,Guardian Pharmacy Services Inc,GRDN,GRDN,sì
+Azioni,Globalstar Inc.,GSAT,GSAT,sì
+Azioni,"GSI Technology, Inc.",GSIT,GSIT,sì
+Azioni,GSK,GSK,GSK,sì
+Azioni,Global Ship Lease Inc,GSL,GSL,sì
+Azioni,Gates Industrial Corporation PLC,GTES,GTES,sì
+Azioni,Gitlab,GTLB,GTLB,sì
+Azioni,Gray Television Inc,GTN,GTN,sì
+Azioni,Guidewire Software,GWRE,GWRE,sì
+Azioni,Global Water Resources,GWRS,GWRS,sì
+Azioni,Gyre Therapeutics Inc,GYRE,GYRE,sì
+Azioni,Hyatt Hotels,H,H,sì
+Azioni,Haemonetics Corporation,HAE,HAE,sì
+Azioni,Hafnia Ltd,HAFN,HAFN,sì
+Azioni,Halliburton,HAL,HAL,sì
+Azioni,HawkEye 360 Inc.,HAWK,HAWK,sì
+Azioni,Hamilton Beach Brands,HBB,HBB,sì
+Azioni,Hackett Group,HCKT,HCKT,sì
+Azioni,HUTCHMED (China) Ltd,HCM,HCM,sì
+Azioni,Healthcare Services Group,HCSG,HCSG,sì
+Azioni,HDFC Bank.,HDB,HDB,sì
+Azioni,Hawaiian Electric Industries Inc,HE,HE,sì
+Azioni,Turtle Beach Corporation,HEAR,HEAR,no
+Azioni,Heico Corp (Class A),HEI.A,HEI-A,sì
+Azioni,High Tide Inc,HITI,HITI,sì
+Azioni,Harmonic,HLIT,HLIT,sì
+Azioni,Hilton,HLT,HLT,sì
+Azioni,HMH Holding Inc.,HMH,HMH,sì
+Azioni,Hinge Health Inc,HNGE,HNGE,sì
+Azioni,HNI Corp,HNI,HNI,sì
+Azioni,Helmerich & Payne,HP,HP,sì
+Azioni,Hewlett Packard,HPE,HPE,sì
+Azioni,HP,HPQ,HPQ,sì
+Azioni,HireQuest,HQI,HQI,sì
+Azioni,Herc,HRI,HRI,sì
+Azioni,Harmony Biosciences Holdings,HRMY,HRMY,sì
+Azioni,Heritage Insurance Holdings,HRTG,HRTG,sì
+Azioni,Hesai Group,HSAI,HSAI,sì
+Azioni,Himalaya Shipping Ltd,HSHP,HSHP,sì
+Azioni,Henry Schein,HSIC,HSIC,sì
+Azioni,Host Hotels & Resorts,HST,HST,sì
+Azioni,HealthStream,HSTM,HSTM,sì
+Azioni,Hertz Global Holdings,HTZ,HTZ,sì
+Azioni,HubSpot,HUBS,HUBS,sì
+Azioni,Huron Consulting Group,HURN,HURN,sì
+Azioni,Hexcel Corporation,HXL,HXL,sì
+Azioni,Integra Lifesciences,IART,IART,sì
+Azioni,Interactive Brokers,IBKR,IBKR,sì
+Azioni,IBM,IBM,IBM,sì
+Azioni,ICICI Bank,IBN,IBN,sì
+Azioni,Ibotta,IBTA,IBTA,sì
+Azioni,Intercontinental Exchange,ICE,ICE,sì
+Azioni,ICL Israel Chemicals,ICL,ICL,sì
+Azioni,IDEXX Laboratories,IDXX,IDXX,sì
+Azioni,Intercontinental Hotels Group,IHG,IHG,sì
+Azioni,Insteel Industries,IIIN,IIIN,sì
+Azioni,i3 Verticals,IIIV,IIIV,sì
+Azioni,llumina,ILMN,ILMN,sì
+Azioni,Immersion Corp,IMMR,IMMR,sì
+Azioni,Imperial Oil,IMO,IMO,sì
+Azioni,Imperial Petroleum Inc,IMPP,IMPP,sì
+Azioni,FIRST INTERNET BANCORP,INBK,INBK,sì
+Azioni,InfuSystem Holdings,INFU,INFU,sì
+Azioni,Infosys,INFY,INFY,sì
+Azioni,Ingram Micro Holding Corp.,INGM,INGM,sì
+Azioni,Inmode,INMD,INMD,sì
+Azioni,Summit Hotel Properties Inc,INN,INN,sì
+Azioni,Innodata,INOD,INOD,sì
+Azioni,Intapp,INTA,INTA,sì
+Azioni,Inter & Co,INTR,INTR,sì
+Azioni,Intuit,INTU,INTU,sì
+Azioni,'nnoviva,INVA,INVA,sì
+Azioni,Innovex International Inc,INVX,INVX,sì
+Azioni,iQlyl,IQ,IQ,sì
+Azioni,lQVIA Holdings,IQV,IQV,sì
+Azioni,Opus Genetics Inc,IRD,IRD,sì
+Azioni,Iridium Communications,IRDM,IRDM,sì
+Azioni,Intuitive Surgical,ISRG,ISRG,sì
+Azioni,Gartner,IT,IT,sì
+Azioni,Ituran Location and Control Ltd.,ITRN,ITRN,sì
+Azioni,Jacobs Solutions,J,J,sì
+Azioni,JAKKS Pacific Inc,JAKK,JAKK,sì
+Azioni,"Janus Living, Inc.",JAN,JAN,sì
+Azioni,Jazz Pharmaceuticals,JAZZ,JAZZ,sì
+Azioni,JB Hunt Transport Services Inc.,JBHT,JBHT,sì
+Azioni,JBS NV,JBS,JBS,sì
+Azioni,"yr, JD.com",JD,JD,sì
+Azioni,Jersey Mike's Subs Inc.,JMKE,JMKE,sì
+Azioni,J&J,JNJ,JNJ,sì
+Azioni,Openlane Inc,KAR,KAR,no
+Azioni,KAROOOOO LTD,KARO,KARO,sì
+Azioni,KB Financial Group,KB,KB,sì
+Azioni,KBR,KBR,KBR,sì
+Azioni,Kingsoft Cloud Holdings LTD,KC,KC,sì
+Azioni,Kyndryl,KD,KD,sì
+Azioni,Kodiak Al Inc.,KDK,KDK,sì
+Azioni,Kenon Holdings Ltd,KEN,KEN,sì
+Azioni,Korea Electric Power Corp.,KEP,KEP,sì
+Azioni,Korn Ferry,KFY,KFY,sì
+Azioni,Kolibri Global Energy Inc,KGEI,KGEI,sì
+Azioni,"KODIAK GAS SERVICES, INC,",KGS,KGS,sì
+Azioni,Orthopediatrics Corp,KIDS,KIDS,sì
+Azioni,Kingstone Companies Inc,KINS,KINS,sì
+Azioni,Kinder Morgan,KMI,KMI,sì
+Azioni,7] Kestra Medical Technologies Ltd,KMTS,KMTS,sì
+Azioni,CarMax,KMX,KMX,sì
+Azioni,Knowles Corporation,KN,KN,sì
+Azioni,KNOT Offshore Partners LP,KNOP,KNOP,sì
+Azioni,Kinetik Holdings Inc,KNTK,KNTK,sì
+Azioni,Eastman Kodak Co,KODK,KODK,sì
+Azioni,Kosmos Energy,KOS,KOS,sì
+Azioni,Karman Holdings Inc,KRMN,KRMN,sì
+Azioni,Kimbell Royalty Partners Lp,KRP,KRP,sì
+Azioni,Karat Packaging,KRT,KRT,sì
+Azioni,Kratos,KTOS,KTOS,sì
+Azioni,Klaviyo,KVYO,KVYO,sì
+Azioni,Kingsway Financial Services,KWY,KWY,sì
+Azioni,Kyivstar Group Ltd,KYIV,KYIV,sì
+Azioni,Kymera Therapeutics,KYMR,KYMR,sì
+Azioni,ICU Medical,L,L,sì
+Azioni,Standard BioTools Inc,LAB,LAB,sì
+Azioni,Laureate Education Inc,LAUR,LAUR,sì
+Azioni,CS DISCO LLC,LAW,LAW,sì
+Azioni,Lazard,LAZ,LAZ,sì
+Azioni,Liberty Global Ltd Class A,LBTYA,LBTYA,sì
+Azioni,Liberty Global pic - Class C Shares,LBTYK,LBTYK,sì
+Azioni,LCNB Corp,LCNB,LCNB,sì
+Azioni,Leidos Holdings,LDOS,LDOS,sì
+Azioni,Centrus Energy Corp,LEU,LEU,sì
+Azioni,Liftoff Mobile Inc,LFTO,LFTO,sì
+Azioni,Legence Corp.,LGN,LGN,sì
+Azioni,Life360,LIF,LIF,sì
+Azioni,Lumentum Holdings,LITE,LITE,sì
+Azioni,Limoneira,LMNR,LMNR,sì
+Azioni,Cheniere Energy,LNG,LNG,sì
+Azioni,Loar Holdings,LOAR,LOAR,sì
+Azioni,Dorian LPG Ltd.,LPG,LPG,sì
+Azioni,LG Display,LPL,LPL,sì
+Azioni,Liquidia,LQDA,LQDA,sì
+Azioni,Liquidity Services Inc,LQDT,LQDT,sì
+Azioni,Lesaka Technologies Inc,LSAK,LSAK,sì
+Azioni,Lightspeed Commerce Inc,LSPD,LSPD,sì
+Azioni,Landstar System,LSTR,LSTR,sì
+Azioni,Lantronix Inc,LTRX,LTRX,sì
+Azioni,Lumen Technologies,LUMN,LUMN,sì
+Azioni,INTUITIVE MACHINES CLA ORD,LUNR,LUNR,sì
+Azioni,Las Vegas Sands,LVS,LVS,sì
+Azioni,Lightwave Logic Inc,LWLG,LWLG,sì
+Azioni,Live Nation Entertainment,LYV,LYV,sì
+Azioni,"Legalzoom.com, Inc.",LZ,LZ,sì
+Azioni,Mama's Creations Inc,MAMA,MAMA,sì
+Azioni,ManpowerGroup,MAN,MAN,sì
+Azioni,Manhattan Associates,MANH,MANH,sì
+Azioni,Manchester United,MANU,MANU,sì
+Azioni,Marriott,MAR,MAR,sì
+Azioni,Mativ Holdings Inc,MATV,MATV,sì
+Azioni,MediaAlpha,MAX,MAX,sì
+Azioni,Barings Corporate Investors,MCI,MCI,sì
+Azioni,McKesson Corporation :,MCK,MCK,sì
+Azioni,Moody's,MCO,MCO,sì
+Azioni,Monarch Casino & Resort Inc,MCRI,MCRI,sì
+Azioni,s) Marcus Corp,MCS,MCS,sì
+Azioni,Mda Space Ltd,MDA,MDA,sì
+Azioni,MongoDB,MDB,MDB,sì
+Azioni,Medline Inc.,MDLN,MDLN,sì
+Azioni,Mondelez,MDLZ,MDLZ,sì
+Azioni,Mayville Engineering Company,MEC,MEC,sì
+Azioni,Methode Electronics,MEI,MEI,sì
+Azioni,Meta Platforms,META,META,sì
+Azioni,Manulife Financial,MFC,MFC,sì
+Azioni,Mizuho Financial Group,MFG,MFG,sì
+Azioni,mF International Limited,MFI,MFI,sì
+Azioni,Medallion Financial Corp,MFIN,MFIN,sì
+Azioni,MGM Resorts,MGM,MGM,sì
+Azioni,Magnite,MGNI,MGNI,sì
+Azioni,MEIRAGTX HOLDINGS PLC,MGTX,MGTX,sì
+Azioni,Magnolia Oil & Gas Corp,MGY,MGY,sì
+Azioni,The Magnum Ice Cream Company N.V.,MICC,MICC,sì
+Azioni,Mitek Systems,MITK,MITK,sì
+Azioni,Mesa Laboratories,MLAB,MLAB,sì
+Azioni,Melco Resorts & Entertainment Ltd,MLCO,MLCO,sì
+Azioni,MillerKnoll Inc,MLKN,MLKN,sì
+Azioni,Maui Land & Pineapple Company Inc,MLP,MLP,sì
+Azioni,Minimed Group Inc,MMED,MMED,sì
+Azioni,Marcus & Millichap,MMI,MMI,sì
+Azioni,Maximus Inc,MMS,MMS,sì
+Azioni,MINISO Group Holding Ltd,MNSO,MNSO,sì
+Azioni,MNTN Inc,MNTN,MNTN,sì
+Azioni,Modine Manufacturing Co,MOD,MOD,sì
+Azioni,Moog,MOG.A,MOG-A,sì
+Azioni,Hello Group,MOMO,MOMO,sì
+Azioni,Morningstar,MORN,MORN,sì
+Azioni,Movado Group,MOV,MOV,sì
+Azioni,MPLX LP,MPLX,MPLX,sì
+Azioni,M-Tron Industries Inc,MPTI,MPTI,sì
+Azioni,Mercury Systems,MRCY,MRCY,sì
+Azioni,Merck,MRK,MRK,sì
+Azioni,Marex Group PLC,MRX,MRX,sì
+Azioni,Morgan Stanley,MS,MS,sì
+Azioni,MSA Safety,MSA,MSA,sì
+Azioni,MSCI,MSCI,MSCI,sì
+Azioni,Microsoft,MSFT,MSFT,sì
+Azioni,Madison Square Garden > Entertainment Corp,MSGE,MSGE,sì
+Azioni,MSG Knickerbockers Corp.,MSGK,MSGK,sì
+Azioni,Match Group,MTCH,MTCH,sì
+Azioni,International,MTD,MTD,sì
+Azioni,Materialise,MTLS,MTLS,sì
+Azioni,Mail Resorts,MTN,MTN,sì
+Azioni,Materion Corporation,MTRN,MTRN,sì
+Azioni,"Mitsubishi UFJ Financial Group, Inc.",MUFG,MUFG,sì
+Azioni,Myers Industries,MYE,MYE,sì
+Azioni,Myriad Genetics,MYGN,MYGN,sì
+Azioni,N-ABLE INC.,NABL,NABL,sì
+Azioni,Nordic American Tankers Limited,NAT,NAT,sì
+Azioni,Nature's Sunshine Products,NATR,NATR,sì
+Azioni,Navient Corporation,NAVI,NAVI,sì
+Azioni,Nabors Industries Ltd.,NBR,NBR,sì
+Azioni,NATIONAL CINEMEDIA INC,NCMI,NCMI,sì
+Azioni,Nasdaq Inc,NDAQ,NDAQ,sì
+Azioni,Nordson,NDSN,NDSN,sì
+Azioni,Noble Corp,NE,NE,sì
+Azioni,Northeast Community Bancorp Inc,NECB,NECB,sì
+Azioni,NeoGenomics,NEO,NEO,sì
+Azioni,Neogen Corporation,NEOG,NEOG,sì
+Azioni,National Energy Services Reunited Corp,NESR,NESR,sì
+Azioni,Cloudflare,NET,NET,sì
+Azioni,Nexxen International Ltd,NEXN,NEXN,sì
+Azioni,NextDecade,NEXT,NEXT,sì
+Azioni,National Fuel Gas Company,NFG,NFG,sì
+Azioni,Netflix,NFLX,NFLX,sì
+Azioni,Natural Gas Services Group,NGS,NGS,sì
+Azioni,National HealthCare,NHC,NHC,sì
+Azioni,NICE Systems,NICE,NICE,sì
+Azioni,NIQ Global Intelligence,NIQ,NIQ,sì
+Azioni,Newsmax Inc.,NMAX,NMAX,sì
+Azioni,"2, Nomura",NMR,NMR,sì
+Azioni,Anbio Biotechnology,NNNN,NNNN,sì
+Azioni,Noah Holdings Limited,NOAH,NOAH,sì
+Azioni,Nokia Corp.,NOK,NOK,sì
+Azioni,NOV Inc.,NOV,NOV,sì
+Azioni,ServiceNow,NOW,NOW,sì
+Azioni,Northpointe Bancshares Inc,NPB,NPB,sì
+Azioni,Neuropace,NPCE,NPCE,sì
+Azioni,Enpro Industries,NPO,NPO,sì
+Azioni,National Research,NRC,NRC,sì
+Azioni,Nerdwallet,NRDS,NRDS,sì
+Azioni,Nexpoint Real Estate Finance Inc,NREF,NREF,sì
+Azioni,KNOP:CFED . Insight Enterprises,NSIT,NSIT,sì
+Azioni,NetApp,NTAP,NTAP,sì
+Azioni,Bank of N.T. Butterfield & Son Limited,NTB,NTB,sì
+Azioni,NetScout Systems Inc,NTCT,NTCT,sì
+Azioni,NetEase,NTES,NTES,sì
+Azioni,NetGear,NTGR,NTGR,sì
+Azioni,Nutanix,NTNX,NTNX,sì
+Azioni,Natera,NTRA,NTRA,sì
+Azioni,Northern Trust Corporation,NTRS,NTRS,sì
+Azioni,Netskope Inc.,NTSK,NTSK,sì
+Azioni,NovoCure,NVCR,NVCR,sì
+Azioni,NVECorp,NVEC,NVEC,sì
+Azioni,Navigator Holdings Ltd,NVGS,NVGS,sì
+Azioni,Novo Nordisk,NVO,NVO,sì
+Azioni,Envista,NVST,NVST,sì
+Azioni,Norwood Financial Corp,NWFL,NWFL,sì
+Azioni,NATWEST GROUP PLC,NWG,NWG,sì
+Azioni,NORTHWEST PIPE CO,NWPX,NWPX,sì
+Azioni,News Corporation (Class B),NWS,NWS,sì
+Azioni,News Corporation,NWSA,NWSA,sì
+Azioni,Nextdoor Holdings Inc,NXDR,NXDR,sì
+Azioni,NexGen Energy Ltd,NXE,NXE,sì
+Azioni,Nxg Nextgen Infrastr Inc,NXG,NXG,sì
+Azioni,Nexpoint Residential Trust Inc,NXRT,NXRT,sì
+Azioni,Nexstar Media Group,NXST,NXST,sì
+Azioni,Nayax Ltd,NYAX,NYAX,sì
+Azioni,OUTBRAIN INC,OB,OB,no
+Azioni,Owens Corning,OC,OC,sì
+Azioni,ORTHOFIX MEDICAL INC,OFIX,OFIX,sì
+Azioni,Omega Flex,OFLX,OFLX,sì
+Azioni,Oil States International Inc.,OIS,OIS,sì
+Azioni,Oneok,OKE,OKE,sì
+Azioni,Okta |,OKTA,OKTA,sì
+Azioni,Universal Display,OLED,OLED,sì
+Azioni,Omnicell,OMCL,OMCL,sì
+Azioni,Ooma,OOMA,OOMA,sì
+Azioni,OPAL Fuels Inc,OPAL,OPAL,sì
+Azioni,Option Care Health,OPCH,OPCH,sì
+Azioni,OppFi,OPFI,OPFI,sì
+Azioni,©OPKo Health,OPK,OPK,sì
+Azioni,Opera Ltd,OPRA,OPRA,sì
+Azioni,Osisko Gold Royalties Ltd.,OR,OR,sì
+Azioni,"Orchid Island Capital, Inc.",ORC,ORC,sì
+Azioni,Oracle,ORCL,ORCL,sì
+Azioni,Darden Restaurants,ORI,ORI,sì
+Azioni,"Orrstown Financial Services, Inc.",ORRF,ORRF,sì
+Azioni,Oscar Health Inc.,OSCR,OSCR,sì
+Azioni,OSI Systems,OSIS,OSIS,sì
+Azioni,Onespan,OSPN,OSPN,sì
+Azioni,One Stop Systems Inc,OSS,OSS,sì
+Azioni,Open Text,OTEX,OTEX,sì
+Azioni,Outfront Media,OUT,OUT,sì
+Azioni,Ohio Valley Banc Corp,OVBC,OVBC,sì
+Azioni,Blue Owl Capital Inc,OWL,OWL,sì
+Azioni,i) Pacific Biosciences of California,PACB,PACB,sì
+Azioni,PACS,PACS,PACS,sì
+Azioni,"Plains GP Holdings, L.P.",PAGP,PAGP,sì
+Azioni,Phibro Animal Health Corp,PAHC,PAHC,sì
+Azioni,PAMT Corp,PAMT,PAMT,sì
+Azioni,Palo Alto Networks,PANW,PANW,sì
+Azioni,UiPath,PATH,PATH,sì
+Azioni,Paycom Software,PAYC,PAYC,sì
+Azioni,PayPay Corp,PAYP,PAYP,sì
+Azioni,"Paysign, Inc.",PAYS,PAYS,sì
+Azioni,Paychex,PAYX,PAYX,sì
+Azioni,Pembina Pipeline,PBA,PBA,sì
+Azioni,PIONEER BANCORP INC/NY,PBFS,PBFS,sì
+Azioni,PERMIAN BASIN ROYALTY TRUST,PBT,PBT,sì
+Azioni,Puma Biotechnology Inc,PBYI,PBYI,sì
+Azioni,s) Paylocity,PCTY,PCTY,sì
+Azioni,Pagerduty,PD,PD,sì
+Azioni,Pinduoduo,PDD,PDD,sì
+Azioni,PDF Solutions Inc,PDFS,PDFS,sì
+Azioni,Precision Drilling Corp,PDS,PDS,sì
+Azioni,Pebblebrook Hotel Trust,PEB,PEB,sì
+Azioni,Pegasystems,PEGA,PEGA,sì
+Azioni,PENN Entertainment,PENN,PENN,sì
+Azioni,Principal Financial Group,PFG,PFG,sì
+Azioni,Progyny Inc,PGNY,PGNY,sì
+Azioni,Phreesia,PHR,PHR,sì
+Azioni,Impinj,PI,PI,sì
+Azioni,Pinterest,PINS,PINS,sì
+Azioni,Park Aerospace Corp,PKE,PKE,sì
+Azioni,POSCO,PKX,PKX,sì
+Azioni,Planet Labs PBC,PL,PL,sì
+Azioni,Photronics,PLAB,PLAB,sì
+Azioni,Dave & Buster's * Entertainment,PLAY,PLAY,sì
+Azioni,Planet Fitness,PLNT,PLNT,sì
+Azioni,Douglas Dynamics Inc,PLOW,PLOW,sì
+Azioni,Playtika Holding,PLTK,PLTK,sì
+Azioni,Palantir,PLTR,PLTR,sì
+Azioni,ePlus inc,PLUS,PLUS,sì
+Azioni,PennantPark Investment Corp.,PNNT,PNNT,sì
+Azioni,Primeenergy Resources Corp,PNRG,PNRG,sì
+Azioni,Pennant Group,PNTG,PNTG,sì
+Azioni,!nsulet Corporation,PODD,PODD,sì
+Azioni,Porch Group Inc,PRCH,PRCH,sì
+Azioni,Prenetics Global Ltd,PRE,PRE,sì
+Azioni,Progress Software Corporation,PRGS,PRGS,sì
+Azioni,"Proto Labs, Inc.",PRLB,PRLB,sì
+Azioni,Primo Brands Corporation,PRMB,PRMB,sì
+Azioni,Profound Medical Corp,PROF,PROF,sì
+Azioni,"Privia Health Group, Inc.",PRVA,PRVA,sì
+Azioni,Parsons,PSN,PSN,sì
+Azioni,Pure Storage,PSTG,PSTG,no
+Azioni,PTC,PTC,PTC,sì
+Azioni,Pattern Group Inc.,PTRN,PTRN,sì
+Azioni,Pubmatic,PUBM,PUBM,sì
+Azioni,Prudential pic,PUK,PUK,sì
+Azioni,Hyperliquid Strategies Inc,PURR,PURR,sì
+Azioni,Qifu Technology Inc - ADR,QFIN,QFIN,sì
+Azioni,Qualys,QLYS,QLYS,sì
+Azioni,Quantum Corp,QMCO,QMCO,sì
+Azioni,QuinStreet,QNST,QNST,sì
+Azioni,Quantinuum,QNT,QNT,sì
+Azioni,FreightCar America Inc,RAIL,RAIL,sì
+Azioni,RIBBON Y COMMUNICATIONS INC,RBBN,RBBN,sì
+Azioni,Roblox,RBLX,RBLX,sì
+Azioni,Rubrik,RBRK,RBRK,sì
+Azioni,AVITA Medical Inc,RCEL,RCEL,sì
+Azioni,Royal Caribbean Cruises,RCL,RCL,sì
+Azioni,RCM Technologies Inc,RCMT,RCMT,sì
+Azioni,RadNet,RDNT,RDNT,sì
+Azioni,Red Violet Inc,RDVT,RDVT,sì
+Azioni,Redwire Corp,RDW,RDW,sì
+Azioni,Radware Ltd,RDWR,RDWR,sì
+Azioni,Dr. Reddy's Laboratories Ltd.,RDY,RDY,sì
+Azioni,Regeneron : Pharmaceuticals,REGN,REGN,sì
+Azioni,Richardson Electronics Ltd,RELL,RELL,sì
+Azioni,RELX PLC,RELX,RELX,sì
+Azioni,RPC,RES,RES,sì
+Azioni,Repligen,RGEN,RGEN,sì
+Azioni,Robert Half International,RHI,RHI,sì
+Azioni,Resolute Holdings Management Inc,RHLD,RHLD,sì
+Azioni,Rocket Lab,RKLB,RKLB,sì
+Azioni,RLX Technology Inc,RLX,RLX,sì
+Azioni,Regional Management Corp,RM,RM,sì
+Azioni,ResMed,RMD,RMD,sì
+Azioni,Rimini Street Inc,RMNI,RMNI,sì
+Azioni,RingCentral,RNG,RNG,sì
+Azioni,Ranger Energy Services,RNGR,RNGR,sì
+Azioni,Construction Partners,ROAD,ROAD,sì
+Azioni,Rogers Corporation,ROG,ROG,sì
+Azioni,Roivant Sciences Ltd.,ROIV,ROIV,sì
+Azioni,Rollins,ROL,ROL,sì
+Azioni,Root Inc,ROOT,ROOT,sì
+Azioni,Roper Technologies,ROP,ROP,sì
+Azioni,Rapid7,RPD,RPD,sì
+Azioni,z) Royalty Pharma,RPRX,RPRX,sì
+Azioni,Range Resources Corporation,RRC,RRC,sì
+Azioni,Regal Rexnord,RRX,RRX,sì
+Azioni,Riskified,RSKD,RSKD,sì
+Azioni,Reservoir Media,RSVR,RSVR,sì
+Azioni,Rush Enterprises,RUSHA,RUSHA,sì
+Azioni,Revolve Group,RVLV,RVLV,sì
+Azioni,Royal Bank of Canada,RY,RY,sì
+Azioni,Ryanair Holdings,RYAAY,RYAAY,sì
+Azioni,Ryan Specialty Holdings Inc,RYAN,RYAN,sì
+Azioni,Rhythm Pharmaceuticals Inc,RYTM,RYTM,sì
+Azioni,Rezolve Al PLC,RZLV,RZLV,sì
+Azioni,SentinelOne,S,S,sì
+Azioni,Science Applications International Corp,SAIC,SAIC,sì
+Azioni,Sailpoint Inc,SAIL,SAIL,sì
+Azioni,Boston Beer Company Inc,SAM,SAM,sì
+Azioni,SAP,SAP,SAP,sì
+Azioni,EchoStar Corporation,SATS,SATS,sì
+Azioni,Safe Bulkers,SB,SB,sì
+Azioni,Sally Beauty,SBH,SBH,sì
+Azioni,Star Bulk Carriers Corp,SBLK,SBLK,sì
+Azioni,SABINE ROYALTY TRUST,SBR,SBR,sì
+Azioni,Charles Schwab,SCHW,SCHW,sì
+Azioni,ScanSource,SCSC,SCSC,sì
+Azioni,Seadrill,SDRL,SDRL,sì
+Azioni,Sea Limited,SE,SE,sì
+Azioni,"Senseonics Holdings, Inc.",SENS,SENS,sì
+Azioni,Seven Hills Realty Trust,SEVN,SEVN,sì
+Azioni,SFL Corporation,SFL,SFL,sì
+Azioni,Simmons First National Corporation,SFNC,SFNC,sì
+Azioni,Sweetgreen,SG,SG,sì
+Azioni,SIGHT SCIENCES INC,SGHT,SGHT,sì
+Azioni,Sharonai Holdings Inc,SHAZ,SHAZ,sì
+Azioni,Shenandoah Telecommunications,SHEN,SHEN,sì
+Azioni,Shinhan Financial Group,SHG,SHG,sì
+Azioni,Shopify,SHOP,SHOP,sì
+Azioni,SIl-Bone,SIBN,SIBN,sì
+Azioni,Companhia Siderurgica Nacional SA,SID,SID,sì
+Azioni,SIGA Technologies,SIGA,SIGA,sì
+Azioni,Sitime Corporation,SITM,SITM,sì
+Azioni,SK Hynix Inc,SKHY,SKHY,sì
+Azioni,Beauty Health Co,SKIN,SKIN,sì
+Azioni,Schlumberger,SLB,SLB,sì
+Azioni,Sun Life Financial,SLF,SLF,sì
+Azioni,SLM Corporation,SLM,SLM,sì
+Azioni,Sylvamo,SLVM,SLVM,sì
+Azioni,Summit Midstream Corp,SMC,SMC,sì
+Azioni,Sumitomo Mitsui Financial Group,SMFG,SMFG,sì
+Azioni,SEACOR Marine Holdings Inc,SMHI,SMHI,sì
+Azioni,Sanara Medtech,SMTI,SMTI,sì
+Azioni,SimilarWeb,SMWB,SMWB,sì
+Azioni,Smart Sand Inc,SND,SND,sì
+Azioni,Sonida Senior Living Inc.,SNDA,SNDA,sì
+Azioni,SNDL Inc,SNDL,SNDL,sì
+Azioni,Security National Financial Corp,SNFCA,SNFCA,sì
+Azioni,Snowflake,SNOW,SNOW,sì
+Azioni,Synopsys,SNPS,SNPS,sì
+Azioni,South Bow Corp,SOBO,SOBO,sì
+Azioni,SoFi Technologies,SOFI,SOFI,sì
+Azioni,Sohu.com Inc.,SOHU,SOHU,sì
+Azioni,Sonos,SONO,SONO,sì
+Azioni,SOPHIA GENETICS SA,SOPH,SOPH,sì
+Azioni,Spectrum Brands Holdings,SPB,SPB,sì
+Azioni,SpaceX,SPCX,SPCX,sì
+Azioni,South Plains Financial,SPFI,SPFI,sì
+Azioni,Sphere Entertainment Co,SPHR,SPHR,sì
+Azioni,Spok Holdings,SPOK,SPOK,sì
+Azioni,Spotify,SPOT,SPOT,sì
+Azioni,SPS Commerce,SPSC,SPSC,sì
+Azioni,Sprout Social,SPT,SPT,sì
+Azioni,Nxg Cushing Midstream Energy,SRV,SRV,sì
+Azioni,SS&C Technologies Holdings,SSNC,SSNC,sì
+Azioni,"E. W. Scripps Company, Class A Shares",SSP,SSP,sì
+Azioni,Stratasys Ltd,SSYS,SSYS,sì
+Azioni,Sensata Technologies Holding,ST,ST,sì
+Azioni,Oncology Institute Inc,STLN,STLN,sì
+Azioni,Scorpio Tankers,STNG,STNG,sì
+Azioni,Strattec Security Corp,STRT,STRT,sì
+Azioni,State Street,STT,STT,sì
+Azioni,Stevanato Group SpA,STVN,STVN,sì
+Azioni,Starwood Property Trust,STWD,STWD,sì
+Azioni,Suncor Energy,SU,SU,sì
+Azioni,Tal Education Group,TAL,TAL,sì
+Azioni,Talos Energy,TALO,TALO,sì
+Azioni,Tarsus Pharmaceuticals,TARS,TARS,sì
+Azioni,TaskUs,TASK,TASK,sì
+Azioni,TAT Technologies Ltd,TATT,TATT,sì
+Azioni,Bancorp Inc,TBBK,TBBK,sì
+Azioni,Thornburg Income Builder Opp,TBLD,TBLD,sì
+Azioni,Toronto-Dominion Bank,TD,TD,sì
+Azioni,Teradata,TDC,TDC,sì
+Azioni,Telephone and Data Systems Inc,TDS,TDS,sì
+Azioni,Tidewater Inc,TDW,TDW,sì
+Azioni,Teledyne Technologies,TDY,TDY,sì
+Azioni,Atlassian Corporation,TEAM,TEAM,sì
+Azioni,lempus Al,TEM,TEM,sì
+Azioni,Tenable,TENB,TENB,sì
+Azioni,q) Teva Pharmaceutical Industries,TEVA,TEVA,sì
+Azioni,Triple Flag Precious Metals Corp,TFPM,TFPM,sì
+Azioni,TFS Financial Corporation,TFSL,TFSL,sì
+Azioni,Tecnoglass,TGLS,TGLS,sì
+Azioni,TG Therapeutics,TGTX,TGTX,sì
+Azioni,Millicom International Cellular SA,TIGO,TIGO,sì
+Azioni,UP Fintech,TIGR,TIGR,sì
+Azioni,TKO Group Holdings,TKO,TKO,sì
+Azioni,TriSalus Life Sciences Inc,TLSI,TLSI,sì
+Azioni,TMC the metals Co Inc,TMC,TMC,sì
+Azioni,Treace Medical Concepts Inc,TMCI,TMCI,sì
+Azioni,Tencent Music Entertainment Group,TME,TME,sì
+Azioni,Thermo Fisher Scientific,TMO,TMO,sì
+Azioni,Tennant,TNC,TNC,sì
+Azioni,Trinet Group,TNET,TNET,sì
+Azioni,Travel + Leisure,TNL,TNL,sì
+Azioni,P) Top Financial Group Ltd A,TOP,TOP,sì
+Azioni,Turning Point Brands,TPB,TPB,sì
+Azioni,"LendingTree, Inc.",TREE,TREE,sì
+Azioni,Trex Company,TREX,TREX,sì
+Azioni,Targa Resources,TRGP,TRGP,sì
+Azioni,Thomson Reuters,TRII,TRII,sì
+Azioni,TripAdvisor,TRIP,TRIP,sì
+Azioni,TORM PLC-A,TRMD,TRMD,sì
+Azioni,TROOPS Inc,TROO,TROO,sì
+Azioni,Trupanion,TRUP,TRUP,sì
+Azioni,Trivago NV,TRVG,TRVG,sì
+Azioni,Trx Gold Corp,TRX,TRX,sì
+Azioni,Tenaris,TS,TS,sì
+Azioni,n) Tractor Supply Company,TSCO,TSCO,sì
+Azioni,=I Tower Semiconductor,TSEM,TSEM,sì
+Azioni,ServiceTitan,TTAN,TTAN,sì
+Azioni,Trade Desk,TTD,TTD,sì
+Azioni,Take-Two Interactive,TTWO,TTWO,sì
+Azioni,Tuya Inc.,TUYA,TUYA,sì
+Azioni,"Grupo Televisa, S.A.B.",TV,TV,sì
+Azioni,Twilio,TWLO,TWLO,sì
+Azioni,Twist Bioscience Corp,TWST,TWST,sì
+Azioni,10X Genomics,TXG,TXG,sì
+Azioni,Texas Instruments,TXN,TXN,sì
+Azioni,o» rextron,TXT,TXT,sì
+Azioni,Unity Software,U,U,sì
+Azioni,UBS Group AG,UBS,UBS,sì
+Azioni,Uranium Energy Corp.,UEC,UEC,sì
+Azioni,UFP Technologies,UFPT,UFPT,sì
+Azioni,U-Haul Holding Co,UHAL,UHAL,sì
+Azioni,Ubiquiti Networks,UI,UI,sì
+Azioni,"Universal Logistics Holdings, Inc.",ULH,ULH,sì
+Azioni,UL Solutions,ULS,ULS,sì
+Azioni,Ulta Beauty,ULTA,ULTA,sì
+Azioni,UMB Financial Corp,UMBF,UMBF,sì
+Azioni,United Microelectronics,UMC,UMC,sì
+Azioni,United Natural Foods Inc,UNFI,UNFI,sì
+Azioni,UnitedHealth,UNH,UNH,sì
+Azioni,Upstart Holdings,UPST,UPST,sì
+Azioni,Urban Outfitters,URBN,URBN,sì
+Azioni,USANA Health Sciences Inc.,USNA,USNA,sì
+Azioni,United Therapeutics,UTHR,UTHR,sì
+Azioni,Universal Technical Institute,UTI,UTI,sì
+Azioni,UNITIL CORP,UTL,UTL,sì
+Azioni,Visa,V,V,sì
+Azioni,Vericel,VCEL,VCEL,sì
+Azioni,Victory Capital Holdings Inc,VCTR,VCTR,sì
+Azioni,Veracyte Inc,VCYT,VCYT,sì
+Azioni,Veon Ltd,VEON,VEON,sì
+Azioni,Vermilion Energy,VET,VET,sì
+Azioni,Via Transportation,VIA,VIA,sì
+Azioni,Wiavi Solutions,VIAV,VIAV,sì
+Azioni,Viking Holdings Ltd,VIK,VIK,sì
+Azioni,Vipshop Holdings Limited,VIPS,VIPS,sì
+Azioni,Vir Biotechnology Inc,VIR,VIR,sì
+Azioni,Virtu Financial Inc,VIRT,VIRT,sì
+Azioni,Village Super Market,VLGEA,VLGEA,sì
+Azioni,Vodafone Group Public Limited Company,VOD,VOD,sì
+Azioni,"Voyager Technologies, Inc.",VOYG,VOYG,sì
+Azioni,Vishay Precision Group,VPG,VPG,sì
+Azioni,Verra Mobility Corp,VRRM,VRRM,sì
+Azioni,Verisk Analytics,VRSK,VRSK,sì
+Azioni,Verisign,VRSN,VRSN,sì
+Azioni,Vertiv Holdings Co,VRT,VRT,sì
+Azioni,ViaSat,VSAT,VSAT,sì
+Azioni,Victoria's Secret & Co,VSCO,VSCO,no
+Azioni,"Versant Media Group, Inc.",VSNT,VSNT,sì
+Azioni,Vestis Corporation,VSTS,VSTS,sì
+Azioni,VTEX,VTEX,VTEX,sì
+Azioni,Bristow,VTOL,VTOL,sì
+Azioni,Vitesse Energy Inc,VTS,VTS,sì
+Azioni,vVardis Holding,VVVV,VVVV,sì
+Azioni,V2x,VVX,VVX,sì
+Azioni,Verizon,VZ,VZ,sì
+Azioni,Waystar,WAY,WAY,sì
+Azioni,Weibo,WB,WB,sì
+Azioni,WaterBridge Infrastructure LLC,WBI,WBI,sì
+Azioni,Workday,WDAY,WDAY,sì
+Azioni,Waterdrop Inc,WDH,WDH,sì
+Azioni,Western Asset Divers Inc,WDI,WDI,sì
+Azioni,Woodside Energy Group,WDS,WDS,sì
+Azioni,Weatherford International,WFRD,WFRD,sì
+Azioni,GeneDx Holdings Corporation,WGS,WGS,sì
+Azioni,Wyndham Hotels & Resorts,WH,WH,sì
+Azioni,Wingstop,WING,WING,sì
+Azioni,Wipro,WIT,WIT,sì
+Azioni,Wix.com Ltd,WIX,WIX,sì
+Azioni,Workiva,WK,WK,sì
+Azioni,World Kinect Corporation,WKC,WKC,sì
+Azioni,"Willdan Group, Inc.",WLDN,WLDN,sì
+Azioni,Willis Lease Finance Corp,WLFC,WLFC,sì
+Azioni,Westlake Chemical,WLK,WLK,sì
+Azioni,Wealthfront Corp,WLTH,WLTH,sì
+Azioni,.y ohn Wiley & Sons,WLY,WLY,sì
+Azioni,a) Williams Companies,WMB,WMB,sì
+Azioni,Wabash National Corp,WNC,WNC,sì
+Azioni,Western New England Bancorp Inc,WNEB,WNEB,sì
+Azioni,Wheaton Precious Metals Corp.,WPM,WPM,sì
+Azioni,wPP PLC,WPP,WPP,sì
+Azioni,World Acceptance Corporation,WRLD,WRLD,sì
+Azioni,Willscot Mobile Mini Holdings Corp,WSC,WSC,sì
+Azioni,W&T OFFSHORE INC,WTI,WTI,sì
+Azioni,White Mountains q Insurance Group,WTM,WTM,sì
+Azioni,Select Water Solutions Inc,WTTR,WTTR,sì
+Azioni,Willis Towers Watson,WTW,WTW,sì
+Azioni,Windward Bio Group AG,WWB,WWB,sì
+Azioni,Wolverine World Wide Inc,WWW,WWW,sì
+Azioni,Wynn Resorts,WYNN,WYNN,sì
+Azioni,Xai Octagon Fitng Rt & Alt,XFLT,XFLT,sì
+Azioni,Xperi inc.,XPER,XPER,sì
+Azioni,XPONENTIAL FITNESS —INC-A,XPOF,XPOF,sì
+Azioni,Expro Group,XPRO,XPRO,sì
+Azioni,Xerox,XRX,XRX,sì
+Azioni,Financial,XYF,XYF,sì
+Azioni,Yalla Group,YALA,YALA,sì
+Azioni,Yelp inc,YELP,YELP,sì
+Azioni,"r, YETI Holdings Inc",YETI,YETI,sì
+Azioni,Yext,YEXT,YEXT,sì
+Azioni,Yatsen Holding Ltd,YSG,YSG,sì
+Azioni,Yum! Brands,YUM,YUM,sì
+Azioni,"Zillow Group, Inc. - Class C Shares",Z,Z,sì
+Azioni,ZENAS BIOPHARMA INC,ZBIO,ZBIO,sì
+Azioni,Zeta Global Holdings,ZETA,ZETA,sì
+Azioni,Zillow,ZG,ZG,sì
+Azioni,i) Zhihu Inc.,ZH,ZH,sì
+Azioni,ZoomInfo Technologies,ZI,GTM,sì
+Azioni,Zim Integrated Shipping Services Ltd,ZIM,ZIM,sì
+Azioni,ZipRecruiter,ZIP,ZIP,sì
+Azioni,Zoom,ZM,ZM,sì
+Azioni,Zscaler,ZS,ZS,sì
+Azioni,ZTO Express,ZTO,ZTO,sì
+Azioni,Zoetis,ZTS,ZTS,sì
+ETF,Alpha Architct Us Eqty 2 Etf,AAEQ,AAEQ,sì
+ETF,Alpha Architect Us Eqy Etf,AAUS,AAUS,sì
+ETF,iShares MSCI All Country Asia ex Japan ETF,AAXJ,AAXJ,sì
+ETF,Innovator Eq Aut Inc Str Etf,ACEI,ACEI,sì
+ETF,Innovator Index Ac In St Etf,ACII,ACII,sì
+ETF,Tew Aaa Clo Etf,ACLO,ACLO,sì
+ETF,abrdn Income Credit Strategi Fund,ACP,ACP,sì
+ETF,American Conservative Values,ACVF,ACVF,sì
+ETF,iShares MSCI ACWI ETF,ACWI,ACWI,sì
+ETF,iShares MSCI Global Min Vol Factor ETF,ACWV,ACWV,sì
+ETF,iShares MSCI ACWI ex US ETF,ACWX,ACWX,sì
+ETF,Vaneck Africa Index Etf,AFK,AFK,sì
+ETF,Abrdn Emerging Mar Div A Etf,AGEM,AGEM,sì
+ETF,iShares Core US Aggregate Bond ETF,AGG,AGG,sì
+ETF,Sofi Agentic Ai Etf,AGIQ,AGIQ,sì
+ETF,Kraneshares Ai & Tech Etf,AGIX,AGIX,sì
+ETF,Glib X Aging Population Etf,AGNG,AGNG,sì
+ETF,iShares Asia 50 ETF,AIA,AIA,sì
+ETF,Tew Artificial Intel Etf,AIFD,AIFD,sì
+ETF,Rex Ai Equity Prem Inc Etf,AIPI,AIPI,sì
+ETF,Amplify Bbg Ai Val Chn Etf,AIVC,AIVC,sì
+ETF,Wisdomtree International Ai,AIVI,AIVI,sì
+ETF,Wisdomtree Us Ai Enhanced Va,AIVL,AIVL,sì
+ETF,Akre Focus Etf,AKRE,AKRE,sì
+ETF,Alger Ai Enable & Adopt Etf,ALAI,ALAI,sì
+ETF,State Street Brgwtr All Wthr,ALLW,ALLW,sì
+ETF,Global X Alternative Income,ALTY,ALTY,sì
+ETF,Alerian Mip Etn2044,AMJB,AMJB,sì
+ETF,Alerian MLP ETF ALPS,AMLP,AMLP,sì
+ETF,Qraft Ai-Enh Us Lrg Cap Mtm,AMOM,AMOM,no
+ETF,Granite Yieldboost Amd Etf,AMYY,AMYY,sì
+ETF,YieldMax AMZN Option Income Strategy ETF,AMZY,AMZY,sì
+ETF,Defiance Dt 2X Lg Anet Etf,ANEL,ANEL,sì
+ETF,WanEck Fallen Angel High Yield Bond ETF,ANGL,ANGL,sì
+ETF,iShares Core Aggressive Allocation ETF,AOA,AOA,sì
+ETF,Abrdn Total Dynamic Dividend Fund,AOD,AOD,sì
+ETF,iShares Core Moderate Allocation ETF,AOM,AOM,sì
+ETF,iShares Core Growth Allocation ETF,AOR,AOR,sì
+ETF,YieldMax AAPL Option Income Strategy ETF,APLY,APLY,sì
+ETF,ARK Blockchain & Fintech Innovation ETF,ARKF,ARKF,sì
+ETF,ARK Genomic Revolution Multi-Sector ETF,ARKG,ARKG,sì
+ETF,ARK Innovation ETF,ARKK,ARKK,sì
+ETF,ARK Autonomous Technology & Robotics ETF,ARKQ,ARKQ,sì
+ETF,ARK NEXT GENERATION INTERNET ETF,ARKW,ARKW,sì
+ETF,ARK Space & Defense Innovation ETF,ARKX,ARKX,sì
+ETF,Xtrackers Harvest Csi 500 Ch,ASHS,ASHS,sì
+ETF,Matthews Pacific Tiger Etf,ASIA,ASIA,sì
+ETF,Leverage Shares 2X Asml,ASMG,ASMG,sì
+ETF,Global X Adaptive Us Factor,AUSF,AUSF,sì
+ETF,Avantis Emerging Markets Val,AVES,AVES,sì
+ETF,Avantis All Eq Mkts Val Etf,AVGV,AVGV,sì
+ETF,Avantis Core Fixed Income,AVIG,AVIG,sì
+ETF,Avantis Us Quality Eq Etf,AVUQ,AVUQ,sì
+ETF,Avantis U.S. Equity Etf,AVUS,AVUS,sì
+ETF,Dfnce Dly Tgt 2X Lg Avav Etf,AVXX,AVXX,sì
+ETF,Direxion Daily Baba Bull 2X,BABU,BABU,sì
+ETF,Brown Flex Equity Etf,BAFE,BAFE,sì
+ETF,Ishrs Ai In And Tech Act Etf,BAI,BAI,sì
+ETF,Ishrs Nsdq Prem Inc Actv Etf,BALQ,BALQ,sì
+ETF,Brown Adviso Sustain Gro Etf,BASG,BASG,sì
+ETF,Brown Advisory Sv Etf,BASV,BASV,sì
+ETF,Market Vectors Biotech ETF,BBH,BBH,sì
+ETF,Ea Bridgeway Blue Chip Etf,BBLU,BBLU,sì
+ETF,Commodity Longer Dated Strategy,BCD,BCD,sì
+ETF,Abrdn Bloomberg All Commodit,BCI,BCI,sì
+ETF,Ishares Bbb-B Clo Active Etf,BCLO,BCLO,sì
+ETF,BLACKROCK RESOURCES & COMMOD,BCX,BCX,sì
+ETF,Bridges Capital Tact Etf,BDGS,BDGS,sì
+ETF,Imgp Berkshire Dividend Gr,BDVG,BDVG,sì
+ETF,Ishares Dv Equity Active Etf,BDVL,BDVL,sì
+ETF,Innovator Eq Mng 100 Bfr Etf,BFRZ,BFRZ,sì
+ETF,Bahl & Gaynor Dividend Etf,BGDV,BGDV,sì
+ETF,Bahl & Gaynor Inc Growth Etf,BGIG,BGIG,sì
+ETF,BlackRock Energy and Resources Trust,BGR,BGR,sì
+ETF,Ishares Usd Green Bond Etf,BGRN,BGRN,sì
+ETF,Inspire 100 Etf,BIBL,BIBL,sì
+ETF,Ss Spdrb B 3-12M T-Bill Etf,BILS,BILS,sì
+ETF,Ishares Flex | A Etf-Usd Inc,BINC,BINC,sì
+ETF,Vanguard Intermediate-Term Bond Index Fund ETF,BIV,BIV,sì
+ETF,Bny Mellon Core Bond Etf,BKAG,BKAG,sì
+ETF,Bny Mellon High Yield Etf,BKHY,BKHY,sì
+ETF,Invesco Senior Loan ETF,BKLN,BKLN,sì
+ETF,Bny Mellon Us M/C Core Etf,BKMC,BKMC,sì
+ETF,Bny Mellon Us Small Cap Core,BKSE,BKSE,sì
+ETF,Bny Mellon Ultr Shrt Inc Etf,BKUI,BKUI,sì
+ETF,iShares Large Cap Core Active ETF,BLCR,BLCR,sì
+ETF,Vanguard Long-Term Bond Index Fund ETF,BLV,BLV,sì
+ETF,Dfnce Dly Trgt 2X Shrt Etf,BMNZ,BMNZ,sì
+ETF,Infrastr Cap Bond Income Etf,BNDS,BNDS,sì
+ETF,Vanguard Total World Bond Et,BNDW,BNDW,sì
+ETF,Vanguard Total International Bond Index Fund ETF,BNDX,BNDX,sì
+ETF,Sonicshares Global Shipping,BOAT,BOAT,sì
+ETF,PIMCO Active Bond Exchange-Traded Fund,BOND,BOND,sì
+ETF,Global X Robotics & Artificial Intelligence ETF,BOTZ,BOTZ,sì
+ETF,Bitwise Solana Staking Etf,BSOL,BSOL,sì
+ETF,Agf Us Market Neutral Anti-B,BTAL,BTAL,sì
+ETF,Simplify Treasury Option Inc,BUCK,BUCK,sì
+ETF,GLOBAL X CYBERSECURITY ETF,BUG,BUG,sì
+ETF,Microsectors Fang&inn 3X Lev,BULZ,BULZ,sì
+ETF,Strive Enhanced Income Short,BUXX,BUXX,sì
+ETF,Vaneck Vectors Social Sentiment ETF,BUZZ,BUZZ,sì
+ETF,International Treasury Bond ETF,BWX,BWX,sì
+ETF,Calamos Autocallable Inc Etf,CAIE,CAIE,sì
+ETF,Calamos Nasdaq Autocall Etf,CAIQ,CAIQ,sì
+ETF,Doubleline Shiller Cape Us,CAPE,CAPE,sì
+ETF,Angel Oak Income Etf,CARY,CARY,sì
+ETF,Global X S&P 500 Ca Val Etf,CATH,CATH,sì
+ETF,Core Alternative Etf,CCOR,CCOR,sì
+ETF,Simplify High Yield Etf,CDX,CDX,sì
+ETF,Cap Group Core Balanced,CGBL,CGBL,sì
+ETF,Cap Group Core Bond,CGCB,CGCB,sì
+ETF,Cap Group Core Plus Income,CGCP,CGCP,sì
+ETF,Cap Group Dividend Growers,CGDG,CGDG,sì
+ETF,Cap Group Global Eq,CGGE,CGGE,sì
+ETF,Cap Group Muni High-Income,CGHM,CGHM,sì
+ETF,Cap Group Intl Core Eq,CGIC,CGIC,sì
+ETF,Cap Group Intl Equity,CGIE,CGIE,sì
+ETF,Cap Group Us Multi-Sect Bond,CGMS,CGMS,sì
+ETF,Cap Group Municipal Income,CGMU,CGMU,sì
+ETF,Cap Group New Geography Eq,CGNG,CGNG,sì
+ETF,Cap Group Short Duration,CGSD,CGSD,sì
+ETF,Cap Group Ultra Short Income,CGUI,CGUI,sì
+ETF,Conductor Global Eq Val Etf,CGV,CGV,sì
+ETF,Invesco S&P Global Water Index ETF,CGW,CGW,sì
+ETF,Stance Sustainable Beta Etf,CHGX,CHGX,sì
+ETF,Xtrackers Semiconductor Etf,CHPS,CHPS,sì
+ETF,Glo X Ai Semicon & Quant Etf,CHPX,CHPX,sì
+ETF,First Trust Nasdaq Cybersecurity ETF,CIBR,CIBR,sì
+ETF,Global X 1-3 Month T-Bill,CLIP,CLIP,sì
+ETF,Ishares Aaa Clo Act Etf-Usdi,CLOA,CLOA,sì
+ETF,Vaneck Aa-Bb Clo Etf,CLOB,CLOB,sì
+ETF,Vaneck Clo Etf,CLOI,CLOI,sì
+ETF,Global X Cloud Computing ETF,CLOU,CLOU,sì
+ETF,Eldridge Bbb-B Clo Etf,CLOZ,CLOZ,sì
+ETF,Ishares Cmbs Etf,CMBS,CMBS,sì
+ETF,Pimco Commodity Active Strat,CMDT,CMDT,sì
+ETF,Ishares Bloomberg Roll Selec,CMDY,CMDY,sì
+ETF,iShares California Muni Bond ETF,CMF,CMF,sì
+ETF,Rayliant-Chinaamce Tr C T Etf,CNQQ,CNQQ,sì
+ETF,Global X Msci Colombia Etf,COLO,COLO,sì
+ETF,Ishares Gsci Commodity Dynam,COMT,COMT,sì
+ETF,Sprott Copper Miners Etf,COPP,COPP,sì
+ETF,Global X Copper Miners ETF,COPX,COPX,sì
+ETF,Ish Intl Ctry Rot Act Etf,CORO,CORO,sì
+ETF,Amplify Csh Flw Dvd Ldrs Etf,COWS,COWS,sì
+ETF,F/M Com Us Agg Bond Etf,CPAG,CPAG,sì
+ETF,Capital Allocation Leaders ETF,CPTL,CPTL,sì
+ETF,Invesco China Technology ETF,CQQQ,CQQQ,sì
+ETF,iShares MSCI ACWI Low . Carbon Target ETF,CRBN,CRBN,sì
+ETF,Proshares Ultra Crcl,CRCA,CRCA,sì
+ETF,Leverage Shares 2 X Crcl,CRCG,CRCG,sì
+ETF,Yieldmercloptiincomstrateetf,CRCO,CRCO,sì
+ETF,Cornerstone Total Return,CRF,CRF,sì
+ETF,Leverage Shares 2X Crm,CRMG,CRMG,sì
+ETF,Direxion Dy Csco Bull 2X Etf,CSCL,CSCL,sì
+ETF,Neos Enhanced Income 1-3 Mon,CSHI,CSHI,sì
+ETF,Congress Smid Growth Etf,CSMD,CSMD,sì
+ETF,Calamos Conv Eqty Alt Etf,CVRT,CVRT,sì
+ETF,SPDR Bloomberg Convertible Securities ETF,CWB,CWB,sì
+ETF,SPDR MSCI ACWI EX-US,CWI,CWI,sì
+ETF,ex-State-Owned Enterprises ETF,CXSE,CXSE,sì
+ETF,Defiance Dt 2X Sht Amd Etf,DAMD,DAMD,sì
+ETF,Grizzle Growth Etf,DARP,DARP,sì
+ETF,Xtrackers Msci All World Ex,DBAW,DBAW,sì
+ETF,Invesco DB Commodity Index Tracking Fund,DBC,DBC,sì
+ETF,Imgp Dbi Managed Futures Str,DBMF,DBMF,sì
+ETF,Proshares Ultra Dow30,DDM,DDM,sì
+ETF,Acquirers Small And Micro De,DEEP,DEEP,sì
+ETF,Markets High Dividend Fund,DEM,DEM,sì
+ETF,Democratic Large Cap Core,DEMZ,DEMZ,sì
+ETF,Wisdomtree Global High Divid,DEW,DEW,sì
+ETF,Dimensional Em Ex Cce Etf,DEXC,DEXC,sì
+ETF,Dimensional World Eqty Etf,DFAW,DFAW,sì
+ETF,Dimensional Calfornia Mb Etf,DFCA,DFCA,sì
+ETF,Dimensional Core Fixed Inc,DFCF,DFCF,sì
+ETF,Dimensional Gibl Core Pl Fix,DFGP,DFGP,sì
+ETF,Dimensional Inflation-Protec,DFIP,DFIP,sì
+ETF,Dimensional Short Duration,DFSD,DFSD,sì
+ETF,Dimensional Em Sus Core Etf,DFSE,DFSE,sì
+ETF,Dimensional Us Eq Mkt Etf,DFUS,DFUS,sì
+ETF,Markets Quality Dividend Gro,DGRE,DGRE,sì
+ETF,iShares Core Dividend Growth ETF,DGRO,DGRO,sì
+ETF,Wisdomtree U.S. Smalicap Qua,DGRS,DGRS,sì
+ETF,WisdomTree US Quality Dividend Growth Fund,DGRW,DGRW,sì
+ETF,WisdomTree Emerging Markets SmCp Div ETF,DGS,DGS,sì
+ETF,SPDR Dow Jones Industrial Average ETF Trust,DIA,DIA,sì
+ETF,Proshares Ultra Energy,DIG,DIG,sì
+ETF,Franklin International Core,DIVI,DIVI,sì
+ETF,Amplify Cwp Enhan Divid Etf,DIVO,DIVO,sì
+ETF,Invesco Dow Jones Industrial,DJD,DJD,sì
+ETF,Global X Dow 30 Cov Call Etf,DJIA,DJIA,sì
+ETF,Doubleline Mortgage Etf,DMBS,DMBS,sì
+ETF,Ishares Esg Advanc Msci Eafe,DMXF,DMXF,sì
+ETF,Draco Evolution Ai Etf,DRAI,DRAI,sì
+ETF,Global X Autonomous & Electric Vehicles ETF,DRIV,DRIV,sì
+ETF,Strive Us Energy Etf,DRLL,DRLL,sì
+ETF,Rex Drone Etf,DRNZ,DRNZ,sì
+ETF,iShares MSCI KLD 400 Social ETF,DSI,DSI,sì
+ETF,Wisdomtree Us Total Dividend,DTD,DTD,sì
+ETF,ALPS Disruptive Technologies ETF,DTEC,DTEC,sì
+ETF,Microsectors Gold -3X Inv,DULL,DULL,sì
+ETF,Dana Unconstrained Eq Etf,DUNK,DUNK,sì
+ETF,Ishares Asia/Pacific Dividen,DVYA,DVYA,sì
+ETF,Advisorshares Dorsey Ws Etf,DWSH,DWSH,sì
+ETF,Global X Dow 30 Cc & Gr,DYLG,DYLG,sì
+ETF,Ishares Esg Aware Us Aggrega,EAGG,EAGG,sì
+ETF,Eagle Capital Select Eqty,EAGL,EAGL,sì
+ETF,Gx Rare Earth Crit Materials,EART,EART,sì
+ETF,Global X E-Commerce Etf,EBIZ,EBIZ,sì
+ETF,Spdr Bloomberg Em Bond,EBND,EBND,sì
+ETF,Leverage Shares 2X Echo,ECHX,ECHX,sì
+ETF,Euclidean Fundmntl Val Etf Ec,ECML,ECML,sì
+ETF,Ishares Msci China Small-Cap,ECNS,ECNS,sì
+ETF,Gibl X Us 500 Inc Edg Etf,EDGX,EDGX,sì
+ETF,SPDR S&P EMERGING MARKETS DI,EDIV,EDIV,sì
+ETF,iShares MSCI Emerging Markets ETF,EEM,EEM,sì
+ETF,Ishares Msci Emerg Mrkt Asia,EEMA,EEMA,sì
+ETF,Ishares Msci Emerging Mkt sm,EEMS,EEMS,sì
+ETF,iShares MSCI Emerging Markets Min Vol Factor ETF,EEMV,EEMV,sì
+ETF,State Street Spdr Msci Emergin,EEMX,EEMX,sì
+ETF,WisdomtTree US SmallCap Fund,EES,EES,sì
+ETF,Invesco Msci Eafe Income Adv,EFAA,EFAA,sì
+ETF,State Street Spdr Msci Eafe,EFAX,EFAX,sì
+ETF,Ss Spdr S&P 500 Esg Etf,EFIV,EFIV,sì
+ETF,Eaton Vance Floating-Rate Income Trust,EFT,EFT,sì
+ETF,iShares MSCI Indonesia ETF,EIDO,EIDO,sì
+ETF,Ishares Msci Ireland Etf,EIRL,EIRL,sì
+ETF,iShares MSCI Israel ETF,EIS,EIS,sì
+ETF,iShares 3-7 Year Treasury Bond ETF,EL,EL,sì
+ETF,Elm Market Navigator Etf,ELM,ELM,sì
+ETF,Emerging Markets Bond ETF,EMB,EMB,sì
+ETF,Xtrackers Msci Emerging Markets Climate Sel Etf,EMCS,EMCS,sì
+ETF,Nomura Focused Emerging Mark,EMEQ,EMEQ,sì
+ETF,WanEck JP Morgan EM Local Currency Bond ETF,EMLC,EMLC,sì
+ETF,First Trust North American Energy Infrastructure,EMLP,EMLP,sì
+ETF,Gbl X Eg Mt Ex-C Etf-Usd Inc,EMM,EMM,sì
+ETF,Emg Mkt Internet Etf-Usa Inc,EMQQ,EMQQ,sì
+ETF,Ishares Msci Emr Mrk Ex Chna,EMXC,EMXC,sì
+ETF,Cambria Endowment Style Etf,ENDW,ENDW,sì
+ETF,Ishares Msci New Zealand Etf,ENZL,ENZL,sì
+ETF,Innovator Emer Mkt Pwr Buff,EOCT,EOCT,sì
+ETF,Eaton Vance Enhanced Equity Income Fund,EOI,EOI,sì
+ETF,WisdomTree India Earnings Fund,EPI,EPI,sì
+ETF,Proshares Ultrashort Ftse Eu,EPV,EPV,sì
+ETF,Invesco Russell 1000 Equal WwW,EQAL,EQAL,sì
+ETF,Alps Equal Sector Weight Etf,EQL,EQL,sì
+ETF,Proshrs Eqty Rising Rate Etf,EQRR,EQRR,sì
+ETF,Kovitz Core Equity Etf,EQTY,EQTY,sì
+ETF,Ishares Inc Ishares Esg Awar,ESGE,ESGE,sì
+ETF,iShares ESG Aware MSCI USA ETF,ESGU,ESGU,sì
+ETF,Vanguard ESG US Stock ETF,ESGV,ESGV,sì
+ETF,WanEck Vectors Video : Gaming and eSports ETF,ESPO,ESPO,sì
+ETF,Amplify Etho Climate Leaders,ETHO,ETHO,sì
+ETF,iShares MSCI Europe Financials ETF,EUFN,EUFN,sì
+ETF,Ishares Msci Usa Equal Weigh,EUSA,EUSA,sì
+ETF,EATON VANCE SHORT DUR DIV IN,EVG,EVG,sì
+ETF,Eaton Vance Ltd Duration Income Fund,EVV,EVV,sì
+ETF,iShares MSCI Canada ETF,EWC,EWC,sì
+ETF,iShares MSCI Hong Kong ETF,EWH,EWH,sì
+ETF,Ishares Msci Italy ETF,EWI,EWI,sì
+ETF,Ishares Msci Netherlands Etf,EWN,EWN,sì
+ETF,Ishares Msci Spain ETF,EWP,EWP,sì
+ETF,Ishares Msci Singapore Etf,EWS,EWS,sì
+ETF,Ishares Msci Taiwan ETF,EWT,EWT,sì
+ETF,iShares MSCI United Kingdom ETF,EWU,EWU,sì
+ETF,Proshares Ultshrt Msci Japan,EWV,EWV,sì
+ETF,iShares MSCI Mexico ETF,EWW,EWW,sì
+ETF,SPDR S&P Emerging Markets Small Cap ETF,EWX,EWX,sì
+ETF,ishares Msci South Korea ETF,EWY,EWY,sì
+ETF,Global Diversified Equity Income Fund,EXG,EXG,sì
+ETF,iShares MSCI South Africa ETF,EZA,EZA,sì
+ETF,Fidelity Aaa Clo Etf,FAAA,FAAA,sì
+ETF,First Trust Global Wind Energy ETF,FAN,FAN,sì
+ETF,Fidelity Disrupt Automat Etf,FBOT,FBOT,sì
+ETF,First Trust NYSE Arca Biotech ETF,FBT,FBT,sì
+ETF,YieldMax META Option Income Strategy ETF,FBY,FBY,sì
+ETF,Fidelity Msci Comm Serv Indx,FCOM,FCOM,sì
+ETF,Fidelity Corporate Bond Etf,FCOR,FCOR,sì
+ETF,Inv Bib Fin Data Prv Etf-Usi,FDIQ,FDIQ,sì
+ETF,Dividend Leaders Index Fund ETF,FDL,FDL,sì
+ETF,Fidelity Low Volat Fact Etf,FDLO,FDLO,sì
+ETF,Fidelity Momentum Factor Etf,FDMO,FDMO,sì
+ETF,Dow Jones Internet ETF First Trust,FDN,FDN,sì
+ETF,Fidelity Div Etf Rise Rates,FDRR,FDRR,sì
+ETF,Founder-Led Etf,FDRS,FDRS,sì
+ETF,Fidelity Disrupt Tech Etf,FDTX,FDTX,sì
+ETF,First Eagle GI Equity Etf,FEGE,FEGE,sì
+ETF,Fidelity Enh Lrg Cap Cor Etf,FELC,FELC,sì
+ETF,Fidelity Enh Lrg Cap Gwth,FELG,FELG,sì
+ETF,Fidelity Enh Lrg Cap Val Etf,FELV,FELV,sì
+ETF,Fidelity Enh Emr Mrkt Etf,FEMR,FEMR,sì
+ETF,Fidelity MSCI Energy ETF,FENY,FENY,sì
+ETF,Rex Fang Innov Prem Inc Etf,FEPI,FEPI,sì
+ETF,Franklin Resp Sourced Gold,FGDL,FGDL,sì
+ETF,Fidelity MSCI Health Care ETF,FHLC,FHLC,sì
+ETF,Nicholas Fixed Inc Alt Etf,FIAX,FIAX,sì
+ETF,Leverage Shares 2X Fig Etf,FIGG,FIGG,sì
+ETF,Ss Spdr S&P Kensho Fs Etf,FITE,FITE,sì
+ETF,First Trust ISE Water ETF,FIW,FIW,sì
+ETF,Franklin Ftse Asia Ex Japan,FLAX,FLAX,sì
+ETF,Franklin Ftse Canada Etf,FLCA,FLCA,sì
+ETF,Franklin Ftse China Etf,FLCH,FLCH,sì
+ETF,Franklin Investment Grade Co,FLCO,FLCO,sì
+ETF,Franklin Ftse Europe Etf,FLEE,FLEE,sì
+ETF,Franklin Ftse Eurozone Etf,FLEU,FLEU,sì
+ETF,Franklin Ftse United Kingdom,FLGB,FLGB,sì
+ETF,Franklin Ftse Germany Etf,FLGR,FLGR,sì
+ETF,Franklin Ftse South Korea,FLKR,FLKR,sì
+ETF,Franklin Dynamic Municipal B,FLMI,FLMI,sì
+ETF,Franklin Ftse Mexico Etf,FLMX,FLMX,sì
+ETF,Global X Us Cf Kings 100 Etf,FLOW,FLOW,sì
+ETF,Pacer Aristotle Pacific Floa,FLRT,FLRT,sì
+ETF,Franklin Systematic Style Pr,FLSP,FLSP,sì
+ETF,Franklin Ftse Taiwan Etf,FLTW,FLTW,sì
+ETF,Tew Flexible Income Etf,FLXR,FLXR,sì
+ETF,Fidelity Enh Mid Cap Etf,FMDE,FMDE,sì
+ETF,Fidelity Metaverse Etf,FMET,FMET,no
+ETF,Mrktdsk Foc Us Mmntm Etf,FMTM,FMTM,sì
+ETF,é Fidelity MSCI Financials ETF,FNCL,FNCL,sì
+ETF,Schwab Fundamental U.S. Broad Market ETF,FNDB,FNDB,sì
+ETF,Schwab Fundamental EM Equity ETF,FNDE,FNDE,sì
+ETF,Schwab Fundamental US Large Company ETF,FNDX,FNDX,sì
+ETF,Microsectors Fang Index 2X L,FNGO,FNGO,sì
+ETF,Microsectors Fang+ Etns,FNGS,FNGS,sì
+ETF,Ms Fang+ 3X Leveraged Etn,FNGU,FNGU,sì
+ETF,First Trust Mid Cap Core AlphaDEX Fund,FNX,FNX,sì
+ETF,Simplify Currency Strtgy Etf,FOXY,FOXY,sì
+ETF,Ft-Preferred Secur & Inc Etf,FPE,FPE,sì
+ETF,Fidelity Small-Mid Multifact,FSMD,FSMD,sì
+ETF,Fidelity Tactical Bond Etf,FTBD,FTBD,sì
+ETF,Ft Core Investment Grade Etf,FTCB,FTCB,sì
+ETF,Fidelity MSCI Information Tech ETF,FTEC,FTEC,sì
+ETF,First Trust Global Tactical Community Strategy Fund,FTGC,FTGC,sì
+ETF,First Trust Grwth Strgth Etf,FTGS,FTGS,sì
+ETF,First Trust Senior Loan ETF,FTSL,FTSL,sì
+ETF,Am Cent Multisect Float Inc,FUSI,FUSI,sì
+ETF,Leverage Shares 2X Futu Etf,FUTG,FUTG,sì
+ETF,First Trust Dorsey Wright  Focus 5 ETF,FV,FV,sì
+ETF,Fidelity Value Factor Etf,FVAL,FVAL,sì
+ETF,Ab Disruptors Etf,FWD,FWD,sì
+ETF,Invesco CurrencyShares Euro Trust,FXE,FXE,sì
+ETF,iShares China Large-Cap ETF,FXI,FXI,sì
+ETF,First Trust Technology AlphaDEX Fund,FXL,FXL,sì
+ETF,FIRST TRUST ENERGY  ALPHADEX,FXN,FXN,sì
+ETF,First Trust Financials AlphaDEX Fund,FXO,FXO,sì
+ETF,Mango Growth Etf,GARY,GARY,sì
+ETF,Goldman Sachs Access Treasur,GBIL,GBIL,sì
+ETF,Goldman Sachs Access Us Agg,GCOR,GCOR,sì
+ETF,Harbor Dividend Growth Leade,GDIV,GDIV,sì
+ETF,Genter Capital Dvd Incm Etf,GEND,GEND,sì
+ETF,Free Cash Flow Growth Etf,GFLW,GFLW,sì
+ETF,Ishares Global Gb Usd Ha Etf,GGOV,GGOV,sì
+ETF,Goldman Ss Mb RI 1000 Ge Etf,GGUS,GGUS,sì
+ETF,Nicholas Gibl Eq Inc Etf,GIAX,GIAX,sì
+ETF,Goldman Sachs Inv Grd Corp,GIGB,GIGB,sì
+ETF,Goldman Sachs India Eqty Etf,GIND,GIND,sì
+ETF,Goldman Sachs Innovate Egty,GINN,GINN,sì
+ETF,Advisorshares Gerber Kawasak,GK,GK,sì
+ETF,Nicholas Gold Income Etf,GLDN,GLDN,sì
+ETF,Proshares Ultrashort Gold,GLL,GLL,sì
+ETF,Ishares Global Equity Factor,GLOF,GLOF,sì
+ETF,Inspire Growth Etf,GLRY,GLRY,sì
+ETF,Gmo U.S. Value Etf,GMOV,GMOV,sì
+ETF,iShares Core US Treasury Bond ETF,GOVT,GOVT,sì
+ETF,Gs Nasdaq-100 Pr Inc Etf-Usd,GPIQ,GPIQ,sì
+ETF,Gidm Sa S&P 500 Pr In Etf-Us,GPIX,GPIX,sì
+ETF,Intellige Alpha Atlas Etf-Ui,GPT,GPT,sì
+ETF,Gag Us Equity Etf,GQGU,GQGU,sì
+ETF,First Trst Nasd Cl Edg Sgiif,GRID,GRID,sì
+ETF,Fundstrat Granny Shots US Large Cap & Income ETF,GRNI,GRNI,sì
+ETF,Fundstrat Granny Shots US Small- & Mid-Cap ETF,GRNJ,GRNJ,sì
+ETF,Fundstrat Granny Shots US Large Cap ETF,GRNY,GRNY,sì
+ETF,Goldman Activebta Eur Eq Etf,GSEU,GSEU,sì
+ETF,Themes Gibl Syst Imprt Bnks,GSIB,GSIB,sì
+ETF,Goldman Activebeta Jp Eq Etf,GSJY,GSJY,sì
+ETF,Gotham Enhanced 500 Etf,GSPY,GSPY,sì
+ETF,Goldman Sachs Activebeta Us,GSSC,GSSC,sì
+ETF,Gs Future Tech Leaders Eq,GTEK,GTEK,sì
+ETF,Invesco Total Return Bond Et,GTO,GTO,sì
+ETF,Gs Tech Opportunities Etf,GTOP,GTOP,sì
+ETF,FlexShs Morningstar GlbI Upsteam Ntrl Res Idx Fd,GUNR,GUNR,sì
+ETF,Gold Sachs Hedge Ind Vip Etf,GVIP,GVIP,sì
+ETF,Global X Purecap Comm Serv,GXPC,GXPC,sì
+ETF,AMPLIFY CYBERSECURITY ETF,HACK,HACK,sì
+ETF,Amplify Hack Cyber Cov Etf,HAKY,HAKY,sì
+ETF,Simplify Commodities Str K-1,HARD,HARD,sì
+ETF,Xtrackers Intl Real Estate,HAUZ,HAUZ,sì
+ETF,iShares Core High Dividend ETF,HDV,HDV,sì
+ETF,Hedgeye Capital Allocat Etf,HECA,HECA,sì
+ETF,Equable Shares Hdg Eqty Etf,HEDG,HEDG,sì
+ETF,WisdomTree Europe Hedged Equity Fund,HEDJ,HEDJ,sì
+ETF,Hedgeye Fourth Turning Etf,HEFT,HEFT,sì
+ETF,Jpmorgan Hedged Equity Etf,HELO,HELO,sì
+ETF,Global X Video Games & Esports ETF,HERO,HERO,sì
+ETF,Unitd Hfgm Global Macro Etf,HFGM,HFGM,sì
+ETF,Harbor Commodity All Weather,HGER,HGER,sì
+ETF,Hedgeye Quality Growth Etf,HGRO,HGRO,sì
+ETF,Hartford Municipal Opp Etf,HMOP,HMOP,sì
+ETF,Nasdaq 7 Handi Index Etf,HNDL,HNDL,sì
+ETF,Dx Dly Hood 2X Bull Etf,HODU,HODU,sì
+ETF,Leverage Shares 2X Hood,HOOG,HOOG,sì
+ETF,Defiance D Tar 2X L Hood Etf,HOOX,HOOX,sì
+ETF,Yid Max Hood Opt In Stra Etf,HOOY,HOOY,sì
+ETF,Ishares Cur Hdg Msci Eafe sm,HSCZ,HSCZ,sì
+ETF,Hartford Ttl Rtrn Bnd Etf,HTRB,HTRB,sì
+ETF,Ishares Bb Rated Corp Bond,HYBB,HYBB,sì
+ETF,Neos Enhanced Ics Etf,HYBI,HYBI,sì
+ETF,Global X Hydrogen Etf,HYDR,HYDR,sì
+ETF,Ishares Esg Adv High Yield,HYXF,HYXF,sì
+ETF,Wisdomtree Interest Rate Hed,HYZD,HYZD,sì
+ETF,iShares US Broker-Dealers & Securities Exch ETF,IAI,IAI,sì
+ETF,Ishrs Sys Alt Act Etf,IALT,IALT,sì
+ETF,Innov In Dvip Pwrb Etf - Aug,IAUG,IAUG,sì
+ETF,Ishares Energy Strg Mats Etf,IBAT,IBAT,sì
+ETF,Isharesibondsoct2034Tmti ps,IBIK,IBIK,sì
+ETF,Ishares Blockchain & Tech,IBLC,IBLC,sì
+ETF,Waneck Robotics Etf,IBOT,IBOT,sì
+ETF,Ishares Copper And Metals,ICOP,ICOP,sì
+ETF,Ishares Def Industrials Act,IDEF,IDEF,sì
+ETF,Lazard Intl Dynamic Eqy Etf,IDEQ,IDEQ,sì
+ETF,Ishares Core Msci Dev Mkts,IDEV,IDEV,sì
+ETF,Invesco S&P Internatnl Developed Quality Etf,IDHQ,IDHQ,sì
+ETF,Invesco S&P Intl Developed Momentum Etf,IDMO,IDMO,sì
+ETF,Amplify Cwp Intl Enh Dvd Inc,IDVO,IDVO,sì
+ETF,iShares 7-10 Year Treasury Bond ETF,IEF,IEF,sì
+ETF,iShares Core MSCI EAFE ETF,IEFA,IEFA,sì
+ETF,iShares Core MSCI Emerging Markets ETF,IEMG,IEMG,sì
+ETF,iShares 5-10 Yr Investment Grade Corporate Bd ETF,IGIB,IGIB,sì
+ETF,iShares North American Tech ETF,IGM,IGM,sì
+ETF,iShares International Treasury Bond ETF,IGOV,IGOV,sì
+ETF,iShares Short-Term Corporate Bond ETF,IGSB,IGSB,sì
+ETF,iShares Expanded Tech-Software Sector ETF,IGV,IGV,sì
+ETF,iShares Cybersecurity and Tech ETF,IHAK,IHAK,sì
+ETF,iShares US Pharmaceuticals ETF,IHE,IHE,sì
+ETF,iShares S&P Mid-Cap 400 Growth ETF,IJK,IJK,sì
+ETF,iShares S&P Small-Cap 600 Growth ETF,IJT,IJT,sì
+ETF,iShares Morningstar Large-Cap ETF,ILCB,ILCB,sì
+ETF,iShares Morningstar Large-Cap Growth ETF,ILCG,ILCG,sì
+ETF,Ishares Morningstar Value Et,ILCV,ILCV,sì
+ETF,Ishares Lith Mnrs And Prod,ILIT,ILIT,sì
+ETF,Ab Internal Low Volat Eq Etf,ILOW,ILOW,sì
+ETF,iShares Morningstar Mid-Cap ETF,IMCB,IMCB,sì
+ETF,iShares Morningstar Mid-Cap Growth ETF,IMCG,IMCG,sì
+ETF,Franklin Income Focus Etf,INCM,INCM,sì
+ETF,Columbia India Consumer Etf,INCO,INCO,sì
+ETF,iShares India 50 ETF,INDY,INDY,sì
+ETF,Innovator Int Dev Power Buff,IOCT,IOCT,sì
+ETF,iShares Global 100 ETF,IOO,IOO,sì
+ETF,iShares Core MSCI Pacific ETF,IPAC,IPAC,sì
+ETF,Invesco International  Buybac,IPKW,IPKW,sì
+ETF,Renaissance IPO ETF,IPO,IPO,sì
+ETF,FlexShares International Quality Dividend Index Fund,IQDF,IQDF,sì
+ETF,Flexshares Int Qual Dvd Dyn,IQDY,IQDY,sì
+ETF,Ishares Msci International Q,IQLT,IQLT,sì
+ETF,Proshares Ndx High Incom Etf,IQQQ,IQQQ,sì
+ETF,Ishares Morningstar Sm Cap,ISCB,ISCB,sì
+ETF,Innovator Intl Dev Eq Power,ISEP,ISEP,sì
+ETF,Vaneck Israel Etf,ISRA,ISRA,sì
+ETF,iShares Core 1-5 Year USD Bond ETF,ISTB,ISTB,sì
+ETF,Granite 2X Long Isrg Etf,ISUL,ISUL,sì
+ETF,iShares US Aerospace & Defense ETF,ITA,ITA,sì
+ETF,Sparkline Intangible Val Etf,ITAN,ITAN,sì
+ETF,Ishares Lfepth Trgt 2040,ITDD,ITDD,sì
+ETF,Ishares Lifepth Targ Dt 2045,ITDE,ITDE,sì
+ETF,Ishares Lifepth Targ Dt 2050,ITDF,ITDF,sì
+ETF,Ishares Lifepth Targ Dt 2055,ITDG,ITDG,sì
+ETF,Ishares Target Date 2060,ITDH,ITDH,sì
+ETF,Ishares Lifepath Target 2065,ITDI,ITDI,sì
+ETF,Ishares Lifepath Tar Dt 2070,ITDJ,ITDJ,sì
+ETF,Market Vectors Intermediate Municipal ETF,ITM,ITM,sì
+ETF,Invesco Rafi Strategic Us Et,IUS,IUS,sì
+ETF,iShares Core S&P US Growth ETF,IUSG,IUSG,sì
+ETF,iShares Core S&P US Value ETF,IUSV,IUSV,sì
+ETF,iShares S&P 500 Value ETF,IVE,IVE,sì
+ETF,Dan Wedbush Ai Rev Etf,IVES,IVES,sì
+ETF,Vanguard S&P Mid-Cap 400 Growth ETF,IVOG,IVOG,sì
+ETF,iShares Core S&P 500 ETF,IVV,IVV,sì
+ETF,iShares S&P 500 Growth - ETF,IVW,IVW,sì
+ETF,iShares Russell 1000 ETF,IWB,IWB,sì
+ETF,Ishares Russell Top 200 Etf,IWL,IWL,sì
+ETF,iShares Russell Mid-Cap 7 Growth ETF,IWP,IWP,sì
+ETF,iShares Russell Mid-Cap ETF,IWR,IWR,sì
+ETF,iShares Russell 3000 ETF,IWV,IWV,sì
+ETF,Ishares Russell Top 200 Valu,IWX,IWX,sì
+ETF,iShares Russell Top 200 Growth Index Fund,IWY,IWY,sì
+ETF,iShares Global Energy ETF,IXC,IXC,sì
+ETF,iShares Global Financials ETF,IXG,IXG,sì
+ETF,iShares Global Healthcare ETF,IXJ,IXJ,sì
+ETF,iShares Global Tech ETF,IXN,IXN,sì
+ETF,iShares Global Comm Services ETF,IXP,IXP,sì
+ETF,iShares Core MSCI Total International Stock ETF,IXUS,IXUS,sì
+ETF,iShares US Consumer Discretionary ETF,IYC,IYC,sì
+ETF,iShares US Energy ETF,IYE,IYE,sì
+ETF,iShares US Financials ETF,IYF,IYF,sì
+ETF,iShares U.S. Financial Services ETF,IYG,IYG,sì
+ETF,iShares US Healthcare ETF,IYH,IYH,sì
+ETF,iShares US Technology ETF,IYW,IYW,sì
+ETF,iShares Dow Jones U.S. ETF,IYY,IYY,sì
+ETF,iShares US Telecommunications ETF,IYZ,IYZ,sì
+ETF,Janus Henderson Aaa Clo Etf,JAAA,JAAA,sì
+ETF,Jpm Activ Develop Mkt Eq Etf,JADE,JADE,sì
+ETF,Jpmorgan Active Value Etf,JAVA,JAVA,sì
+ETF,Jpmorgan Active Bond Etf,JBND,JBND,sì
+ETF,Jpmorgan Core Plus Bond Etf,JCPB,JCPB,sì
+ETF,Defiance Drone & Mod War Etf,JEDI,JEDI,sì
+ETF,JPMORGAN EQUITY PREMIUM INCO,JEPI,JEPI,sì
+ETF,Max -3X Inverse Leveraged,JETD,JETD,sì
+ETF,Jpmorgan Flexible Debt Etf,JFLX,JFLX,sì
+ETF,<Jpmorgan Gib! Sict Eq Etf,JGLO,JGLO,sì
+ETF,Jpmorgan Active Growth Etf,JGRO,JGRO,sì
+ETF,Jensen Quality Growth Etf,JGRW,JGRW,sì
+ETF,John Hancock Corporate Bond,JHCB,JHCB,sì
+ETF,John Hancock High Yield Etf,JHHY,JHHY,sì
+ETF,John Hancock Multi Fact Lrg,JHML,JHML,sì
+ETF,Janus Henderson Mortg Backed,JMBS,JMBS,sì
+ETF,Jpm Sma & Mid Cap En Eq €Et-U,JMEE,JMEE,sì
+ETF,Mortgage-Backed Securities,JMTG,JMTG,sì
+ETF,SPDR Bloomberg High Yield Bond ETF,JNK,JNK,sì
+ETF,Jpmorgan Equity Focus Etf,JPEF,JPEF,sì
+ETF,Jpm Diversified Ret Em Equit,JPEM,JPEM,sì
+ETF,Jpmorgan Active H Yield Etf,JPHY,JPHY,sì
+ETF,Jpmorgan Income Etf,JPIE,JPIE,sì
+ETF,Jpmorgan Ltd Duration Etf,JPLD,JPLD,sì
+ETF,Jpm Diver Ret Us Mc Equity,JPME,JPME,sì
+ETF,Jpm Diversified Rt Small Cap,JPSE,JPSE,sì
+ETF,Jpmorgan Div Ret Us Eq Etf,JPUS,JPUS,sì
+ETF,Lazard Japanese Equity Etf,JPY,JPY,sì
+ETF,Jpmorgan Us Quality Factor,JQUA,JQUA,sì
+ETF,Jh Securitized Income Etf,JSI,JSI,sì
+ETF,Janus Hender Sm Cap Grw Aliph,JSML,JSML,sì
+ETF,Adasina Social Justice Gib,JSTC,JSTC,sì
+ETF,Jpmorgan Us Tech Leaders,JTEK,JTEK,sì
+ETF,Goldman Sachs Just Us Lrg,JUST,JUST,sì
+ETF,Scharf Etf,KAT,KAT,sì
+ETF,Plus Korea Defns Ind Id Etf,KDEF,KDEF,sì
+ETF,Kraneshares Msci E-Mkt Ex-Ch,KEMX,KEMX,sì
+ETF,Kranesh Kweb Cov Cal Str Etf,KLIP,KLIP,sì
+ETF,Kraneshares Mt Lc Mn Ft Id S,KMLM,KMLM,sì
+ETF,Kraneshares Gh & Ei Idx Etf,KOID,KOID,sì
+ETF,Kurv Tech Titans Select Etf,KQQQ,KQQQ,sì
+ETF,Kraneshares H Hdg Eq Idx Etf,KSPY,KSPY,sì
+ETF,Kraneshares Sse Star Mkt 50,KSTR,KSTR,sì
+ETF,Kraneshares Hang Seng Tech,KTEC,KTEC,sì
+ETF,KraneShares CSI China Internet ETF,KWEB,KWEB,sì
+ETF,Kraneshar Wahed Alte Inc Etf,KWIN,KWIN,sì
+ETF,Sgi Enhanced Market Lea Etf,LDRX,LDRX,sì
+ETF,iShares JP Morgan EM Local Currency Bond ETF,LEMB,LEMB,sì
+ETF,Alexis Practical Tactical Et,LEXI,LEXI,sì
+ETF,Hem Defender 500 Index Etf,LGH,LGH,sì
+ETF,Spdr Us Lc Low Vol Idx,LGLV,LGLV,sì
+ETF,First Tr Long Duration O-Etf,LGOV,LGOV,sì
+ETF,Global X Lithium & Battery Tech ETF,LIT,LIT,sì
+ETF,Defiance Dly Trg 2X Lng Lly,LLYX,LLYX,sì
+ETF,Pimco Senior Loan Active Etf,LONZ,LONZ,sì
+ETF,Ab Us Low Vol Equity Etf,LOWV,LOWV,sì
+ETF,Long Pond Real Estat Sel Etf,LPRE,LPRE,sì
+ETF,iShares iBoxx $Inv Grade | Corporate Bond ETF,LQD,LQD,sì
+ETF,Ishares Bbb Rate Corp Bond,LQDB,LQDB,sì
+ETF,iShares US Equity Factor ETF,LRGF,LRGF,sì
+ETF,Natixis Loomis Focused Grwth,LSGR,LSGR,sì
+ETF,Pimco 15+ Yr Us Tips Indx,LTPZ,LTPZ,sì
+ETF,Data S Large Value Etf,LVDS,LVDS,sì
+ETF,Madison Aggregate Bond Etf,MAGG,MAGG,sì
+ETF,Man Active Income Etf,MANI,MANI,sì
+ETF,iShares MBS ETF,MBB,MBB,sì
+ETF,Angel Oak Mortg-Bcked Se Ett,MBS,MBS,sì
+ETF,Regan Floating Rate Mbs Etf,MBSF,MBSF,sì
+ETF,Westwd Sat Encd Mdstr In Etf,MDST,MDST,sì
+ETF,SPDR S&P 400 Mid Cap Growth ETF,MDYG,MDYG,sì
+ETF,Multi-Factor Internati Eqty Etf,MFDX,MFDX,sì
+ETF,Motley Fool Innovat Gf Etf,MFIG,MFIG,sì
+ETF,Vanguard Mega Cap Index Fund ETF,MGC,MGC,sì
+ETF,Amer Beac Gig Ntrl Rsrcs Etf,MGNR,MGNR,sì
+ETF,Vanguard Mega Cap Value ETF,MGV,MGV,sì
+ETF,Matthews Korea Active Etf,MKOR,MKOR,sì
+ETF,Fed Hrms Mat Mkt Neutral Etf,MKTN,MKTN,sì
+ETF,Etracs Alerian Infrast Ser B,MLPB,MLPB,sì
+ETF,Nyli Mackay Muni Insured Etf,MMIN,MMIN,sì
+ETF,Nyli Mackay Muni Intrm Etf,MMIT,MMIT,sì
+ETF,Texas Cap Govt Mny Mrkt Etf,MMKT,MMKT,sì
+ETF,Nyli Merger Arbitrag Etf-Usd,MNA,MNA,sì
+ETF,VWictoryShares WestEnd US Sector ETF,MODL,MODL,sì
+ETF,Relative Sentiment Tact Allo,MOOD,MOOD,sì
+ETF,Direxin Dly Mrvi Bull 2X Etf,MRVU,MRVU,sì
+ETF,YieldMax MSFT Option Income Strategy ETF,MSFO,MSFO,sì
+ETF,Ms Large Cap Equity Etf,MSLC,MSLC,sì
+ETF,Defiance Lev L+ Inc Mstr Etf,MST,MST,sì
+ETF,Madison Shrt Trm Str Inc Etf,MSTI,MSTI,sì
+ETF,Simplify Mbs Etf,MTBA,MTBA,sì
+ETF,Granite Yieldboost Mstr Etf,MTYY,MTYY,sì
+ETF,iShares National Muni Bond ETF,MUB,MUB,sì
+ETF,Direxion Daily Mu Bear 1X Et,MUD,MUD,sì
+ETF,State Street My2028 Corporat,MYCH,MYCH,sì
+ETF,Sta Str Sp S&P Nor An Res-Ui,NANR,NANR,sì
+ETF,Tema Space Innovators ETF,NASA,NASA,sì
+ETF,Themes Transatlantic Defense,NATO,NATO,sì
+ETF,Neuberger Option Strategy Et,NBOS,NBOS,sì
+ETF,Neuberger Short Duration Inc,NBSD,NBSD,sì
+ETF,Amp Egy&Nat Re Cov Cal-Usdin,NDIV,NDIV,sì
+ETF,ex» NUVEEN AMT-FR QU MUNI INC FD,NEA,NEA,sì
+ETF,Leverage Shares 2X Net,NETG,NETG,sì
+ETF,Virtus Dividend Intrst & Prem Strtg Fd,NFJ,NFJ,sì
+ETF,YieldMax NFLX Option Income Strategy ETF,NFLY,NFLY,sì
+ETF,Ra Deletions Etf,NIXT,NIXT,sì
+ETF,Granite 2X Long Now Etf,NOWL,NOWL,sì
+ETF,Nuveen Preferred & Income,NPFI,NPFI,sì
+ETF,Micros Us Bigoil -3X Inv Lev,NRGD,NRGD,sì
+ETF,Wisdomtree Us Efficient Core,NTSX,NTSX,sì
+ETF,Leverage Shares 2X Nu,NUG,,no
+ETF,Range Nuclear Renaissance,NUKZ,NUKZ,sì
+ETF,Nuveen Municipal Income Etf,NUMI,NUMI,sì
+ETF,Nuveen Municipal Value Fund Inc,NUV,NUV,sì
+ETF,Proshares Ultra Nvda,NVDB,NVDB,sì
+ETF,Leverage Shares 2X Nvda,NVDG,NVDG,sì
+ETF,Tradr 1.5X Sht Nvda Etf-Usdi,NVDS,NVDS,sì
+ETF,Defiance Dly Trg 2X Lng Nvo,NVOX,NVOX,sì
+ETF,Nuveen Select Tax-Free Income Portfolio,NXP,NXP,sì
+ETF,Axs Green Alpha Etf,NXTE,NXTE,sì
+ETF,State Street Spdr Msci Acwi,NZAC,NZAC,sì
+ETF,Oneascent Emrg Markets Etf,OAEM,OAEM,sì
+ETF,F/M Us Treasury 12 Month Bil,OBIL,OBIL,sì
+ETF,Buff,OCT,OCT,sì
+ETF,iShares S&P 100 ETF,OEF,OEF,sì
+ETF,Alps O'Shares Intl Dev Qity,OEFA,OEFA,sì
+ETF,Alps Oshares Global Internet,OGIG,OGIG,sì
+ETF,WanEck Oil Services ETF,OIH,OIH,sì
+ETF,Micro Og Exp Prod 3X Levg,OILU,OILU,sì
+ETF,Ss Spdr R1000 Mom Foc Etf,ONEO,ONEO,sì
+ETF,Fidelity Nasdaq Composite Index ETF,ONEQ,ONEQ,sì
+ETF,Clearshares Ultra-Short Matu,OPER,OPER,sì
+ETF,Direxion Da Orcl Bull 2X Etf,ORCU,ORCU,sì
+ETF,Def Daily T2X Long Oscr,OSCX,OSCX,sì
+ETF,Alps Oshares Us Quality Divi,OUSA,OUSA,sì
+ETF,Ccm Affordable Hous Mbs Etf,OWNS,OWNS,sì
+ETF,Roundhill GLP-1 & Weight Loss ETF,OZEM,OZEM,sì
+ETF,Pgim Aaa Clo Etf,PAAA,PAAA,sì
+ETF,Leverage Shares 2X Panw,PANG,PANG,sì
+ETF,Diversified Commodity Strategy No K-1,PDBC,PDBC,sì
+ETF,Adams Natural Resources Fund Inc,PEO,PEO,sì
+ETF,Aam Low Dur Pref & Inc Sec,PFLD,PFLD,sì
+ETF,Pgim Floating Rate Income Et,PFRL,PFRL,sì
+ETF,Invesco Global Ex Us High Yi,PGHY,PGHY,sì
+ETF,Pgim Active High Yield Bond,PHYL,PHYL,sì
+ETF,iShares MSCI Global Metals & Mining Producers ETF,PICK,PICK,sì
+ETF,Clearshares Piton Int Fi Etf,PIFI,PIFI,sì
+ETF,Invesco Dorsey Wright Developed Markets Mo ETF,PIZ,PIZ,sì
+ETF,Proshares Ultra Plitr,PLTA,PLTA,sì
+ETF,Leverage Shares 2X Pitr,PLTG,PLTG,sì
+ETF,Pimco Mbs Active Etf,PMBS,PMBS,sì
+ETF,Ishrs Prime Mmkt Etf,PMMF,PMMF,sì
+ETF,Invesco Bloomberg Pricing Power ETF,POWA,POWA,sì
+ETF,VanEck Pharmaceutical ETF,PPH,PPH,sì
+ETF,Parnassus Core Select Etf,PRCS,PRCS,sì
+ETF,Pri Spe Pre Sec Acti-Usd Inc,PREF,PREF,sì
+ETF,PowerShares FTSE RAFI US 1000 Portfolio,PRF,PRF,sì
+ETF,Inv Rafi Us 1500 Sm-Usd Inc,PRFZ,PRFZ,sì
+ETF,INVESCO S&P SMALLCAP ENERGY,PSCE,PSCE,sì
+ETF,Invesco Global Listed Private Equity ETF,PSP,PSP,sì
+ETF,Innovator Pwr Buff Su St Etf,PSTP,PSTP,sì
+ETF,Pacer Trendpilot Us Bond Etf,PTBD,PTBD,sì
+ETF,Pacer Trendpilot Intl Etf,PTIN,PTIN,sì
+ETF,Pgim Ultra Short Bond Etf,PULS,PULS,sì
+ETF,Putnam Focused Lrg Cap Value,PVAL,PVAL,sì
+ETF,Tcw Transform Systems Etf,PWRD,PWRD,sì
+ETF,Developed Markets ex- US Portfolio,PXF,PXF,sì
+ETF,Invesco FTSE RAFI Emerging Markets ETF,PXH,PXH,sì
+ETF,Pimco Multisector Bond Actv,PYLD,PYLD,sì
+ETF,Innv Nasdaq -100 10 B - Qrt,QBUF,QBUF,sì
+ETF,Direxion Dy Qcom Bull 2X «Ett,QCMU,QCMU,sì
+ETF,Pacer Met Us Lrg Cap Dvd 400,QDPL,QDPL,sì
+ETF,ODTE Covered Call Strategy ETF,QDTY,QDTY,sì
+ETF,Amplify Cwp Grw & Inc Etf,QDVO,QDVO,sì
+ETF,Innovator Nasdaq-100 Mf Etf,QFLR,QFLR,sì
+ETF,Wisdomtree Us Quality Growth,QGRW,QGRW,sì
+ETF,Proshares Ultra Qqq,QLD,QLD,sì
+ETF,Def Nasdaq 100 Ls Inc Etf,QLDY,QLDY,sì
+ETF,Gmo U.S. Quality Etf,QLTY,QLTY,sì
+ETF,Flexshares Us Quality Low Vo,QLV,QLV,sì
+ETF,Alpha Us Quant Mom Etf,QMOM,QMOM,sì
+ETF,Invesco Qqq Income Adv Etf,QQA,QQA,sì
+ETF,First Trust NASDAQ-100 * Equal Weighted Index Fund,QQEW,QQEW,sì
+ETF,Invesco Esg Nasdaq 100,QQMG,QQMG,sì
+ETF,Invesco QQQ Trust Series 1,QQQ,QQQ,sì
+ETF,Proshares Nsdq 100 D/W Mom,QQQA,QQQA,sì
+ETF,Equal Weighted Index Shares,QQQE,QQQE,sì
+ETF,Pacer Ndq 100 Top 50 Csh Cw,QQQG,QQQG,sì
+ETF,Neos Ndq-100 Hg Eq Inc Etf,QQQH,QQQH,sì
+ETF,NEOS NASDAQ-100 HIGH INC ETF,QQQI,QQQI,sì
+ETF,Invesco Nasdaq Next Gen * 100,QQQJ,QQQJ,sì
+ETF,Defiance Nasdaq 100 Weekly D,QQQY,QQQY,sì
+ETF,Proshares Ultra Qqq Mega-Usi,QQUP,QQUP,sì
+ETF,Proshares Ultra Qqq Top 30,QQXL,QQXL,sì
+ETF,Global X Nasdaq 100 Risk Man,QRMI,QRMI,sì
+ETF,NASDAQ-100-Technology Sector Index Fd,QTEC,QTEC,sì
+ETF,Ishares Nsdq Top 30 Stocks,QTOP,QTOP,sì
+ETF,Vs Target 15 Us Qual Inc Etf,QUSA,QUSA,sì
+ETF,Invesco S&P 500 Qvm Multi-Fa,QVML,QVML,sì
+ETF,Invesco S&P Midcap 400 Qvm M,QVMM,QVMM,sì
+ETF,Invesco S&P 500 Concentrated,QVMT,QVMT,sì
+ETF,State Street Spdr Msci World,QWLD,QWLD,sì
+ETF,Global X NASDAQ 100 Covered Call ETF,QYLD,QYLD,sì
+ETF,Global X Nasdaq 100 Cove Grw,QYLG,QYLG,sì
+ETF,Smi 3Fourteen RI Asst Alloc,RAA,RAA,sì
+ETF,Vaneck Real Assets Etf,RAAX,RAAX,sì
+ETF,Us Treasury Ultra Short Tips,RBIL,RBIL,sì
+ETF,Columbia Resear Enh Val Etf,REVS,REVS,sì
+ETF,Invesco S&P MidCap 400 Pure Growth ETF,RFG,RFG,sì
+ETF,Rockefeller Global Eqty Etf,RGEF,RGEF,sì
+ETF,Graniteshrs Yidbst Rgti Etf,RGYY,RGYY,sì
+ETF,iShares MSCI Global Gold Miners ETF,RING,RING,sì
+ETF,Foliobe Altr In&in H Etf-Usd,RISR,RISR,sì
+ETF,Defi Daily Ta 2X L Rkib Etf,RKLX,RKLX,sì
+ETF,Rockefeller Opport Muni Etf,RMOP,RMOP,sì
+ETF,Bushido Cap Smid C Eqty Etf,RNIN,RNIN,sì
+ETF,Robo Global Robotics &amp; Automation ETF,ROBO,ROBO,sì
+ETF,FIRST TRUST NASDAQ ARTIFICIA,ROBT,ROBT,sì
+ETF,Ast Us Eq Wgt Qity Kings Etf,ROE,ROE,sì
+ETF,Hartford Multifact Us Eqty,ROUS,ROUS,sì
+ETF,Rpar Risk Parity Etf,RPAR,RPAR,sì
+ETF,Invesco S&P 500 Pure Growth ETF,RPG,RPG,sì
+ETF,Ftvestuseqeqiwghtbuffetfde c,RSDE,RSDE,sì
+ETF,Invesco S&P 500® Equal © Weight ETF,RSP,RSP,sì
+ETF,Invesco S&P 500 Ew Income Ad,RSPA,RSPA,sì
+ETF,Invesco S&P 500 Equal Weig C,RSPC,RSPC,sì
+ETF,Invesco Esg Sp 500 Eq Weight,RSPE,RSPE,sì
+ETF,Invesco S&P 500® Equal Weight Financials ETF,RSPF,RSPF,sì
+ETF,Invesco S&P 500 Eq! Wght Technology ETF,RSPT,RSPT,sì
+ETF,Royce Small-Cap Trust Inc,RVT,RVT,sì
+ETF,Raylin Wilsh Ng Emr Mr Eq-Us,RWEM,RWEM,sì
+ETF,Invesco S&P MidCap 400 Revenue ETF,RWK,RWK,sì
+ETF,Invesco S&P 500 Revenue ETF,RWL,RWL,sì
+ETF,Proshares Ultra Health Care,RXL,RXL,sì
+ETF,Covered Call ETF Class USD,RYLD,RYLD,sì
+ETF,Invesco S&P Smalicap 600 Pur,RZG,RZG,sì
+ETF,Proshares Ultra Smallcap600,SAA,SAA,sì
+ETF,Strategas Global Policy Opp,SAGP,SAGP,sì
+ETF,Strategas Macro Them Opps,SAMT,SAMT,sì
+ETF,Simplify Govt Mny Mrkt Etf,SBIL,SBIL,sì
+ETF,Schwab US Broad Market ETF,SCHB,SCHB,sì
+ETF,i) Schwab US Dividend Equity ETF,SCHD,SCHD,sì
+ETF,Schwab Emerging Markets Equity ETF,SCHE,SCHE,sì
+ETF,Schwab International Equity ETF,SCHF,SCHF,sì
+ETF,Schwab 5-10 Year Corporate B,SCHI,SCHI,sì
+ETF,Schwab 1-5 Yr Corp Bnd Etf,SCHJ,SCHJ,sì
+ETF,Schwab US TIPS ETF,SCHP,SCHP,sì
+ETF,Schwab Long-Term Us Treasury,SCHQ,SCHQ,sì
+ETF,Schwab US Large-Cap ETF,SCHX,SCHX,sì
+ETF,Schwab High Yield Bond Etf,SCYB,SCYB,sì
+ETF,iShares MSCI EAFE Small Cap ETF,SCZ,SCZ,sì
+ETF,Uscf Summerhaven Dynamic Etf,SDCI,SDCI,sì
+ETF,Simplify Dbi Cta M/F Indx,SDMF,SDMF,sì
+ETF,Amer Cent Sh Dur Strat Inc,SDSI,SDSI,sì
+ETF,YieldMax™ S&P 500 ODTE Covered Call Strategy ETF,SDTY,SDTY,sì
+ETF,Us Global Sea To Sky Cargo,SEA,SEA,sì
+ETF,Sei Select Em Mrkt Eq,SEEM,SEEM,sì
+ETF,Proshares Short Financials,SEF,SEF,sì
+ETF,Virtus Seix Senior Loan Etf,SEIX,SEIX,sì
+ETF,Columbia Select Tech Etf,SEMI,SEMI,sì
+ETF,Sequoia Global Value Etf,SFGV,SFGV,sì
+ETF,Victoryshares Small Cap Free Cash Flow ETF (SFLO),SFLO,SFLO,sì
+ETF,Innovator Eqty Mgd Floor Etf,SFLR,SFLR,sì
+ETF,Sofi Select 500 Etf,SFY,SFY,sì
+ETF,iShares 0-3 Month Treasury Bond ETF,SGOV,SGOV,sì
+ETF,Smart Earnings Growth 30 Etf,SGRT,SGRT,sì
+ETF,SPDR MSCI USA Gender Diversity ETF,SHE,SHE,sì
+ETF,Global X Defense Tech ETF,SHLD,SHLD,sì
+ETF,Shoc Us Semicon Equity Etf,SHOC,SHOC,sì
+ETF,Dirxion Dly Shop Bull 2X Etf,SHPU,SHPU,sì
+ETF,iShares 1-3 Year Treasury Bond ETF,SHY,SHY,sì
+ETF,Ishares 0-5 Yr Hy Corp Bond,SHYG,SHYG,sì
+ETF,iShares MSCI USA Size Factor ETF,SIZE,SIZE,sì
+ETF,Proshares Short High Yield,SJB,SJB,sì
+ETF,SPDR Bloomberg Short Term High Yield Bond ETF,SJNK,SJNK,sì
+ETF,Tuttle Cap Dly 2X Inv Reg,SKRE,SKRE,sì
+ETF,GraniteShares 2x Long SK Hynix Daily ETF,SKUU,SKUU,sì
+ETF,Proshares Ultra Cloud Comp,SKYU,SKYU,sì
+ETF,First Trust ISE Cloud Computing ETF,SKYY,SKYY,sì
+ETF,Ishares 0-5 Yr Inv Grd Corp,SLQD,SLQD,sì
+ETF,Yieldmax Ultr Sh Opt Inc Str,SLTY,SLTY,sì
+ETF,Nicholas Silver Income Etf,SLVX,SLVX,sì
+ETF,Defiance Dt 2X Shrt Smci Etf,SMCZ,SMCZ,sì
+ETF,WanEck Semiconductor ETF,SMH,SMH,sì
+ETF,Ishares Us Smalicap Equity i,SMLF,SMLF,sì
+ETF,Bushido Cap Us Equity Etf,SMRI,SMRI,sì
+ETF,Defiance Dly Trg 2X Shr Mstr,SMST,SMST,sì
+ETF,Alps Smth Cor Bd Plus Etf,SMTH,SMTH,sì
+ETF,Leverage Shares 2X Snap,SNAG,SNAG,sì
+ETF,Global X Internet of Things ETF,SNSR,SNSR,sì
+ETF,Mrp Synthequity Etf,SNTH,SNTH,sì
+ETF,Global X Social Media ETF,SOCL,SOCL,sì
+ETF,Direxion Daily Sofi Bull 2X,SOFA,SOFA,sì
+ETF,Amplify Samsung Sofr Etf,SOFR,SOFR,sì
+ETF,Defiance Dly Trg 2X Lng Sofi,SOFX,SOFX,sì
+ETF,SPDR Portfolio Aggregate Bond ETF,SPAB,SPAB,sì
+ETF,Ss Spdr P Corp Bond Etf,SPBO,SPBO,sì
+ETF,Aam S&P 500 High Div Val Etf,SPDV,SPDV,sì
+ETF,SPDR S&P World ex-US ETF,SPDW,SPDW,sì
+ETF,Ss Spdr P High Yield Etf,SPHY,SPHY,sì
+ETF,SPDR Barclays Long Term Corporate Bond ETF,SPLB,SPLB,sì
+ETF,SPDR Portfolio S&P 500 ETF,SPLG,SPYM,sì
+ETF,Ss Spdr P Mort Back Bond Etf,SPMB,SPMB,sì
+ETF,Leverage Shares 2X Spot,SPOG,SPOG,sì
+ETF,Spear Alpha Etf,SPRX,SPRX,sì
+ETF,Sp Funds S&P Global Tech Etf,SPTE,SPTE,sì
+ETF,SPDR Barclays Intermediate Term Treasury ETF,SPTI,SPTI,sì
+ETF,SPDR Russell 3000 ETF,SPTM,SPTM,sì
+ETF,Sp Funds S&P World Ex-Us Etf,SPWO,SPWO,sì
+ETF,Proshares S&P 500 Ex-Technol,SPXT,SPXT,sì
+ETF,SPDR S&P 500 ETF Trust,SPY,SPY,sì
+ETF,Simplify US Equity PLUS Convex,SPYC,SPYC,sì
+ETF,SPDR Portfolio S&P 500 Growth ETF,SPYG,SPYG,sì
+ETF,Tradr 2X Long Spy Quartr Etf,SPYQ,SPYQ,sì
+ETF,Defiance S&P 500 Tar Inc Etf,SPYT,SPYT,sì
+ETF,Max S&P 500 4X Leveraged Etn,SPYU,SPYU,sì
+ETF,SPDR Portfolio S&P 500 Value ETF,SPYV,SPYV,sì
+ETF,SPDR Blackstone Senior Loan ETF,SRLN,SRLN,sì
+ETF,Proshares Ultshrt Semiconduc,SSG,SSG,sì
+ETF,Proshares Ultra S&P500,SSO,SSO,sì
+ETF,Stratified Largecp Index Etf,SSPY,SSPY,sì
+ETF,Day Hagan Smart Sector Etf,SSUS,SSUS,sì
+ETF,iShares 0-5 Year TIPS Bond ETF,STIP,STIP,sì
+ETF,Strive 1000 Dividend Growth,STXD,STXD,sì
+ETF,Strive Em Markets Ex-China,STXE,STXE,sì
+ETF,Strive 500 Etf,STXF,STXF,sì
+ETF,Strive 1000 Growth Etf,STXG,STXG,sì
+ETF,iShares MSCI USA ESG Select ETF,SUSA,SUSA,sì
+ETF,Ishares Esg Aware 1-5 Year U,SUSB,SUSB,sì
+ETF,Ishares Esg Aware Usd Corpor,SUSC,SUSC,sì
+ETF,Ishares Esg Msci Usa Leaders,SUSL,SUSL,sì
+ETF,Simplify Volatility Premium,SVOL,SVOL,sì
+ETF,Amplify Bilckswn Grow Trsry,SWAN,SWAN,sì
+ETF,Lazard Us Sytem Sm Cap Etf,SYZ,SYZ,sì
+ETF,Fairlead Tactical Sector Etf,TACK,TACK,sì
+ETF,Tbg Dividend Focus Etf,TBG,TBG,sì
+ETF,F/M Us Treasury 3 Month Bill,TBIL,TBIL,sì
+ETF,Invesco Short Term Treasury,TBLL,TBLL,sì
+ETF,T Rowe Price Ultra Short-Ter,TBUX,TBUX,sì
+ETF,T Rowe Prec Cap Appreciation,TCAF,TCAF,sì
+ETF,Tortoise Ai Infrastructr Etf,TCAI,TCAI,sì
+ETF,Ishares Msci China Tech,TCHI,TCHI,sì
+ETF,T Rowe Price Blue Chip Growt,TCHP,TCHP,sì
+ETF,Technology Dividend Index Fund,TDIV,TDIV,sì
+ETF,FlexShares iBoxx 3Yr Target Dur TIPS ETF,TDTT,TDTT,sì
+ETF,T Rowe Price Dividend Growth,TDVG,TDVG,sì
+ETF,Ishares Us Tech Breakthrough,TECB,TECB,sì
+ETF,Ishares Technology Opp A Etf,TEK,TEK,sì
+ETF,Ss Glxy Tranfrm Tech Acc Etf,TEKX,TEKX,sì
+ETF,T Rowe Price Equity Income E,TEQI,TEQI,sì
+ETF,Leverage Shares 2X Ter,TERG,TERG,sì
+ETF,SPDR Nuveen Blmbg Barclays Muni Bd ETF,TFI,TFI,sì
+ETF,Ishares Treasury Floating Ra,TFLO,TFLO,sì
+ETF,T Rowe Price Floating Rt Etf,TFLR,TFLR,sì
+ETF,Etf,TFPN,TFPN,sì
+ETF,T. Rowe Price Growth Etf,TGRT,TGRT,sì
+ETF,T Rowe Price Growth Stock Et,TGRW,TGRW,sì
+ETF,iShares MSCI Thailand Capped ETF,THD,THD,sì
+ETF,Lazard Equity Megatrends Etf,THMZ,THMZ,sì
+ETF,Robo Global Artificial Intel,THNQ,THNQ,sì
+ETF,Ishares U.S. Thematic Rotati,THRO,THRO,sì
+ETF,Sofi Enhanced Yield Etf,THTA,THTA,sì
+ETF,T Rowe Price Us High Yield,THYF,THYF,sì
+ETF,Ss Spdr Bb 1-10Yr Tips Etf,TIPX,TIPX,sì
+ETF,Pimco Broad Us Tips Index,TIPZ,TIPZ,sì
+ETF,Touchstone Intl Eqty Etf,TLCI,TLCI,sì
+ETF,iShares 20+ Year Treasury Bond ETF,TLT,TLT,sì
+ETF,Tortoise Energy Etf,TNGY,TNGY,sì
+ETF,Tremblant Global Etf,TOGA,TOGA,sì
+ETF,Proshares Gib Infrastructure,TOLZ,TOLZ,sì
+ETF,Ishares Top 20 Us Stocks Etf,TOPT,TOPT,sì
+ETF,Ss Doubleline Tr Tact Etf,TOTL,TOTL,sì
+ETF,Jlens 500 Jewish Advy Us Etf,TOV,TOV,sì
+ETF,Aam Transformers Etf,TRFM,TRFM,sì
+ETF,Tradr 2X Short Tsla Daily Et,TSLQ,TSLQ,sì
+ETF,Thrivent Smli-Mdc Eq Etf-Us |,TSME,TSME,sì
+ETF,T Rowe Price Us Eqy Research,TSPA,TSPA,sì
+ETF,Tappalpha Spy G And D In Etf,TSPY,TSPY,sì
+ETF,Truth Scl Amrc Scrt Dfns Etf,TSSD,TSSD,sì
+ETF,Dx D Smico Top 5 Bull 2X Etf,TSXU,TSXU,sì
+ETF,T Rowe Price Technology Etf,TTEQ,TTEQ,sì
+ETF,Stf Tactical Growth Income,TUGN,TUGN,no
+ETF,T Rowe Price Nat Res Etf,TURF,TURF,sì
+ETF,Proshares Ultrashort R2000,TWM,TWM,sì
+ETF,Thornburg Interntin Eqty Etf,TXUE,TXUE,sì
+ETF,Dir Dly 7-10 Y Tr Bul 3X Etf,TYD,TYD,sì
+ETF,Ishares Msci Uae Etf,UAE,UAE,sì
+ETF,Wictoryshares Core Plus Bond,UBND,UBND,sì
+ETF,Markets Value Momentum ETF,UEVM,UEVM,sì
+ETF,Procure Space Etf,UFO,UFO,sì
+ETF,Proshares Ultra Consumer Sta,UGE,UGE,sì
+ETF,Ss Ultra Short Tm Bond Etf,ULST,ULST,sì
+ETF,YieldMax Ultra Option Income Strategy ETF,ULTY,ULTY,sì
+ETF,Wahed Dow Jones Islamic Wrid,UMMA,UMMA,sì
+ETF,Leverage Shares 2X Unh,UNHG,UNHG,sì
+ETF,Ultra Risk Parity Etf,UPAR,UPAR,sì
+ETF,Global X Uranium ETF,URA,URA,sì
+ETF,iShares MSCI World ETF,URTH,URTH,sì
+ETF,Liberty All-Star Equity Fund common stock,USA,USA,sì
+ETF,Xtrack Msci Usa Clim Act Eq,USCA,USCA,sì
+ETF,WISDOMTREE BBG USD BULLISH,USDU,USDU,sì
+ETF,Sgi Enhanced Core Etf,USDX,USDX,sì
+ETF,Investment Grade Corporate Bond ETF,USIG,USIG,sì
+ETF,iShares MSCI USA Min Vol Factor ETF,USMV,USMV,sì
+ETF,Ubs Ag Etr Cr Oil Shar Cov,USOI,USOI,sì
+ETF,Defiance Oil End Opt Inc Etf,USOY,USOY,sì
+ETF,Xtrackers Msci Usa Sele Eqty,USSG,USSG,sì
+ETF,Ishares Esg Advance Msci Usa,USXF,USXF,sì
+ETF,F/M Us Treasury 30 Year Bond,UTHY,UTHY,sì
+ETF,Proshares Ultra Xrp Etf,UXRP,UXRP,sì
+ETF,Angel Oak Ultrashort Income,UYLD,UYLD,sì
+ETF,Vanguard 0-3M T-Bill Etf,VBIL,VBIL,sì
+ETF,Vanguard Intermediate-Term Corp Bond Idx Fund ETF,VCIT,VCIT,sì
+ETF,Corporate Bond Idx Fund ETF,VCLT,VCLT,sì
+ETF,Vanguard Core Bond Etf,VCRB,VCRB,sì
+ETF,Vanguard Short-Term Corporate Bond Idx Fd ETF,VCSH,VCSH,sì
+ETF,Vanguard Energy Index Fund ETF,VDE,VDE,sì
+ETF,Vir S/H Emrg Mkt Hy Bnd Etf,VEMY,VEMY,sì
+ETF,Vanguard Emer Mark Ex-Ch Etf,VEXC,VEXC,sì
+ETF,Victoryshares Free Cash Flow,VFLO,VFLO,sì
+ETF,Intermediate-Term Treasury Index Fd ETF,VGIT,VGIT,sì
+ETF,Vanguard Long-Term Treasury Index Fund ETF,VGLT,VGLT,sì
+ETF,Vanguard Information Technology ETF,VGT,VGT,sì
+ETF,Vanguard Health Care Index Fund ETF,VHT,VHT,sì
+ETF,Appreciation Index Fund ETF,VIG,VIG,sì
+ETF,Vanguard S&P Sm Cap 600 Grw,VIOG,VIOG,sì
+ETF,Ss Spdr S&P 1500 Value $: Tilt,VLU,VLU,sì
+ETF,Vanguard Mortgage-Backed Secs Idx Fund ETF,VMBS,VMBS,sì
+ETF,Janus Henderson Short Durati,VNLA,VNLA,sì
+ETF,Vanguard Russell 1000 ETF,VONE,VONE,sì
+ETF,Vanguard Russell 1000 Growth Index Fund ETF,VONG,VONG,sì
+ETF,Vanguard Russell 1000 Value ETF,VONV,VONV,sì
+ETF,Vanguard S&P 500 Growth Index Fund ETF,VOOG,VOOG,sì
+ETF,Vanguard S&P 500 Value Index Fund ETF,VOOV,VOOV,sì
+ETF,Tcw Transform 500 Etf,VOTE,VOTE,sì
+ETF,Vanguard Communication Services Index Fund ETF,VOX,VOX,sì
+ETF,Vanguard Pacific Stock Index Fund ETF,VPL,VPL,sì
+ETF,Vanguard Core-Plus Bond Etf,VPLS,VPLS,sì
+ETF,Invesco Variable Rate Invest,VRIG,VRIG,sì
+ETF,Vanguard ESG International Stock ETF,VSGX,VSGX,sì
+ETF,Applied Finance Valuat Etf,VSLU,VSLU,sì
+ETF,Victoryshares Us Min Vol Etf,VSMV,VSMV,sì
+ETF,Vanguard FTSE All-World ex-US Small-Cap Index ETF,VSS,VSS,sì
+ETF,Defia Daily Tar 2X L Vst Etf,VSTL,VSTL,sì
+ETF,Vanguard Total Treasury Etf,VTG,VTG,sì
+ETF,Vanguard Russell 3000,VTHR,VTHR,sì
+ETF,Vngrd Totl Inflt Pro Sec Etf,VTP,VTP,sì
+ETF,Vanguard Emerging Markets Govt Bd Idx ETF,VWOB,VWOB,sì
+ETF,Vanguard Total International Stock Index Fund ETF,VXUS,VXUS,sì
+ETF,Vanguard Int High Dvd Yid In,VYMI,VYMI,sì
+ETF,Wbi Bullbear Quality 3000 Et,WBIL,WBIL,sì
+ETF,Wisdomtree Cybersecurity Fnd,WCBR,WCBR,sì
+ETF,WisdomtTree Cloud Computing Fund,WCLD,WCLD,sì
+ETF,Ft Wem International Etf,WCMI,WCMI,sì
+ETF,Wt Europe Defensed Fd,WDEF,WDEF,sì
+ETF,St Str Spd S&P Glo Div-Us In,WDIV,WDIV,sì
+ETF,Defiance S&P 500 Weekly Dist,WDTE,WDTE,sì
+ETF,Peerless Option Income Wheel,WEEL,WEEL,sì
+ETF,Tema U.S. Manufacturing & Reshoring Etf,WELD,WELD,sì
+ETF,Harbor Long-Term Growers Etf,WINN,WINN,sì
+ETF,Themes Generat Artif Intel,WISE,WISE,sì
+ETF,Wisdomtree Equity Premium In,WTPI,WTPI,sì
+ETF,Xtrackers Ai & Big Data Etf,XAIX,XAIX,sì
+ETF,Bondbloxx-B Rated Usd Hy Cb,XB,XB,sì
+ETF,Bondbloxx-Bb Rated Usd Hy Cb,XBB,XBB,sì
+ETF,F/M Us Treasury 6 Month Bill,XBIL,XBIL,sì
+ETF,Bondbloxx-Ccc-Usd Hy Corp Bd,XCCC,XCCC,sì
+ETF,Columbia Em Core Ex-China,XCEM,XCEM,sì
+ETF,SPDR S&P Oil & Gas Equipment&Svcs ETF,XES,XES,sì
+ETF,SPDR S&P Health Care Equipment ETF,XHE,XHE,sì
+ETF,Bondbloxx Bbg 6 Mth Us Treas,XHLF,XHLF,sì
+ETF,Ss Spdr S&P Hc Services Etf,XHS,XHS,sì
+ETF,Ss Spdr F Inno Tech Etf,XITK,XITK,sì
+ETF,Communication Services Select Sector SPDR ETF,XLC,XLC,sì
+ETF,Energy Select Sector SPDR,XLE,XLE,sì
+ETF,Financial Select Sector SPDR,XLF,XLF,sì
+ETF,Invesco S&P 500° Top 50 ETF,XLG,XLG,sì
+ETF,Technology Sector SPDR,XLK,XLK,sì
+ETF,Health Care Select Sector SPDR,XLV,XLV,sì
+ETF,Defiance Large Cap ex-Mag 7 ETF,XMAG,XMAG,sì
+ETF,Bondbloxx Bbg 1 Dur Us Treas,XONE,XONE,sì
+ETF,Ershares Private-Public Cros,XOVR,XOVR,sì
+ETF,Proshares Ultra Ftse China50,XPP,XPP,sì
+ETF,Neos Bstd Ndq Hgh Inc Etf,XQQI,XQQI,sì
+ETF,Global X S&P 500 Risk Manage,XRMI,XRMI,sì
+ETF,Canary Xrp Etf,XRPC,XRPC,sì
+ETF,Neos Boosted S&P 500 Hi Etf,XSPI,XSPI,sì
+ETF,SPDR S&P Software Services ETF,XSW,XSW,sì
+ETF,iShares Exponential Technologies ETF,XT,XT,sì
+ETF,Bondbloxx Bbg 10Y Us Tsy Etf,XTEN,XTEN,sì
+ETF,State Street SPDR S&P Telecom ETF,XTL,XTL,sì
+ETF,Bondbloxx Bbg 3Y Us Tsy Etf,XTRE,XTRE,sì
+ETF,Simplify Target 15 Distr Etf,XV,XV,sì
+ETF,Global X S&P 500 Covered call ETF,XYLD,XYLD,sì
+ETF,Global X S&P 500 Cove & Grw,XYLG,XYLG,sì
+ETF,Grniteshre Yidbost Tpyld Etf,YBTY,YBTY,sì
+ETF,Ab Ultra Short Income Etf,YEAR,YEAR,sì
+ETF,YieldMax Magnificent 7 Fund of Option Income ETF,YMAG,YMAG,sì
+ETF,GraniteShares YieldBOOST SPY ETF,YSPY,YSPY,sì
+ETF,Amplify Cef High Income Etf,YYY,YYY,sì
+Indici,Nasdaq 100,NDQ100,^NDX,sì
+Indici,US Small Cap 2000,RUT,^RUT,sì
+Indici,S&P 500,SPX500,^GSPC,sì
+Indici,US 30,US30,^DJI,sì
+Materie prime,Crude Oil Brent,BRENT,BZ=F,sì
+Materie prime,Heating Oil,HO,HO=F,sì
+Materie prime,Low Sulphur Gasoil,LSGO,,no
+Materie prime,Lumber,LUMB,LBR=F,sì
+Materie prime,Natural Gas,NGAS,NG=F,sì
+Materie prime,Gasoline,RB,RB=F,sì
+Materie prime,Crude Oil West Texas,WTI.,CL=F,sì
+Materie prime,Silver,XAG,SI=F,sì
+Materie prime,Gold,XAU,GC=F,sì
+Materie prime,Palladium,XPD,PA=F,sì
+Materie prime,Platinum,XPT,PL=F,sì
+Obbligazioni,US T-Bond,US,ZB=F,sì
+Obbligazioni,US T-Note 10 YR,US10YR,ZN=F,sì

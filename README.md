@@ -362,6 +362,25 @@ Senza volume il bot funziona lo stesso, ma la memoria si perde a ogni deploy. Pe
 
 ---
 
+## 📋 Elenco dei CFD Revolut (`data/cfd_revolut.csv`)
+
+Revolut non pubblica l'elenco dei CFD e non ha un'API: il file è ricavato dalle **registrazioni dello schermo** dell'app con `strumenti/cfd_da_video.py`. Lo script estrae 2 fotogrammi al secondo, legge i nomi con l'OCR (Tesseract), unisce le letture e controlla su Yahoo che ogni ticker abbia dati.
+
+Colonne: `categoria` (Azioni, ETF, Materie prime, Indici, Obbligazioni), `nome` e `ticker_revolut` come nell'app, `ticker_yahoo` da usare nel bot e nel backtest, `yahoo_ok` (sì se Yahoo ha dati).
+
+Aggiornamento dell'8/12/2026: 999 azioni, 998 ETF (l'app ne indica 1.000 per lista: un paio sfuggono all'OCR), 11 materie prime, 4 indici, 2 obbligazioni (materie prime, indici e obbligazioni trascritti dagli screenshot).
+
+⚠️ **L'app mostra al massimo 1.000 voci per lista.** Le liste di azioni ed ETF sono più lunghe: nei video ordinati per "1D Price Change" decrescente mancano i titoli scesi quel giorno (per esempio CAT, AVGO e NVDA). Per completarle registra di nuovo le due liste con **l'ordinamento opposto** e passa tutti i video allo script con la stessa categoria: le voci vengono unite.
+
+Per aggiornare (serve `apt-get install ffmpeg tesseract-ocr`):
+```bash
+python strumenti/cfd_da_video.py --categoria Azioni azioni.mp4 --categoria Azioni azioni_inverso.mp4 \
+    --categoria ETF etf.mp4 --categoria ETF etf_inverso.mp4 --uscita data/cfd_revolut.csv
+```
+Come registrare: inizia in cima alla lista e scorri a velocità costante; ogni riga deve restare visibile per almeno mezzo secondo. Bastano video a 360p.
+
+---
+
 ## 🔧 Manutenzione
 
 - Il bot gira in automatico H24 su Railway
