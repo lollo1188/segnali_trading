@@ -76,9 +76,12 @@ YAHOO_DIVERSO = {"BGNE": "ONC", "ZI": "GTM", "SPLG": "SPYM", "BCH1": "BCH"}
 
 # Correzioni verificate a mano per ticker letti male che però esistono su Yahoo (con un altro
 # nome): (ticker letto, inizio del nome letto) -> ticker giusto
+# (None = voce da scartare, nome illeggibile)
 CORREZIONI_PER_NOME = {("AI", "American Integrity"): "AII", ("TEX", "VTEX"): "VTEX",
                        ("TRII", "Thomson Reuters"): "TRI", ("GII", "G-lll Apparel"): "GIII",
-                       ("GNT", "Versigent"): "VGNT"}
+                       ("GNT", "Versigent"): "VGNT", ("ITEX", "Terex"): "TEX",
+                       ("NTH", "Lantheus"): "LNTH", ("OCT", "Innovator Int Dev"): "IOCT",
+                       ("WD", "Woodward"): "WWD", ("INUV", "Fund Inc"): None}
 
 # Correzioni verificate a mano di letture OCR sbagliate (lettura -> ticker giusto)
 CORREZIONI_OCR = {"BAL": "BAI", "NWEL": "NWFL", "WERD": "WFRD", "MFIL": "MFI", "NUG": None}
@@ -146,6 +149,13 @@ def coppie_da_testo(testi: Iterable[str]) -> List[Tuple[str, str]]:
     return coppie
 
 
+# Per ogni (ticker scelto, nome), gli altri ticker letti con quel nome (dal più frequente):
+# se il più letto non esiste su Yahoo si provano questi (es. ORE letto più spesso di ORI)
+ALTERNATIVE: Dict[Tuple[str, str], List[str]] = {}
+# (ticker, nome) assegnati da voci_uniche per risolvere un conflitto: da confermare col nome di Yahoo
+RIASSEGNATI: set = set()
+
+
 def unisci(coppie: List[Tuple[str, str]]) -> List[Tuple[str, str, int]]:
     """Una voce per nome: (ticker più letto, nome, n. letture), nell'ordine dell'app.
     Le voci senza nome (es. tagliate in cima) restano solo se il ticker non c'è già."""
@@ -161,7 +171,9 @@ def unisci(coppie: List[Tuple[str, str]]) -> List[Tuple[str, str, int]]:
         ordine.setdefault(k, i)
     voci = []
     for k in sorted(per_nome, key=ordine.get):
-        t, _ = per_nome[k].most_common(1)[0]
+        letture = [t for t, _ in per_nome[k].most_common()]
+        t = letture[0]
+        ALTERNATIVE[(t, nome_di[k])] = letture[1:]
         voci.append((t, nome_di[k], sum(per_nome[k].values())))
     noti = {t for t, _, _ in voci}
     # senza nome: solo la prima voce della lista, tagliata dall'intestazione (letta più volte)
@@ -170,12 +182,28 @@ def unisci(coppie: List[Tuple[str, str]]) -> List[Tuple[str, str, int]]:
 
 
 def voci_uniche(voci: List[Tuple[str, str, int]]) -> List[Tuple[str, str]]:
-    """Un ticker compare una volta sola: tiene il nome letto più spesso."""
-    migliore: Dict[str, Tuple[str, int]] = {}
+    """Un ticker compare una volta sola: lo tiene il nome letto più spesso. Se lo stesso ticker
+    è stato letto anche per un nome diverso (es. LI per Li Auto e, sbagliando, per Lennox
+    International, che è LII), quel nome passa alla sua lettura successiva."""
+    per_ticker: Dict[str, List[Tuple[str, int]]] = collections.defaultdict(list)
     for t, nome, n in voci:
-        if t not in migliore or n > migliore[t][1]:
-            migliore[t] = (nome, n)
-    return [(nome, t) for t, (nome, _) in migliore.items()]
+        per_ticker[t].append((nome, n))
+    usati = set(per_ticker)
+    scelte = []
+    for t, nomi in per_ticker.items():
+        nomi.sort(key=lambda x: -x[1])
+        primo = nomi[0][0]
+        scelte.append((primo, t))
+        for nome, _ in nomi[1:]:
+            if somiglianza(pulisci_nome(nome), pulisci_nome(primo)) >= 0.6:
+                continue                                  # stesso strumento, nome letto diverso
+            altro = next((x for x in ALTERNATIVE.get((t, nome), []) + candidati_ocr(t) if x not in usati), None)
+            if altro:
+                usati.add(altro)
+                ALTERNATIVE[(altro, nome)] = []
+                RIASSEGNATI.add((altro, nome))
+                scelte.append((nome, altro))
+    return scelte
 
 
 # ── 4. Controllo su Yahoo ─────────────────────────────────────────────────────
@@ -211,18 +239,18 @@ def _info_yahoo(tickers: List[str]) -> Dict[str, Optional[Tuple[str, str]]]:
             try:
                 k = yf.Ticker(t)
                 if k.history(period="5d").empty:
-                    return None
+                    return []                    # risposta certa: nessun dato (non si ritenta)
                 m = k.history_metadata or {}
                 return [m.get("instrumentType") or "?", m.get("longName") or m.get("shortName") or ""]
             except Exception:
                 time.sleep(5 * (tentativo + 1))
         return None
-    da_fare = [t for t in tickers if not cache.get(t)]      # anche chi in passato non ha risposto
+    da_fare = [t for t in tickers if cache.get(t) is None]  # mai chiesti o senza risposta
     for giro in range(2):                       # secondo giro: chi non ha risposto, con calma
         with ThreadPoolExecutor(max_workers=4) as ex:
             for t, v in zip(da_fare, ex.map(uno, da_fare)):
                 cache[t] = v
-        da_fare = [t for t in da_fare if cache[t] is None]
+        da_fare = [t for t in da_fare if cache[t] is None]  # errori: si ritenta
         if da_fare and giro == 0:
             time.sleep(30)
     if CACHE_YAHOO:
@@ -257,15 +285,25 @@ def collega_yahoo(voci: List[Tuple[str, str]]) -> List[dict]:
     # Ticker senza dati: prova le correzioni dell'OCR non già presenti nella lista,
     # accettandole solo se il nome di Yahoo somiglia a quello letto
     presenti = {r["ticker_revolut"] for r in righe}
+    nomi_di: Dict[str, List[str]] = collections.defaultdict(list)
+    for r in righe:
+        nomi_di[r["ticker_revolut"]].append(r["nome"])
     mancanti = [r for r in righe if r["ticker_yahoo"] and not info.get(r["ticker_yahoo"])]
-    prove = sorted({c for r in mancanti for c in candidati_ocr(r["ticker_revolut"]) if c not in presenti})
+    def possibili(r):
+        return ALTERNATIVE.get((r["ticker_revolut"], r["nome"]), []) + candidati_ocr(r["ticker_revolut"])
+    prove = sorted({c for r in mancanti for c in possibili(r) if c not in presenti})
+    # ticker presenti ma letti per un nome diverso da quello di Yahoo: si possono riassegnare
+    contesi = {t for t in presenti if t in info and info[t] and all(
+        somiglianza(n, info[t][1]) < SOGLIA_NOME for n in nomi_di[t])}
+    prove = sorted(set(prove) | {c for r in mancanti for c in possibili(r) if c in contesi})
     info_prove = _info_yahoo(prove) if prove else {}
     doppioni = set()
     for r in mancanti:
-        if any(c in presenti for c in candidati_ocr(r["ticker_revolut"])):
+        if any(somiglianza(pulisci_nome(r["nome"]), pulisci_nome(n)) >= 0.6
+               for c in candidati_ocr(r["ticker_revolut"]) for n in nomi_di.get(c, [])):
             doppioni.add(id(r))                  # es. 1QV letto al posto di IQV, già in lista
             continue
-        buoni = [c for c in candidati_ocr(r["ticker_revolut"]) if info_prove.get(c)
+        buoni = [c for c in possibili(r) if info_prove.get(c) and (c not in presenti or c in contesi)
                  and somiglianza(r["nome"], info_prove[c][1]) >= SOGLIA_NOME]
         if buoni:
             r["ticker_revolut"] = r["ticker_yahoo"] = buoni[0]
@@ -274,7 +312,10 @@ def collega_yahoo(voci: List[Tuple[str, str]]) -> List[dict]:
     corretti = []
     for r in righe:
         for (t, inizio), giusto in CORREZIONI_PER_NOME.items():
-            if r["ticker_revolut"] == t and r["nome"].startswith(inizio):
+            if r["ticker_revolut"] == t and inizio in r["nome"]:
+                if giusto is None:
+                    r["scarta"] = True
+                    continue
                 r["ticker_revolut"] = r["ticker_yahoo"] = giusto
                 corretti.append(giusto)
     if corretti:
@@ -296,8 +337,10 @@ def collega_yahoo(voci: List[Tuple[str, str]]) -> List[dict]:
         chiave = r["ticker_revolut"]
         sbagliato = (r["_somiglianza"] is not None and r["_somiglianza"] < SOGLIA_NOME
                      and migliore.get(_chiave(r["nome"]), 0) >= SOGLIA_NOME)
+        if (r["ticker_revolut"], r["nome"]) in RIASSEGNATI and (r["_somiglianza"] or 0) < SOGLIA_NOME:
+            sbagliato = True                     # conflitto risolto con un ticker che non torna
         # scarta: letture doppie, ticker già visti (correzioni), voci senza nome né dati Yahoo
-        if id(r) in doppioni or chiave in visti or sbagliato or (not r["nome"] and r["yahoo_ok"] == "no"):
+        if r.get("scarta") or id(r) in doppioni or chiave in visti or sbagliato or (not r["nome"] and r["yahoo_ok"] == "no"):
             continue
         visti.add(chiave)
         del r["_somiglianza"]
@@ -313,16 +356,19 @@ def main(argv: Optional[List[str]] = None) -> None:
     ap.add_argument("video", nargs="+", help="registrazioni dello schermo da leggere")
     ap.add_argument("--uscita", default="data/cfd_revolut.csv")
     ap.add_argument("--cache", help="cartella dove salvare (e riusare) le letture OCR")
+    ap.add_argument("--fps", type=int, default=2,
+                    help="fotogrammi al secondo da leggere (alza se nel video si scorre veloce)")
     a = ap.parse_args(argv)
 
     coppie = []
     for video in a.video:
-        cache = os.path.join(a.cache, os.path.basename(video) + ".json") if a.cache else None
+        nome_cache = os.path.basename(video) + ("" if a.fps == 2 else f".{a.fps}fps") + ".json"
+        cache = os.path.join(a.cache, nome_cache) if a.cache else None
         if cache and os.path.exists(cache):
             testi = json.load(open(cache, encoding="utf-8"))
         else:
             with tempfile.TemporaryDirectory() as tmp:
-                testi = ocr_video(video, tmp)
+                testi = ocr_video(video, tmp, a.fps)
             if cache:
                 os.makedirs(a.cache, exist_ok=True)
                 json.dump(testi, open(cache, "w", encoding="utf-8"))

@@ -96,3 +96,10 @@ def test_correzione_ocr_solo_se_il_nome_torna(monkeypatch):
 def test_somiglianza():
     assert c.somiglianza("Weatherford International", "Weatherford International plc") > 0.9
     assert c.somiglianza("Mastercard", "ImageneBio, Inc.") < c.SOGLIA_NOME
+
+
+def test_stesso_ticker_per_due_nomi_diversi():
+    # Lennox (LII) letto quasi sempre "LI", che però è Li Auto: Lennox passa alla lettura successiva
+    coppie = [("LI", "Li Auto Inc")] * 8 + [("LI", "Lennox International")] * 5 + [("LII", "Lennox International")] * 2
+    voci = c.voci_uniche(c.unisci(coppie))
+    assert sorted(voci) == [("Lennox International", "LII"), ("Li Auto Inc", "LI")]

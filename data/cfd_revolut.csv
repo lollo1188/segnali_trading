@@ -5,7 +5,7 @@ Azioni,American Airlines,AAL,AAL,sì,American Airlines Group Inc.
 Azioni,BrightSphere Investment Group pic,AAMI,AAMI,sì,Acadian Asset Management Inc.
 Azioni,Applied Optoelectronics Inc,AAOI,AAOI,sì,"Applied Optoelectronics, Inc."
 Azioni,AAON,AAON,AAON,sì,"AAON, Inc."
-Azioni,Advance Auto Parts,AAP,AAP,sì,"Advance Auto Parts, Inc."
+Azioni,.2 Advance Auto Parts,AAP,AAP,sì,"Advance Auto Parts, Inc."
 Azioni,Apple,AAPL,AAPL,sì,Apple Inc.
 Azioni,American Assets Trust,AAT,AAT,sì,"American Assets Trust, Inc."
 Azioni,Allied Gold Corp,AAUC,AAUC,sì,Allied Gold Corporation
@@ -77,7 +77,7 @@ Azioni,American Financial Group,AFG,AFG,sì,"American Financial Group, Inc."
 Azioni,Aflac,AFL,AFL,sì,Aflac Incorporated
 Azioni,Affirm Holdings,AFRM,AFRM,sì,"Affirm Holdings, Inc."
 Azioni,Afya,AFYA,AFYA,sì,Afya Limited
-Azioni,AGI Inc,AGBK,AGBK,sì,Agi Inc.
+Azioni,AGlinc,AGBK,AGBK,sì,Agi Inc.
 Azioni,Agencia Comercial Spirits Lt,AGCC,AGCC,sì,Agencia Comercial Spirits Ltd
 Azioni,AGCO Corporation,AGCO,AGCO,sì,AGCO Corporation
 Azioni,Abrdn Gibl Dynm Divid,AGD,AGD,sì,Abrdn Global Dynamic Dividend Fund
@@ -94,6 +94,7 @@ Azioni,Argan Inc,AGX,AGX,sì,"Argan, Inc."
 Azioni,Agilysys,AGYS,AGYS,sì,"Agilysys, Inc."
 Azioni,AdaptHealth Corp,AHCO,AHCO,sì,AdaptHealth Corp.
 Azioni,"AMERICAN HEALTHCARE REIT, INC.",AHR,AHR,sì,"American Healthcare REIT, Inc."
+Azioni,C3.ai Inc,AI,AI,sì,"C3.ai, Inc."
 Azioni,Bitzero Holdings Inc,AIBZ,AIBZ,sì,Bitzero Holdings Inc.
 Azioni,"American International Group, Inc.",AIG,AIG,sì,"American International Group, Inc."
 Azioni,American Integrity Insurance Group Inc,AII,AII,sì,"American Integrity Insurance Group, Inc."
@@ -145,13 +146,14 @@ Azioni,solutions ) Autoliv,ALV,ALV,sì,"Autoliv, Inc."
 Azioni,Alexander's,ALX,ALX,sì,"Alexander's, Inc."
 Azioni,Antero Midstream Partners LP,AM,AM,sì,Antero Midstream Corporation
 Azioni,Amalgamated Bank,AMAL,AMAL,sì,Amalgamated Financial Corp.
-Azioni,Applied Materials,AMAT,AMAT,sì,"Applied Materials, Inc."
+Azioni,Black Gold } Applied Materials,AMAT,AMAT,sì,"Applied Materials, Inc."
 Azioni,S) Ambarella,AMBA,AMBA,sì,"Ambarella, Inc."
 Azioni,ARDAGH METAL PACKAGING SA,AMBP,AMBP,sì,Ardagh Metal Packaging S.A.
 Azioni,"Ambig Micro, Inc.",AMBQ,AMBQ,sì,"Ambiq Micro, Inc."
 Azioni,AMC,AMC,AMC,sì,"AMC Entertainment Holdings, Inc."
 Azioni,Amcor,AMCR,AMCR,sì,Amcor plc
 Azioni,AMC Networks,AMCX,AMCX,sì,AMC Global Media Inc.
+Azioni,Advanced Micro Devices,AMD,AMD,sì,"Advanced Micro Devices, Inc."
 Azioni,Ametek,AME,AME,sì,"AMETEK, Inc."
 Azioni,Affiliated Managers Group,AMG,AMG,sì,"Affiliated Managers Group, Inc."
 Azioni,Amgen,AMGN,AMGN,sì,Amgen Inc.
@@ -196,7 +198,7 @@ Azioni,Aon,AON,AON,sì,Aon plc
 Azioni,Artivion,AORT,AORT,sì,"Artivion, Inc."
 Azioni,AO Smith Corp.,AOS,AOS,sì,A. O. Smith Corporation
 Azioni,Alpha and Omega Semiconductor Ltd,AOSL,AOSL,sì,Alpha and Omega Semiconductor Limited
-Azioni,a) APA Corp (US),APA,APA,sì,APA Corporation
+Azioni,APA Corp (US),APA,APA,sì,APA Corporation
 Azioni,Artisan Partners Asset Management Inc,APAM,APAM,sì,Artisan Partners Asset Management Inc.
 Azioni,ARKO Petroleum Corp.,APC,APC,sì,ARKO Petroleum Corp.
 Azioni,Aijr Products and Chemicals,APD,APD,sì,"Air Products and Chemicals, Inc."
@@ -227,7 +229,7 @@ Azioni,Ares Management,ARES,ARES,sì,Ares Management Corporation
 Azioni,argenx,ARGX,ARGX,sì,argenx SE
 Azioni,Arhaus,ARHS,ARHS,sì,"Arhaus, Inc."
 Azioni,Arko Corp,ARKO,ARKO,sì,Arko Corp.
-Azioni,Estate Finance,ARL,ARL,sì,"American Realty Investors, Inc."
+Azioni,Apollo Commercial Real Estate Finance,ARL,ARL,sì,"American Realty Investors, Inc."
 Azioni,Arlo Technologies,ARLO,ARLO,sì,"Arlo Technologies, Inc."
 Azioni,LP,ARLP,ARLP,sì,"Alliance Resource Partners, L.P."
 Azioni,Arm Holdings PLC,ARM,ARM,sì,Arm Holdings plc
@@ -275,7 +277,7 @@ Azioni,ATI Inc.,ATI,ATI,sì,ATI Inc.
 Azioni,Atlanticus Holdings Corp,ATLC,ATLC,sì,Atlanticus Holdings Corporation
 Azioni,Ames National Corp,ATLO,ATLO,sì,Ames National Corporation
 Azioni,ATN International Inc,ATNI,ATNI,sì,"ATN International, Inc."
-Azioni,o: Atmos Energy,ATO,ATO,sì,Atmos Energy Corporation
+Azioni,Atmos Energy,ATO,ATO,sì,Atmos Energy Corporation
 Azioni,AptarGroup,ATR,ATR,sì,"AptarGroup, Inc."
 Azioni,AtriCure,ATRC,ATRC,sì,"AtriCure, Inc."
 Azioni,Astronics Corp,ATRO,ATRO,sì,Astronics Corporation
@@ -394,13 +396,13 @@ Azioni,Centers,BFS,BFS,sì,"Saul Centers, Inc."
 Azioni,Business First Bancshares,BFST,BFST,sì,"Business First Bancshares, Inc."
 Azioni,"4, Bunge",BG,BG,sì,Bunge Global SA
 Azioni,"BGC Partners, Inc.",BGC,BGC,sì,"BGC Group, Inc."
-Azioni,Bgin Blockchain Ltd CIA,BGIN,BGIN,sì,Bgin Blockchain Limited
+Azioni,Bgin Blockchain Ltd Cl A,BGIN,BGIN,sì,Bgin Blockchain Limited
 Azioni,BeiGene,BGNE,ONC,sì,BeOne Medicines AG
 Azioni,BlackRock Energy and Resources Trust,BGR,BGR,sì,BlackRock Energy and Resources Trust
 Azioni,B&G Foods Inc,BGS,BGS,sì,"B&G Foods, Inc."
 Azioni,Boyd Group Services Inc,BGSI,BGSI,sì,Boyd Group Services Inc.
 Azioni,Bar Harbor Bankshares,BHB,BHB,sì,Bar Harbor Bankshares
-Azioni,e_ Bausch Health Companies,BHC,BHC,sì,Bausch Health Companies Inc.
+Azioni,Bausch Health Companies,BHC,BHC,sì,Bausch Health Companies Inc.
 Azioni,Benchmark Electronics,BHE,BHE,sì,"Benchmark Electronics, Inc."
 Azioni,Brighthouse Financial,BHF,BHF,sì,"Brighthouse Financial, Inc."
 Azioni,BHP Group Ltd,BHP,BHP,sì,BHP Group Limited
@@ -413,6 +415,7 @@ Azioni,Bill.com Holdings,BILL,BILL,sì,"BILL Holdings, Inc."
 Azioni,Bio-Rad Laboratories,BIO,BIO,sì,"Bio-Rad Laboratories, Inc."
 Azioni,BIOAGE Labs Inc,BIOA,BIOA,sì,"BioAge Labs, Inc."
 Azioni,Holdings,BJ,BJ,sì,"BJ's Wholesale Club Holdings, Inc."
+Azioni,BJ's Restaurants,BJRI,BJRI,sì,"BJ's Restaurants, Inc."
 Azioni,Brookdale Senior Living,BKD,BKD,sì,Brookdale Senior Living Inc.
 Azioni,Buckle,BKE,BKE,sì,"The Buckle, Inc."
 Azioni,Bakkt,BKKT,BKKT,sì,"Bakkt, Inc."
@@ -507,7 +510,7 @@ Azioni,Bankwell Financial Group Inc,BWFG,BWFG,sì,"Bankwell Financial Group, Inc
 Azioni,Baldwin Insurance Group Inc,BWIN,BWIN,sì,"The Baldwin Insurance Group, Inc."
 Azioni,BW LPG Ltd (US),BWLP,BWLP,sì,BW LPG Limited
 Azioni,"Betterware de Mexico, S.A.B. de C.V.",BWMX,BWMX,sì,"Betterware de México, S.A.P.I. de C.V."
-Azioni,BWX Technologies Inc,BWXT,BWXT,sì,"BWX Technologies, Inc."
+Azioni,"2, BWX Technologies Inc",BWXT,BWXT,sì,"BWX Technologies, Inc."
 Azioni,BlueLinx Holdings >,BXC,BXC,sì,BlueLinx Holdings Inc.
 Azioni,Blackstone Mortgage Trust Inc,BXMT,BXMT,sì,"Blackstone Mortgage Trust, Inc."
 Azioni,Boston Properties,BXP,BXP,sì,"BXP, Inc."
@@ -571,7 +574,7 @@ Azioni,"Cogent Communications Holdings, Inc.",CCOI,CCOI,sì,"Cogent Communicatio
 Azioni,Century Communities Inc,CCS,CCS,sì,"Century Communities, Inc."
 Azioni,Consensus Cloud Solutions,CCSI,CCSI,sì,"Consensus Cloud Solutions, Inc."
 Azioni,"Compania Cervecerias Unidas, S.A. Common Stock",CCU,CCU,sì,Compañía Cervecerías Unidas S.A.
-Azioni,Chaince Digital Holdings y inc,CD,CD,sì,Chaince Digital Holdings Inc.
+Azioni,Chaince Digital Holdings P inc,CD,CD,sì,Chaince Digital Holdings Inc.
 Azioni,"Coeur Mining, Inc.",CDE,CDE,sì,"Coeur Mining, Inc."
 Azioni,Caredx Inc,CDNA,CDNA,sì,"CareDx, Inc."
 Azioni,Cardinal Infrastructure,CDNL,CDNL,sì,Cardinal Infrastructure Group Inc.
@@ -630,7 +633,7 @@ Azioni,Companhia Energética de Minas Gerais,CIG,CIG,sì,Companhia Energética d
 Azioni,Colliers International Group,CIGI,CIGI,sì,Colliers International Group Inc.
 Azioni,Chimera Investment,CIM,CIM,sì,Chimera Investment Corporation
 Azioni,Cincinnati Financial,CINF,CINF,sì,Cincinnati Financial Corporation
-Azioni,C&T INC.,CINT,CINT,sì,CI&T Inc.
+Azioni,CI&T INC.,CINT,CINT,sì,CI&T Inc.
 Azioni,Cion Investment Corp,CION,CION,sì,CION Investment Corporation
 Azioni,Civista Bancshares,CIVB,CIVB,sì,"Civista Bancshares, Inc."
 Azioni,Colgate-Palmolive,CL,CL,sì,Colgate-Palmolive Company
@@ -649,7 +652,7 @@ Azioni,"Clover Health Investments ""Corp.",CLOV,CLOV,sì,"Clover Health Investme
 Azioni,ClearPoint Neuro,CLPT,CLPT,sì,"ClearPoint Neuro, Inc."
 Azioni,Celestica,CLS,CLS,sì,Celestica Inc.
 Azioni,Cleanspark Inc,CLSK,CLSK,sì,"CleanSpark, Inc."
-Azioni,3] Clarivate,CLVT,CLVT,sì,Clarivate Plc
+Azioni,Clarivate,CLVT,CLVT,sì,Clarivate Plc
 Azioni,Clearwater Paper Corp,CLW,CLW,sì,Clearwater Paper Corporation
 Azioni,The Clorox Company,CLX,CLX,sì,The Clorox Company
 Azioni,Climb Bio,CLYM,CLYM,sì,"Climb Bio, Inc."
@@ -710,7 +713,7 @@ Azioni,Costco Wholesale |,COST,COST,sì,Costco Wholesale Corporation
 Azioni,-y Coty,COTY,COTY,sì,Coty Inc.
 Azioni,Coursera,COUR,COUR,sì,"Coursera, Inc."
 Azioni,Canadian Pacific Railway Limited,CP,CP,sì,Canadian Pacific Kansas City Limited
-Azioni,Copa Holdings —y ;,CPA,CPA,sì,"Copa Holdings, S.A."
+Azioni,Copa Holdings,CPA,CPA,sì,"Copa Holdings, S.A."
 Azioni,Corpay Inc,CPAY,CPAY,sì,"Corpay, Inc."
 Azioni,Campbell Soup Company,CPB,CPB,sì,The Campbell's Company
 Azioni,Central Pacific Financial y Corp,CPF,CPF,sì,Central Pacific Financial Corp.
@@ -723,7 +726,7 @@ Azioni,Camden Property Trust,CPT,CPT,sì,Camden Property Trust
 Azioni,Calamos Lng/Shrt Eqty & Dyn,CPZ,CPZ,sì,Calamos Long/Short Equity & Dynamic Income Term Trust
 Azioni,CRA International,CRAI,CRAI,sì,"CRA International, Inc."
 Azioni,"Corebridge Financial, Inc.",CRBG,CRBG,sì,"Corebridge Financial, Inc."
-Azioni,n) California Resources,CRC,CRC,sì,California Resources Corporation
+Azioni,California Resources,CRC,CRC,sì,California Resources Corporation
 Azioni,Circle Internet Group,CRCL,CRCL,sì,Circle Internet Group
 Azioni,Cricut,CRCT,CRCT,sì,"Cricut, Inc."
 Azioni,Crawford & Company,CRD.A,CRD-A,sì,Crawford & Company
@@ -794,10 +797,11 @@ Azioni,Carvana Co.,CVNA,CVNA,sì,Carvana Co.
 Azioni,CVS Health,CVS,CVS,sì,CVS Health Corporation
 Azioni,Chevron,CVX,CVX,sì,Chevron Corporation
 Azioni,Curtiss-Wright Corporation,CW,CW,sì,Curtiss-Wright Corporation
-Azioni,«y Community West Bancshares,CWBC,CWBC,sì,Community West Bancshares
+Azioni,Community West Bancshares,CWBC,CWBC,sì,Community West Bancshares
 Azioni,Consolidated Water Co. Ltd.,CWCO,CWCO,sì,Consolidated Water Co. Ltd.
 Azioni,Clearway Energy,CWEN,CWEN,sì,"Clearway Energy, Inc."
 Azioni,¥s Camping World,CWH,CWH,sì,"Camping World Holdings, Inc."
+Azioni,li» Cushman & Wakefield,CWK,CWK,sì,Cushman & Wakefield Limited
 Azioni,Casella Waste Systems,CWST,CWST,sì,"Casella Waste Systems, Inc."
 Azioni,California Water Service Group,CWT,CWT,sì,Watermark Utilities
 Azioni,"CEMEX, S.A.B. de C.V.",CX,CX,sì,"CEMEX, S.A.B. de C.V."
@@ -816,7 +820,7 @@ Azioni,Danaos Corp,DAC,DAC,sì,Danaos Corporation
 Azioni,Daktronics,DAKT,DAKT,sì,"Daktronics, Inc."
 Azioni,Delta Air Lines,DAL,DAL,sì,"Delta Air Lines, Inc."
 Azioni,Dana Holding,DAN,DAN,sì,Dana Incorporated
-Azioni,Youdao,DAO,DAO,sì,"Youdao, Inc."
+Azioni,"""1 Youdao",DAO,DAO,sì,"Youdao, Inc."
 Azioni,Darling Ingredients,DAR,DAR,sì,Darling Ingredients Inc.
 Azioni,Dave Inc,DAVE,DAVE,sì,Dave Inc.
 Azioni,Davion Healthcare,DAVI,DAVI,sì,Davion Healthcare Plc
@@ -849,6 +853,7 @@ Azioni,Dollar General,DG,DG,sì,Dollar General Corporation
 Azioni,Digi International,DGII,DGII,sì,Digi International Inc.
 Azioni,i) Quest Diagnostics,DGX,DGX,sì,Quest Diagnostics Incorporated
 Azioni,Diversified Healthcare Trust,DHC,DHC,sì,Diversified Healthcare Trust
+Azioni,"=x OR Horton, Inc.",DHI,DHI,sì,"D.R. Horton, Inc."
 Azioni,Danaher,DHR,DHR,sì,Danaher Corporation
 Azioni,DHT Holdings,DHT,DHT,sì,"DHT Holdings, Inc."
 Azioni,DHI Group Inc,DHX,DHX,sì,"DHI Group, Inc."
@@ -865,7 +870,7 @@ Azioni,Dolby Laboratories,DLB,DLB,sì,"Dolby Laboratories, Inc."
 Azioni,dLocal,DLO,DLO,sì,DLocal Limited
 Azioni,Digital Realty Trust,DLR,DLR,sì,"Digital Realty Trust, Inc."
 Azioni,Dollar Tree,DLTR,DLTR,sì,"Dollar Tree, Inc."
-Azioni,Deluxe Corporation,DLX,DLX,sì,Deluxe Corporation
+Azioni,.2 Deluxe Corporation,DLX,DLX,sì,Deluxe Corporation
 Azioni,Doubleline Yield Opport,DLY,DLY,sì,DoubleLine Yield Opportunities Fund
 Azioni,Destra Multi-Alternative,DMA,DMA,sì,Destra Multi-Alternative Fund
 Azioni,DiaMedica Therapeutics Inc,DMAC,DMAC,sì,DiaMedica Therapeutics Inc.
@@ -874,6 +879,7 @@ Azioni,Ginkgo Bioworks Holdings Inc,DNA,DNA,sì,"Ginkgo Bioworks Holdings, Inc."
 Azioni,Denali Therapeutics,DNLI,DNLI,sì,Denali Therapeutics Inc.
 Azioni,Denison Mines Corp,DNN,DNN,sì,Denison Mines Corp.
 Azioni,DNOW Inc.,DNOW,DNOW,sì,DNOW Inc.
+Azioni,Dianthus Therapeutics Inc,DNTH,DNTH,sì,"Dianthus Therapeutics, Inc."
 Azioni,"Krispy Kreme, Inc.",DNUT,DNUT,sì,"Krispy Kreme, Inc."
 Azioni,Healthpeak Properties,DOC,DOC,sì,"Healthpeak Properties, Inc."
 Azioni,DigitalOcean Holdings,DOCN,DOCN,sì,"DigitalOcean Holdings, Inc."
@@ -883,7 +889,7 @@ Azioni,Dole pic,DOLE,DOLE,sì,Dole plc
 Azioni,BRP,DOO,DOO,sì,BRP Inc.
 Azioni,Dorman Products,DORM,DORM,sì,"Dorman Products, Inc."
 Azioni,Dover Corporation,DOV,DOV,sì,Dover Corporation
-Azioni,Dowlnc,DOW,DOW,sì,Dow Inc.
+Azioni,Dow Inc,DOW,DOW,sì,Dow Inc.
 Azioni,Amdocs,DOX,DOX,sì,Amdocs Limited
 Azioni,Doncasters Group,DPC,DPC,sì,DPC Holdings PLC
 Azioni,Domino's Pizza,DPZ,DPZ,sì,"Domino's Pizza, Inc."
@@ -933,6 +939,7 @@ Azioni,Enterprise Financial Services,EFSC,EFSC,sì,Enterprise Financial Services
 Azioni,Eagle Financial Services Inc,EFSI,EFSI,sì,"Eagle Financial Services, Inc."
 Azioni,Eaton Vance Floating-Rate Income Trust,EFT,EFT,sì,Eaton Vance Floating-Rate Income Trust
 Azioni,Equifax,EFX,EFX,sì,Equifax Inc.
+Azioni,Everest Group Ltd,EG,EG,sì,"Everest Group, Ltd."
 Azioni,Eagle Bancorp,EGBN,EGBN,sì,"Eagle Bancorp, Inc."
 Azioni,8x8Inc,EGHT,EGHT,sì,"8x8, Inc."
 Azioni,Eldorado Gold Corporation,EGO,EGO,sì,Eldorado Gold Corporation
@@ -1021,7 +1028,7 @@ Azioni,eToro Group Ltd.,ETOR,ETOR,sì,eToro Group Ltd.
 Azioni,Entergy Corp,ETR,ETR,sì,Entergy Corporation
 Azioni,Etsy,ETSY,ETSY,sì,"Etsy, Inc."
 Azioni,enCore Energy Corp,EU,EU,sì,enCore Energy Corp.
-Azioni,Entravision Communications Corp,EVC,EVC,sì,Entravision Communications Corporation
+Azioni,Communications Corp,EVC,EVC,sì,Entravision Communications Corporation
 Azioni,EverCommerce Inc.,EVCM,EVCM,sì,EverCommerce Inc.
 Azioni,EverQuote,EVER,EVER,sì,"EverQuote, Inc."
 Azioni,Eve Holding Inc,EVEX,EVEX,sì,"Eve Holding, Inc."
@@ -1088,7 +1095,7 @@ Azioni,Forum Energy Technologies,FET,FET,sì,"Forum Energy Technologies, Inc."
 Azioni,FutureFuel,FF,FF,sì,FutureFuel Corp.
 Azioni,First Financial Bancorp,FFBC,FFBC,sì,First Financial Bancorp.
 Azioni,First Financial Bankshares,FFIN,FFIN,sì,"First Financial Bankshares, Inc."
-Azioni,F5 Networks,FFIV,FFIV,sì,"F5, Inc."
+Azioni,FS Networks,FFIV,FFIV,sì,"F5, Inc."
 Azioni,F&G Annuities & Life,FG,FG,sì,"F&G Annuities & Life, Inc."
 Azioni,First Hawaiian,FHB,FHB,sì,"First Hawaiian, Inc."
 Azioni,Federated Hermes,FHI,FHI,sì,"Federated Hermes, Inc."
@@ -1102,7 +1109,8 @@ Azioni,Angel Oak Financ Strat Inc,FINS,FINS,sì,Angel Oak Financial Strategies I
 Azioni,a) FinVolution Group,FINV,FINV,sì,FinVolution Group
 Azioni,FTAI Infrastructure,FIP,FIP,sì,FTAI Infrastructure Inc.
 Azioni,Fidelity National Information Services Inc,FIS,FIS,sì,"Fidelity National Information Services, Inc."
-Azioni,z] Deep Fission,FISN,FISN,sì,"Deep Fission, Inc."
+Azioni,Financial Institutions,FISI,FISI,sì,"Financial Institutions, Inc."
+Azioni,Deep Fission,FISN,FISN,sì,"Deep Fission, Inc."
 Azioni,Fifth Third Bancorp,FITB,FITB,sì,Fifth Third Bancorp
 Azioni,Five Below,FIVE,FIVE,sì,"Five Below, Inc."
 Azioni,Five9,FIVN,FIVN,sì,"Five9, Inc."
@@ -1167,7 +1175,7 @@ Azioni,Federal Signal Corporation,FSS,FSS,sì,Federal Signal Corporation
 Azioni,Foster Co,FSTR,FSTR,sì,L.B. Foster Company
 Azioni,Firstsun Capital Bancorp,FSUN,FSUN,sì,FirstSun Capital Bancorp
 Azioni,FirstService,FSV,FSV,sì,FirstService Corporation
-Azioni,j) FTAI Aviation Ltd,FTAI,FTAI,sì,FTAI Aviation Ltd.
+Azioni,FTAI Aviation Ltd,FTAI,FTAI,sì,FTAI Aviation Ltd.
 Azioni,Frontdoor,FTDR,FTDR,sì,"Frontdoor, Inc."
 Azioni,Faeth Theraputics INC,FTH,FTH,sì,"Faeth Therapeutics, Inc."
 Azioni,TechnipFMC,FTI,FTI,sì,TechnipFMC plc
@@ -1280,7 +1288,7 @@ Azioni,Canada Goose Holdings,GOOS,GOOS,sì,Canada Goose Holdings Inc.
 Azioni,Gossamer Bio Inc,GOSS,GOSS,sì,"Gossamer Bio, Inc."
 Azioni,Gaotu Techedu Inc,GOTU,GOTU,sì,Gaotu Techedu Inc.
 Azioni,Genuine Parts,GPC,GPC,sì,Genuine Parts Company
-Azioni,"STRUCTURE THERAPEUTICS, INC.",GPCR,GPCR,sì,Structure Therapeutics Inc.
+Azioni,"STRUCTURE 9 THERAPEUTICS, INC.",GPCR,GPCR,sì,Structure Therapeutics Inc.
 Azioni,Group 1 Automotive Inc,GPI,GPI,sì,"Group 1 Automotive, Inc."
 Azioni,Graphic Packaging Holding,GPK,GPK,sì,Graphic Packaging Holding Company
 Azioni,Global Payments,GPN,GPN,sì,Global Payments Inc.
@@ -1309,7 +1317,7 @@ Azioni,"GSI Technology, Inc.",GSIT,GSIT,sì,"GSI Technology, Inc."
 Azioni,GSK,GSK,GSK,sì,GSK plc
 Azioni,Global Ship Lease Inc,GSL,GSL,sì,"Global Ship Lease, Inc."
 Azioni,Ferroglobe PLC,GSM,GSM,sì,Ferroglobe PLC
-Azioni,4. ooodyear,GT,GT,sì,The Goodyear Tire & Rubber Company
+Azioni,4. @oodyear,GT,GT,sì,The Goodyear Tire & Rubber Company
 Azioni,GRAN TIERRA ENERGY INC,GTE,GTE,sì,Gran Tierra Energy Inc.
 Azioni,Gates Industrial Corporation PLC,GTES,GTES,sì,Gates Industrial Corporation Ltd.
 Azioni,Gitlab,GTLB,GTLB,sì,GitLab Inc.
@@ -1362,8 +1370,9 @@ Azioni,Hagerty,HGTY,HGTY,sì,"Hagerty, Inc."
 Azioni,Hilton Grand Vacations Inc,HGV,HGV,sì,Hilton Grand Vacations Inc.
 Azioni,Howard Hughes,HHH,HHH,sì,Howard Hughes Holdings Inc.
 Azioni,Hingham Institution for Savings,HIFS,HIFS,sì,Hingham Institution for Savings
-Azioni,i) Hartford Financial Services Group,HIG,HIG,sì,"The Hartford Insurance Group, Inc."
-Azioni,s) Hims & Hers Health Inc,HIMS,HIMS,sì,"Hims & Hers Health, Inc."
+Azioni,Hartford Financial Services Group,HIG,HIG,sì,"The Hartford Insurance Group, Inc."
+Azioni,Huntington Ingalls Industries,HII,HII,sì,"Huntington Ingalls Industries, Inc."
+Azioni,Hims & Hers Health Inc,HIMS,HIMS,sì,"Hims & Hers Health, Inc."
 Azioni,Himax Technologies,HIMX,HIMX,sì,"Himax Technologies, Inc."
 Azioni,Hippo Holdings,HIPO,HIPO,sì,Hippo Holdings Inc.
 Azioni,High Tide Inc,HITI,HITI,sì,High Tide Inc.
@@ -1433,7 +1442,7 @@ Azioni,Huntsman Corporation,HUN,HUN,sì,Huntsman Corporation
 Azioni,Huron Consulting Group,HURN,HURN,sì,Huron Consulting Group Inc.
 Azioni,Hut 8,HUT,HUT,sì,Hut 8 Corp.
 Azioni,HUYA,HUYA,HUYA,sì,HUYA Inc.
-Azioni,Haverty Furniture Companies,HVT,HVT,sì,"Haverty Furniture Companies, Inc."
+Azioni,~4 Haverty Furniture Companies,HVT,HVT,sì,"Haverty Furniture Companies, Inc."
 Azioni,Hancock Whitney Corp,HWC,HWC,sì,Hancock Whitney Corporation
 Azioni,Hawkins,HWKN,HWKN,sì,"Hawkins, Inc."
 Azioni,Howmet Aerospace,HWM,HWM,sì,Howmet Aerospace Inc.
@@ -1451,7 +1460,7 @@ Azioni,IBM,IBM,IBM,sì,International Business Machines Corporation
 Azioni,ICICI Bank,IBN,IBN,sì,ICICI Bank Limited
 Azioni,P) installed Building Products Inc,IBP,IBP,sì,"Installed Building Products, Inc."
 Azioni,ImmunityBio,IBRX,IBRX,sì,"ImmunityBio, Inc."
-Azioni,lbotta,IBTA,IBTA,sì,"Ibotta, Inc."
+Azioni,Ibotta,IBTA,IBTA,sì,"Ibotta, Inc."
 Azioni,Intercontinental Exchange,ICE,ICE,sì,"Intercontinental Exchange, Inc."
 Azioni,ICF International Inc,ICFI,ICFI,sì,"ICF International, Inc."
 Azioni,"Ichor Holdings, Ltd.",ICHR,ICHR,sì,"Ichor Holdings, Ltd."
@@ -1484,13 +1493,13 @@ Azioni,Ingles Markets,IMKTA,IMKTA,sì,"Ingles Markets, Incorporated"
 Azioni,Immersion Corp,IMMR,IMMR,sì,Immersion Corporation
 Azioni,Immix Biopharma Inc,IMMX,IMMX,sì,"Immix Biopharma, Inc."
 Azioni,Immunome Inc,IMNM,IMNM,sì,"Immunome, Inc."
-Azioni,Imperial Oil,IMO,IMO,sì,Imperial Oil Limited
+Azioni,$3 Imperial Oil,IMO,IMO,sì,Imperial Oil Limited
 Azioni,ChipMOS Technologies Inc - ADR,IMOS,IMOS,sì,ChipMOS TECHNOLOGIES INC.
 Azioni,Imperial Petroleum Inc,IMPP,IMPP,sì,Imperial Petroleum Inc.
 Azioni,Terrestrial Energy Inc,IMSR,IMSR,sì,Terrestrial Energy Inc.
 Azioni,Immatics,IMTX,IMTX,sì,Immatics N.V.
 Azioni,Immunovant,IMVT,IMVT,sì,"Immunovant, Inc."
-Azioni,i‘ International Money Express,IMXI,IMXI,sì,"International Money Express, Inc."
+Azioni,International Money Express,IMXI,IMXI,sì,"International Money Express, Inc."
 Azioni,FIRST INTERNET BANCORP,INBK,INBK,sì,First Internet Bancorp
 Azioni,Inhibrx Inc,INBX,INBX,sì,"Inhibrx Biosciences, Inc."
 Azioni,Incyte,INCY,INCY,sì,Incyte Corporation
@@ -1511,7 +1520,7 @@ Azioni,Newpark Resources Inc,INR,INR,sì,"Infinity Natural Resources, Inc."
 Azioni,Inspire Medical Systems Inc,INSP,INSP,sì,"Inspire Medical Systems, Inc."
 Azioni,"International Seaways, Inc.",INSW,INSW,sì,"International Seaways, Inc."
 Azioni,Intapp,INTA,INTA,sì,"Intapp, Inc."
-Azioni,21 Intel,INTC,INTC,sì,Intel Corporation
+Azioni,>I Intel,INTC,INTC,sì,Intel Corporation
 Azioni,Inter & Co,INTR,INTR,sì,"Inter & Co, Inc."
 Azioni,Intuit,INTU,INTU,sì,Intuit Inc.
 Azioni,Innoviva,INVA,INVA,sì,"Innoviva, Inc."
@@ -1528,9 +1537,9 @@ Azioni,Intrepid Potash,IPI,IPI,sì,"Intrepid Potash, Inc."
 Azioni,Century Therapeutics Inc,IPSC,IPSC,sì,"Century Therapeutics, Inc."
 Azioni,Iperionx Ltd - Adr,IPX,IPX,sì,IperionX Limited
 Azioni,iQlyl,IQ,IQ,sì,"iQIYI, Inc."
-Azioni,lQVIA Holdings,IQV,IQV,sì,IQVIA Holdings Inc.
+Azioni,IQVIA Holdings,IQV,IQV,sì,IQVIA Holdings Inc.
 Azioni,Ingersoll Rand,IR,IR,sì,Ingersoll Rand Inc.
-Azioni,Opus Genetics Inc,IRD,IRD,sì,"Opus Genetics, Inc."
+Azioni,Energy Products ) Opus Genetics Inc,IRD,IRD,sì,"Opus Genetics, Inc."
 Azioni,iridium Communications,IRDM,IRDM,sì,Iridium Communications Inc.
 Azioni,Iris Energy,IREN,IREN,sì,IREN Limited
 Azioni,Iron Mountain,IRM,IRM,sì,Iron Mountain Incorporated
@@ -1571,7 +1580,7 @@ Azioni,JBS NV,JBS,JBS,sì,JBS N.V.
 Azioni,John B. Sanfilippo & Son,JBSS,JBSS,sì,"John B. Sanfilippo & Son, Inc."
 Azioni,Jefferson Capital,JCAP,JCAP,sì,"Jefferson Capital, Inc."
 Azioni,Johnson Controls,JCI,JCI,sì,Johnson Controls International plc
-Azioni,yr. JD.com,JD,JD,sì,"JD.com, Inc."
+Azioni,JD.com,JD,JD,sì,"JD.com, Inc."
 Azioni,vefferies Financial Group,JEF,JEF,sì,Jefferies Financial Group Inc.
 Azioni,James Hardie Industries,JHX,JHX,sì,James Hardie Industries plc
 Azioni,Juill Inc,JILL,JILL,sì,"J.Jill, Inc."
@@ -1687,7 +1696,8 @@ Azioni,Lb Pharmaceuticals Inc,LBRX,LBRX,sì,LB Pharmaceuticals Inc
 Azioni,Liberty Global Ltd Class A,LBTYA,LBTYA,sì,Liberty Global Ltd.
 Azioni,Liberty Global pic - Class C Shares,LBTYK,LBTYK,sì,Liberty Global Ltd.
 Azioni,Lucid Group,LCID,LCID,sì,"Lucid Group, Inc."
-Azioni,LCNB Corp,LCNB,LCNB,sì,LCNB Corp.
+Azioni,LCI Industries,LCII,LCII,sì,LCI Industries
+Azioni,a) LCNB Corp,LCNB,LCNB,sì,LCNB Corp.
 Azioni,Lineage Cell Therapeutics Inc,LCTX,LCTX,sì,"Lineage Cell Therapeutics, Inc."
 Azioni,Leidos Holdings,LDOS,LDOS,sì,"Leidos Holdings, Inc."
 Azioni,Lands’ End,LE,LE,sì,"Lands' End, Inc."
@@ -1703,7 +1713,7 @@ Azioni,Lifecore Biomedical,LFCR,LFCR,sì,"Lifecore Biomedical, Inc."
 Azioni,LifeStance Health Group,LFST,LFST,sì,"LifeStance Health Group, Inc."
 Azioni,Liftoff Mobile Inc,LFTO,LFTO,sì,"Liftoff Mobile, Inc."
 Azioni,Littelfuse,LFUS,LFUS,sì,"Littelfuse, Inc."
-Azioni,Lazard GibI Ttl Rtrn & Inc,LGI,LGI,sì,"Lazard Global Total Return and Income Fund, Inc."
+Azioni,Lazard Gibl Ttl Rtrn & Inc,LGI,LGI,sì,"Lazard Global Total Return and Income Fund, Inc."
 Azioni,LGI Homes,LGIH,LGIH,sì,"LGI Homes, Inc."
 Azioni,Legence Corp.,LGN,LGN,sì,Legence Corp.
 Azioni,Ligand Pharmaceuticals,LGND,LGND,sì,Ligand Pharmaceuticals Incorporated
@@ -1719,10 +1729,10 @@ Azioni,Liberty Latin America Ltd Class C,LILAK,LILAK,sì,Liberty Latin America L
 Azioni,Neutron Holdings Inc,LIME,LIME,sì,"Neutron Holdings, Inc."
 Azioni,Linde,LIN,LIN,sì,Linde plc
 Azioni,Lincoln Educational Services Corp,LINC,LINC,sì,Lincoln Educational Services Corporation
-Azioni,Lindblad Expeditions FY Holdings,LIND,LIND,sì,"Lindblad Expeditions Holdings, Inc."
+Azioni,Lindblad Expeditions ¥ Holdings,LIND,LIND,sì,"Lindblad Expeditions Holdings, Inc."
 Azioni,LINEAGE INC,LINE,LINE,sì,"Lineage, Inc."
 Azioni,Lumentum Holdings,LITE,LITE,sì,Lumentum Holdings Inc.
-Azioni,tLivaNova PLC,LIVN,LIVN,sì,LivaNova PLC
+Azioni,-LivaNova PLC,LIVN,LIVN,sì,LivaNova PLC
 Azioni,Lakeland Financial Corporation,LKFN,LKFN,sì,Lakeland Financial Corporation
 Azioni,LKQ,LKQ,LKQ,sì,LKQ Corporation
 Azioni,Eli Lilly ¢,LLY,LLY,sì,Eli Lilly and Company
@@ -1805,7 +1815,7 @@ Azioni,Manhattan Associates,MANH,MANH,sì,"Manhattan Associates, Inc."
 Azioni,Manchester United,MANU,MANU,sì,Manchester United plc
 Azioni,Marriott,MAR,MAR,sì,"Marriott International, Inc."
 Azioni,Marathon Digital Holdings,MARA,MARA,sì,"MARA Holdings, Inc."
-Azioni,14 Masco Corporation,MAS,MAS,sì,Masco Corporation
+Azioni,Masco Corporation,MAS,MAS,sì,Masco Corporation
 Azioni,908 Devices,MASS,MASS,sì,908 Devices Inc.
 Azioni,Mattel,MAT,MAT,sì,"Mattel, Inc."
 Azioni,Mativ Holdings Inc,MATV,MATV,sì,"Mativ Holdings, Inc."
@@ -1917,7 +1927,7 @@ Azioni,MapLight Therapeutics Inc.,MPLT,MPLT,sì,"MapLight Therapeutics, Inc."
 Azioni,MPLX LP,MPLX,MPLX,sì,MPLX LP
 Azioni,M-Tron Industries Inc,MPTI,MPTI,sì,"M-tron Industries, Inc."
 Azioni,Monolithic Power q Systems Inc,MPWR,MPWR,sì,"Monolithic Power Systems, Inc."
-Azioni,Marqeta,MQ,MQ,sì,"Marqeta, Inc."
+Azioni,Margeta,MQ,MQ,sì,"Marqeta, Inc."
 Azioni,Everspin Technologies Inc,MRAM,MRAM,sì,"Everspin Technologies, Inc."
 Azioni,Meridian Corp,MRBK,MRBK,sì,Meridian Corporation
 Azioni,Mercury Systems,MRCY,MRCY,sì,"Mercury Systems, Inc."
@@ -1950,10 +1960,10 @@ Azioni,MMTEC Inc,MTC,MTC,sì,"MMTec, Inc."
 Azioni,Match Group,MTCH,MTCH,sì,"Match Group, Inc."
 Azioni,Mettler-Toledo . International,MTD,MTD,sì,Mettler-Toledo International Inc.
 Azioni,Matador Resources,MTDR,MTDR,sì,Matador Resources Company
-Azioni,IC MGIC Investment,MTG,MTG,sì,MGIC Investment Corporation
-Azioni,"3, Meritage Homes Corporation",MTH,MTH,sì,Meritage Homes Corporation
+Azioni,MGIC Investment,MTG,MTG,sì,MGIC Investment Corporation
+Azioni,Meritage Homes Corporation,MTH,MTH,sì,Meritage Homes Corporation
 Azioni,Materialise,MTLS,MTLS,sì,Materialise NV
-Azioni,Vail Resorts,MTN,MTN,sì,"Vail Resorts, Inc."
+Azioni,Mail Resorts,MTN,MTN,sì,"Vail Resorts, Inc."
 Azioni,Materion Corporation,MTRN,MTRN,sì,Materion Corporation
 Azioni,Matrix Service Co,MTRX,MTRX,sì,Matrix Service Company
 Azioni,MACOM Technology Solutions,MTSI,MTSI,sì,"MACOM Technology Solutions Holdings, Inc."
@@ -1970,6 +1980,7 @@ Azioni,McEwen Mining,MUX,MUX,sì,McEwen Inc.
 Azioni,MVB Financial Corp,MVBF,MVBF,sì,MVB Financial Corp.
 Azioni,Microvast Holdings Inc,MVST,MVST,sì,"Microvast Holdings, Inc."
 Azioni,Mueller Water Products,MWA,MWA,sì,"Mueller Water Products, Inc."
+Azioni,"SOLV Energy, Inc.",MWH,MWH,sì,"SOLV Energy, Inc."
 Azioni,"Mexico Fund, Inc. (The) Common Stock",MXF,MXF,sì,"The Mexico Fund, Inc."
 Azioni,MaxLinear Inc,MXL,MXL,sì,"MaxLinear, Inc."
 Azioni,Myers Industries,MYE,MYE,sì,"Myers Industries, Inc."
@@ -2031,6 +2042,7 @@ Azioni,Ingevity Corp,NGVT,NGVT,sì,Ingevity Corporation
 Azioni,National HealthCare,NHC,NHC,sì,National HealthCare Corporation
 Azioni,National Health Investors Inc,NHI,NHI,sì,"National Health Investors, Inc."
 Azioni,National Healthcare Properties Inc,NHP,NHP,sì,"National Healthcare Properties, Inc."
+Azioni,NiSource,NI,NI,sì,NiSource Inc.
 Azioni,Nicolet Bankshares,NIC,NIC,sì,"Nicolet Bankshares, Inc."
 Azioni,NICE Systems,NICE,NICE,sì,NICE Ltd.
 Azioni,a» NIO,NIO,NIO,sì,NIO Inc.
@@ -2103,6 +2115,7 @@ Azioni,Nuveen Amt-Fr Muni Crdt,NVG,NVG,sì,Nuveen AMT-Free Municipal Credit Inco
 Azioni,Navigator Holdings Ltd,NVGS,NVGS,sì,Navigator Gas plc
 Azioni,Novo Nordisk,NVO,NVO,sì,Novo Nordisk A/S
 Azioni,NVR $,NVR,NVR,sì,"NVR, Inc."
+Azioni,Enviri Corp,NVRI,NVRI,sì,Enviri Corporation
 Azioni,Novartis AG,NVS,NVS,sì,Novartis AG
 Azioni,Envista,NVST,NVST,sì,Envista Holdings Corporation
 Azioni,nVent Electric,NVT,NVT,sì,nVent Electric plc
@@ -2142,7 +2155,7 @@ Azioni,Oil-Dri Corporation of America,ODC,ODC,sì,Oil-Dri Corporation of America
 Azioni,Oddity Tech,ODD,ODD,sì,Oddity Tech Ltd.
 Azioni,Old Dominion Freight Line,ODFL,ODFL,sì,"Old Dominion Freight Line, Inc."
 Azioni,Odyssey Therapeutics,ODTX,ODTX,sì,"Odyssey Therapeutics, Inc."
-Azioni,Orion Engineered Carbons Py 6SA,OEC,OEC,sì,Orion S.A.
+Azioni,Orion Engineered Carbons SA,OEC,OEC,sì,Orion S.A.
 Azioni,OFG Bancorp,OFG,OFG,sì,OFG Bancorp
 Azioni,ORTHOFIX MEDICAL INC,OFIX,OFIX,sì,Orthofix Medical Inc.
 Azioni,Omega Flex,OFLX,OFLX,sì,"Omega Flex, Inc."
@@ -2153,7 +2166,7 @@ Azioni,ORGANIGRAM HOLDINGS INC,OGI,OGI,sì,Organigram Global Inc.
 Azioni,ORGANON & CO,OGN,OGN,sì,Organon & Co.
 Azioni,ONE Gas,OGS,OGS,sì,"ONE Gas, Inc."
 Azioni,Omega Healthcare Investors Inc,OHI,OHI,sì,"Omega Healthcare Investors, Inc."
-Azioni,O-| Glass Inc,OI,OI,sì,"O-I Glass, Inc."
+Azioni,O-I Glass Inc,OI,OI,sì,"O-I Glass, Inc."
 Azioni,OIO Group,OIO,OIO,sì,OIO Group
 Azioni,Oil States International Inc.,OIS,OIS,sì,"Oil States International, Inc."
 Azioni,Oneok,OKE,OKE,sì,"ONEOK, Inc."
@@ -2234,7 +2247,7 @@ Azioni,Par Pacific Holdings Inc,PARR,PARR,sì,"Par Pacific Holdings, Inc."
 Azioni,UiPath,PATH,PATH,sì,"UiPath, Inc."
 Azioni,Patrick Industries Inc,PATK,PATK,sì,"Patrick Industries, Inc."
 Azioni,Patria Investments Ltd,PAX,PAX,sì,Patria Investments Limited
-Azioni,"Paymentus Holdings, Inc.",PAY,PAY,sì,"Paymentus Holdings, Inc."
+Azioni,"4. Paymentus Holdings, Inc.",PAY,PAY,sì,"Paymentus Holdings, Inc."
 Azioni,Paycom Software,PAYC,PAYC,sì,"Paycom Software, Inc."
 Azioni,Payoneer Global,PAYO,PAYO,sì,Payoneer Global Inc.
 Azioni,PayPay Corp,PAYP,PAYP,sì,PayPay Corporation
@@ -2336,16 +2349,16 @@ Azioni,CPI Card Group Inc,PMTS,PMTS,sì,CPI Card Group Inc.
 Azioni,PNC Financial,PNC,PNC,sì,"The PNC Financial Services Group, Inc."
 Azioni,Pinnacle Financial Partners,PNFP,PNFP,sì,"Pinnacle Financial Partners, Inc."
 Azioni,PennantPark Investment Corp.,PNNT,PNNT,sì,PennantPark Investment Corporation
-Azioni,Pentair pic,PNR,PNR,sì,Pentair plc
+Azioni,Pentair plc,PNR,PNR,sì,Pentair plc
 Azioni,Primeenergy Resources Corp,PNRG,PNRG,sì,PrimeEnergy Resources Corporation
-Azioni,Pennant Group,PNTG,PNTG,sì,"The Pennant Group, Inc."
+Azioni,y) Pennant Group,PNTG,PNTG,sì,"The Pennant Group, Inc."
 Azioni,Pinnacle West Capital Corporation,PNW,PNW,sì,Pinnacle West Capital Corporation
 Azioni,»t 'nsulet Corporation,PODD,PODD,sì,Insulet Corporation
 Azioni,POET Technologies Inc,POET,POET,sì,POET Technologies Inc.
 Azioni,Pony Al Inc,PONY,PONY,sì,Pony AI Inc.
 Azioni,Pool Corp,POOL,POOL,sì,Pool Corporation
 Azioni,Portland General Electric Company,POR,POR,sì,Portland General Electric Company
-Azioni,Post Holdings,POST,POST,sì,"Post Holdings, Inc."
+Azioni,t) Post Holdings,POST,POST,sì,"Post Holdings, Inc."
 Azioni,Power Integrations,POWI,POWI,sì,"Power Integrations, Inc."
 Azioni,Powell Industries,POWL,POWL,sì,"Powell Industries, Inc."
 Azioni,Outdoor Holding Company,POWW,POWW,sì,Outdoor Holding Company
@@ -2457,12 +2470,13 @@ Azioni,RideNow Group Inc,RDNW,RDNW,sì,"RideNow Group, Inc."
 Azioni,Red Violet Inc,RDVT,RDVT,sì,"Red Violet, Inc."
 Azioni,Redwire Corp,RDW,RDW,sì,Redwire Corporation
 Azioni,Radware Ltd,RDWR,RDWR,sì,Radware Ltd.
-Azioni,Dr. Reddy's Laboratories y Ltd.,RDY,RDY,sì,Dr. Reddy's Laboratories Limited
+Azioni,Dr. Reddy's Laboratories Ltd.,RDY,RDY,sì,Dr. Reddy's Laboratories Limited
 Azioni,RealReal,REAL,REAL,sì,"The RealReal, Inc."
 Azioni,Real Brokerage,REAX,REAX,sì,Real REMAX Group Inc.
 Azioni,Reformation Inc.,REF,REF,sì,Reformation Inc.
 Azioni,Regency Centers,REG,REG,sì,Regency Centers Corporation
 Azioni,Regeneron : Pharmaceuticals,REGN,REGN,sì,"Regeneron Pharmaceuticals, Inc."
+Azioni,Ring Energy Inc,REI,REI,sì,"Ring Energy, Inc."
 Azioni,Richardson Electronics Ltd,RELL,RELL,sì,"Richardson Electronics, Ltd."
 Azioni,RELX PLC,RELX,RELX,sì,RELX PLC
 Azioni,Remitly Global,RELY,RELY,sì,"Remitly Global, Inc."
@@ -2486,6 +2500,7 @@ Azioni,Robert Half International,RHI,RHI,sì,Robert Half Inc.
 Azioni,Resolute Holdings Management Inc,RHLD,RHLD,sì,"Resolute Holdings Management, Inc."
 Azioni,Ryman Hospitality Properties,RHP,RHP,sì,"Ryman Hospitality Properties, Inc."
 Azioni,RCI Hospitality Holdings Inc,RICK,RICK,sì,"RCI Hospitality Holdings, Inc."
+Azioni,"Transocean Ltd,",RIG,RIG,sì,Transocean Ltd.
 Azioni,Rigel Pharmaceuticals,RIGL,RIGL,sì,"Rigel Pharmaceuticals, Inc."
 Azioni,Rio Tinto,RIO,RIO,sì,Rio Tinto Group
 Azioni,Riot Blockchain,RIOT,RIOT,sì,"Riot Platforms, Inc."
@@ -2545,7 +2560,7 @@ Azioni,Revolution Medicines Inc,RVMD,RVMD,sì,"Revolution Medicines, Inc."
 Azioni,Royce Small-Cap Trust Inc,RVT,RVT,sì,"Royce Small-Cap Trust, Inc."
 Azioni,Revvity Inc,RVTY,RVTY,sì,"Revvity, Inc."
 Azioni,Redwood Trust,RWT,RWT,sì,"Redwood Trust, Inc."
-Azioni,RxXOInc,RXO,RXO,sì,"RXO, Inc."
+Azioni,RXOInc,RXO,RXO,sì,"RXO, Inc."
 Azioni,Recursion Pharmaceuticals Inc,RXRX,RXRX,sì,"Recursion Pharmaceuticals, Inc."
 Azioni,Royal Bank of Canada,RY,RY,sì,Royal Bank of Canada
 Azioni,Ryanair Holdings,RYAAY,RYAAY,sì,Ryanair Holdings plc
@@ -2557,7 +2572,7 @@ Azioni,Rezolute Inc,RZLT,RZLT,sì,"Rezolute, Inc."
 Azioni,Rezolve Al PLC,RZLV,RZLV,sì,Rezolve AI PLC
 Azioni,SentinelOne,S,S,sì,"SentinelOne, Inc."
 Azioni,Seabridge Gold,SA,SA,sì,Seabridge Gold Inc.
-Azioni,sabre Corporation,SABR,SABR,sì,Sabre Corporation
+Azioni,oabre Corporation,SABR,SABR,sì,Sabre Corporation
 Azioni,SAB Biotherapeutics Inc,SABS,SABS,sì,"SAB Biotherapeutics, Inc."
 Azioni,Safehold Inc,SAFE,SAFE,sì,Safehold Inc.
 Azioni,Safety Insurance Group,SAFT,SAFT,sì,"Safety Insurance Group, Inc."
@@ -2651,10 +2666,12 @@ Azioni,Sify Technologies Ltd,SIFY,SIFY,sì,Sify Technologies Limited
 Azioni,Signet Jewelers,SIG,SIG,sì,Signet Jewelers Limited
 Azioni,SIGA Technologies,SIGA,SIGA,sì,"SIGA Technologies, Inc."
 Azioni,selective Insurance Group Inc,SIGI,SIGI,sì,"Selective Insurance Group, Inc."
+Azioni,Sprott Inc,SII,SII,sì,Sprott Inc.
 Azioni,Silicom,SILC,SILC,sì,Silicom Ltd.
 Azioni,Silicon Motion,SIMO,SIMO,sì,Silicon Motion Technology Corporation
 Azioni,Sinda Ltd.,SIND,SIND,sì,Sinda Ltd.
 Azioni,Sionna Therapeutics Inc,SION,SION,sì,"Sionna Therapeutics, Inc."
+Azioni,Sirius XM,SIRI,SIRI,sì,Sirius XM Holdings Inc.
 Azioni,Site Centers Corp,SITC,SITC,sì,SITE Centers Corp.
 Azioni,Siteone Landscape Supply Inc,SITE,SITE,sì,"SiteOne Landscape Supply, Inc."
 Azioni,Sitime Corporation,SITM,SITM,sì,SiTime Corporation
@@ -2710,7 +2727,7 @@ Azioni,SNDL Inc,SNDL,SNDL,sì,SNDL Inc.
 Azioni,Schneider National,SNDR,SNDR,sì,"Schneider National, Inc."
 Azioni,Syndax Pharmaceuticals Inc,SNDX,SNDX,sì,"Syndax Pharmaceuticals, Inc."
 Azioni,Stonex Group Inc,SNEX,SNEX,sì,StoneX Group Inc.
-Azioni,Security National Financial y Corp,SNFCA,SNFCA,sì,Security National Financial Corporation
+Azioni,Security National Financial Corp,SNFCA,SNFCA,sì,Security National Financial Corporation
 Azioni,Smith & Nephew,SNN,SNN,sì,Smith & Nephew plc
 Azioni,Snowflake,SNOW,SNOW,sì,Snowflake Inc.
 Azioni,Synopsys,SNPS,SNPS,sì,"Synopsys, Inc."
@@ -2725,7 +2742,7 @@ Azioni,Solstice Advanced Materials Inc,SOLS,SOLS,sì,"Solstice Advanced Material
 Azioni,Solventum Corp,SOLV,SOLV,sì,Solventum Corporation
 Azioni,Sonoco Products Company,SON,SON,sì,Sonoco Products Company
 Azioni,Sonos,SONO,SONO,sì,"Sonos, Inc."
-Azioni,,SONY,SONY,sì,Sony Group Corporation
+Azioni,Sony,SONY,SONY,sì,Sony Group Corporation
 Azioni,SOPHIA GENETICS SA,SOPH,SOPH,sì,SOPHiA GENETICS SA
 Azioni,SOUNDHOUND Al INC,SOUN,SOUN,sì,"SoundHound AI, Inc."
 Azioni,Spectrum Brands Holdings,SPB,SPB,sì,"Spectrum Brands Holdings, Inc."
@@ -2751,7 +2768,7 @@ Azioni,Scholar Rock,SRRK,SRRK,sì,Scholar Rock Holding Corporation
 Azioni,Nxg Cushing Midstream Energy,SRV,SRV,sì,NXG Cushing Midstream Energy Fund
 Azioni,Surrozen Inc,SRZN,SRZN,sì,"Surrozen, Inc."
 Azioni,SouthState Corp,SSB,SSB,sì,SouthState Bank Corporation
-Azioni,oimpson Manufacturing,SSD,SSD,sì,"Simpson Manufacturing Co., Inc."
+Azioni,Simpson Manufacturing,SSD,SSD,sì,"Simpson Manufacturing Co., Inc."
 Azioni,SS Innovations International Inc,SSII,SSII,sì,"SS Innovations International, Inc."
 Azioni,Sasol,SSL,SSL,sì,Sasol Limited
 Azioni,Sunshine Silver Mining & Refining Co,SSMR,SSMR,sì,Sunshine Silver Mining & Refining Company
@@ -2854,6 +2871,7 @@ Azioni,Tenable,TENB,TENB,sì,"Tenable Holdings, Inc."
 Azioni,Telecom Argentina S.A.,TEO,TEO,sì,Telecom Argentina S.A.
 Azioni,leradyne,TER,TER,sì,"Teradyne, Inc."
 Azioni,q) Teva Pharmaceutical Industries,TEVA,TEVA,sì,Teva Pharmaceutical Industries Limited
+Azioni,Terex Corporation,TEX,TEX,sì,Terex Corporation
 Azioni,Truist Financial Corp,TFC,TFC,sì,Truist Financial Corporation
 Azioni,TFI International Inc,TFII,TFII,sì,TFI International Inc.
 Azioni,Triumph Financial Inc,TFIN,TFIN,sì,"Triumph Financial, Inc."
@@ -2903,11 +2921,12 @@ Azioni,Tandem Diabetes Care,TNDM,TNDM,sì,"Tandem Diabetes Care, Inc."
 Azioni,Trinet Group,TNET,TNET,sì,"TriNet Group, Inc."
 Azioni,Tango Therapeutics Inc,TNGX,TNGX,sì,"Tango Therapeutics, Inc."
 Azioni,Teekay Tankers Ltd.,TNK,TNK,sì,Teekay Tankers Ltd.
-Azioni,Travel + Leisure,TNL,TNL,sì,Travel + Leisure Co.
+Azioni,4; Travel + Leisure,TNL,TNL,sì,Travel + Leisure Co.
 Azioni,Toll Brothers,TOL,TOL,sì,"Toll Brothers, Inc."
 Azioni,Ton Strategy Co,TONX,TONX,sì,TON Strategy Co
 Azioni,Top Financial Group Ltd A,TOP,TOP,sì,TOP Financial Group Limited
 Azioni,Toast,TOST,TOST,sì,"Toast, Inc."
+Azioni,TowneBank,TOWN,TOWN,sì,TowneBank
 Azioni,Turning Point Brands,TPB,TPB,sì,"Turning Point Brands, Inc."
 Azioni,Tutor Perini,TPC,TPC,sì,Tutor Perini Corporation
 Azioni,"TPG, INC.",TPG,TPG,sì,TPG Inc.
@@ -2941,7 +2960,7 @@ Azioni,Trivago NV,TRVG,TRVG,sì,trivago N.V.
 Azioni,Trevi Therapeutics Inc,TRVI,TRVI,sì,"Trevi Therapeutics, Inc."
 Azioni,Trx Gold Corp,TRX,TRX,sì,TRX Gold Corporation
 Azioni,Tenaris,TS,TS,sì,Tenaris S.A.
-Azioni,lelesat Corp,TSAT,TSAT,sì,Telesat Corporation
+Azioni,elesat Corp,TSAT,TSAT,sì,Telesat Corporation
 Azioni,Timberland Bancorp,TSBK,TSBK,sì,"Timberland Bancorp, Inc."
 Azioni,n) Tractor Supply Company,TSCO,TSCO,sì,Tractor Supply Company
 Azioni,Tower Semiconductor,TSEM,TSEM,sì,Tower Semiconductor Ltd.
@@ -2968,7 +2987,7 @@ Azioni,"Grupo Televisa, S.A.B.",TV,TV,sì,"Grupo Televisa, S.A.B."
 Azioni,Texas Ventures Acquisition 1\ Corp,TVIVU,TVIVU,sì,Texas Ventures Acquisition IV Corp.
 Azioni,Travere Therapeutics Inc,TVTX,TVTX,sì,"Travere Therapeutics, Inc."
 Azioni,_Tradeweb Markets,TW,TW,sì,Tradeweb Markets Inc.
-Azioni,TWEG INC.,TWFG,TWFG,sì,"TWFG, Inc."
+Azioni,TWFGINC.,TWFG,TWFG,sì,"TWFG, Inc."
 Azioni,Titan International,TWI,TWI,sì,"Titan International, Inc."
 Azioni,Twin Disc Inc,TWIN,TWIN,sì,"Twin Disc, Incorporated"
 Azioni,Twilio,TWLO,TWLO,sì,Twilio Inc.
@@ -2979,7 +2998,7 @@ Azioni,Texas Instruments,TXN,TXN,sì,Texas Instruments Incorporated
 Azioni,TXNM Energy Inc,TXNM,TXNM,sì,"TXNM Energy, Inc."
 Azioni,Txo Partners Lp,TXO,TXO,sì,"TXO Partners, L.P."
 Azioni,Texas Roadhouse,TXRH,TXRH,sì,"Texas Roadhouse, Inc."
-Azioni,eXtron,TXT,TXT,sì,Textron Inc.
+Azioni,FeXtron,TXT,TXT,sì,Textron Inc.
 Azioni,Tri-Continental Corp,TY,TY,sì,Tri-Continental Corporation
 Azioni,Tyler Technologies,TYL,TYL,sì,"Tyler Technologies, Inc."
 Azioni,Tyra Biosciences Inc,TYRA,TYRA,sì,"Tyra Biosciences, Inc."
@@ -3046,7 +3065,7 @@ Azioni,Universal Insurance Holdings,UVE,UVE,sì,"Universal Insurance Holdings, I
 Azioni,Univest Corp of Pennsylvania,UVSP,UVSP,sì,Univest Financial Corporation
 Azioni,Universal Corporation,UVV,UVV,sì,Universal Corporation
 Azioni,Uxin,UXIN,UXIN,sì,Uxin Limited
-Azioni,Wisa,V,V,sì,Visa Inc.
+Azioni,Visa,V,V,sì,Visa Inc.
 Azioni,Marriott Vacations Worldwide,VAC,VAC,sì,Marriott Vacations Worldwide Corporation
 Azioni,Vale,VALE,VALE,sì,Vale S.A.
 Azioni,Visteon Corp,VC,VC,sì,Visteon Corporation
@@ -3075,6 +3094,7 @@ Azioni,Vipshop Holdings Limited,VIPS,VIPS,sì,Vipshop Holdings Limited
 Azioni,Vir Biotechnology Inc,VIR,VIR,sì,"Vir Biotechnology, Inc."
 Azioni,Virtu Financial Inc,VIRT,VIRT,sì,"Virtu Financial, Inc."
 Azioni,Vista Oil & Gas SA de CV,VIST,VIST,sì,"Vista Energy, S.A.B. de C.V."
+Azioni,Vital Farms,VITL,VITL,sì,"Vital Farms, Inc."
 Azioni,Wiking Therapeutics,VKTX,VKTX,sì,"Viking Therapeutics, Inc."
 Azioni,Village Super Market,VLGEA,VLGEA,sì,"Village Super Market, Inc."
 Azioni,Valens Semiconductor Ltd,VLN,VLN,sì,Valens Semiconductor Ltd.
@@ -3097,7 +3117,7 @@ Azioni,Vox Royalty Corp,VOXR,VOXR,sì,Vox Royalty Corp.
 Azioni,Voya Financial,VOYA,VOYA,sì,"Voya Financial, Inc."
 Azioni,"Voyager Technologies, Inc.",VOYG,VOYG,sì,"Voyager Technologies, Inc."
 Azioni,Vishay Precision Group,VPG,VPG,sì,"Vishay Precision Group, Inc."
-Azioni,Viridian Therapeutics,VRDN,VRDN,sì,"Viridian Therapeutics, Inc."
+Azioni,‘J Viridian Therapeutics,VRDN,VRDN,sì,"Viridian Therapeutics, Inc."
 Azioni,Varex Imaging Corporation,VREX,VREX,sì,Varex Imaging Corporation
 Azioni,Varonis Systems,VRNS,VRNS,sì,"Varonis Systems, Inc."
 Azioni,Verra Mobility Corp,VRRM,VRRM,sì,Verra Mobility Corporation
@@ -3107,6 +3127,7 @@ Azioni,Vertiv Holdings Co,VRT,VRT,sì,Vertiv Holdings Co
 Azioni,Virtus Investment Partners,VRTS,VRTS,sì,"Virtus Investment Partners, Inc."
 Azioni,Vertex Pharmaceuticals,VRTX,VRTX,sì,Vertex Pharmaceuticals Incorporated
 Azioni,ViaSat,VSAT,VSAT,sì,"Viasat, Inc."
+Azioni,VSE Corporation,VSEC,VSEC,sì,VSE Corporation
 Azioni,Vishay Intertechnology Inc,VSH,VSH,sì,"Vishay Intertechnology, Inc."
 Azioni,"Versant Media Group, Inc.",VSNT,VSNT,sì,"Versant Media Group, Inc."
 Azioni,Vistra Energy,VST,VST,sì,Vistra Corp.
@@ -3121,7 +3142,7 @@ Azioni,Vitesse Energy Inc,VTS,VTS,sì,"Vitesse Energy, Inc."
 Azioni,Vuzix Corp,VUZI,VUZI,sì,Vuzix Corporation
 Azioni,Valvoline,VVV,VVV,sì,Valvoline Inc.
 Azioni,vVardis Holding,VVVV,VVVV,sì,vVARDIS Holding AG
-Azioni,V2x,VVX,VVX,sì,"V2X, Inc."
+Azioni,V2Xx,VVX,VVX,sì,"V2X, Inc."
 Azioni,NCR Voyix Corporation,VYX,VYX,sì,NCR Voyix Corporation
 Azioni,Verizon,VZ,VZ,sì,Verizon Communications Inc.
 Azioni,Vizsla Silver Corp,VZLA,VZLA,sì,Vizsla Silver Corp.
@@ -3137,7 +3158,6 @@ Azioni,WaterBridge Infrastructure LLC,WBI,WBI,sì,WaterBridge Infrastructure LLC
 Azioni,Webtoon Entertainment Inc,WBTN,WBTN,sì,WEBTOON Entertainment Inc.
 Azioni,WESCO International,WCC,WCC,sì,"WESCO International, Inc."
 Azioni,Waste Connections,WCN,WCN,sì,"Waste Connections, Inc."
-Azioni,Walker & Dunlop,WD,WD,sì,"Walker & Dunlop, Inc."
 Azioni,Workday,WDAY,WDAY,sì,"Workday, Inc."
 Azioni,Western Digital,WDC,WDC,sì,Western Digital Corporation
 Azioni,WD-40,WDFC,WDFC,sì,WD-40 Company
@@ -3211,6 +3231,7 @@ Azioni,Western Union,WU,WU,sì,The Western Union Company
 Azioni,Terawulf Inc,WULF,WULF,sì,TeraWulf Inc.
 Azioni,Wave Life Sciences Ltd,WVE,WVE,sì,"Wave Life Sciences, Inc."
 Azioni,Windward Bio Group AG,WWB,WWB,sì,Windward Bio Group AG
+Azioni,Woodward,WWD,WWD,sì,"Woodward, Inc."
 Azioni,Wolverine World Wide Inc,WWW,WWW,sì,"Wolverine World Wide, Inc."
 Azioni,Weyerhaeuser Co.,WY,WY,sì,Weyerhaeuser Company
 Azioni,Wynn Resorts,WYNN,WYNN,sì,"Wynn Resorts, Limited"
@@ -3225,7 +3246,7 @@ Azioni,"y. Xometry, Inc.",XMTR,XMTR,sì,"Xometry, Inc."
 Azioni,Xencor Inc,XNCR,XNCR,sì,"Xencor, Inc."
 Azioni,Xunlei Ltd,XNET,XNET,sì,Xunlei Limited
 Azioni,Exxon Mobil,XOM,XOM,sì,ExxonMobil Holdings Corporation
-Azioni,Fe,XP,XP,sì,XP Inc.
+Azioni,ONE,XP,XP,sì,XP Inc.
 Azioni,Xpel,XPEL,XPEL,sì,"XPEL, Inc."
 Azioni,Xperi inc.,XPER,XPER,sì,Xperi Inc.
 Azioni,Xpeng,XPEV,XPEV,sì,XPeng Inc.
@@ -3441,9 +3462,9 @@ ETF,Capital Allocation Leaders ETF,CPTL,CPTL,sì,Global X Morningstar Capital Al
 ETF,Uscf Dly Tgt 2X Copper Index,CPXR,CPXR,sì,USCF Daily Target 2X Copper Index ETF
 ETF,Invesco China Technology ETF,CQQQ,CQQQ,sì,Invesco China Technology ETF
 ETF,iShares MSCI ACWI Low . Carbon Target ETF,CRBN,CRBN,sì,iShares Low Carbon Optimized MSCI ACWI ETF
-ETF,Proshares Ultra Crcl,CRCA,CRCA,sì,ProShares Ultra CRCL
-ETF,Leverage Shares 2 X Crcl,CRCG,CRCG,sì,Leverage Shares 2X Long CRCL Daily ETF
-ETF,Yieldmercloptiincomstrateet f,CRCO,CRCO,sì,YieldMax CRCL Option Income Strategy ETF
+ETF,Proshares Ultra Crel,CRCA,CRCA,sì,ProShares Ultra CRCL
+ETF,Leverage Shares 2 X Crel,CRCG,CRCG,sì,Leverage Shares 2X Long CRCL Daily ETF
+ETF,Yieldmcrcloptiincomstrateet f,CRCO,CRCO,sì,YieldMax CRCL Option Income Strategy ETF
 ETF,Leverage Shares 2X Crm,CRMG,CRMG,sì,Leverage Shares 2X Long CRM Daily ETF
 ETF,Direxion Dy Csco Bull 2X Etf,CSCL,CSCL,sì,Direxion Daily CSCO Bull 2X Shares
 ETF,Neos Enhanced Income 1-3 Mon,CSHI,CSHI,sì,NEOS Enhanced Income 1-3 Month T-Bill ETF
@@ -3488,7 +3509,7 @@ ETF,Doubleline Mortgage Etf,DMBS,DMBS,sì,Doubleline Etf Trust - Mortgage ETF
 ETF,Ishares Esg Advanc Msci Eafe,DMXF,DMXF,sì,iShares ESG Advanced MSCI EAFE Index ETF
 ETF,Wisdomtree Us Midcap Dividen,DON,DON,sì,WisdomTree U.S. MidCap Dividend Fund
 ETF,Draco Evolution Ai Etf,DRAI,DRAI,sì,Draco Evolution AI ETF
-ETF,Yieldmax Dkng Opt In Sty r Et,DRAY,DRAY,sì,YieldMax DKNG Option Income Strategy ETF
+ETF,Yieldmax Dkng Opt In Sty Etf,DRAY,DRAY,sì,YieldMax DKNG Option Income Strategy ETF
 ETF,Global X Autonomous & Electric Vehicles ETF,DRIV,DRIV,sì,Global X Autonomous & Electric Vehicles ETF
 ETF,Strive Us Energy Etf,DRLL,DRLL,sì,Strive U.S. Energy ETF
 ETF,Rex Drone Etf,DRNZ,DRNZ,sì,REX Drone ETF
@@ -3529,7 +3550,7 @@ ETF,Sportswear Ft Energy Inc Partners Strat,EIPX,EIPX,sì,FT Energy Income Partn
 ETF,Ishares Msci Ireland Etf,EIRL,EIRL,sì,iShares MSCI Ireland ETF
 ETF,iShares MSCI Israel ETF,EIS,EIS,sì,iShares MSCI Israel ETF
 ETF,Elm Market Navigator Etf,ELM,ELM,sì,Elm Market Navigator ETF
-ETF,Emerging Markets Bond ETF,EMB,EMB,sì,iShares J.P. Morgan USD Emerging Markets Bond ETF
+ETF,iShares JPMorgan USD Emerging Markets Bond ETF,EMB,EMB,sì,iShares J.P. Morgan USD Emerging Markets Bond ETF
 ETF,Global X Emerging Markets Bd,EMBD,EMBD,sì,Global X Emerging Markets Bond ETF
 ETF,Xtrackers Msci Emerging Markets Climate Sel Etf,EMCS,EMCS,sì,Xtrackers MSCI Emerging Markets Select ETF
 ETF,Nomura Focused Emerging Mark,EMEQ,EMEQ,sì,Nomura Focused Emerging Markets Equity ETF
@@ -3591,7 +3612,7 @@ ETF,Dow Jones Internet ETF First Trust,FDN,FDN,sì,First Trust Dow Jones Interne
 ETF,Fidelity Div Etf Rise Rates,FDRR,FDRR,sì,Fidelity Dividend ETF for Rising Rates
 ETF,Founder-Led Etf,FDRS,FDRS,sì,Founder-Led ETF Shares
 ETF,Fidelity Disrupt Tech Etf,FDTX,FDTX,sì,Fidelity Disruptive Technology ETF
-ETF,First Eagle Gi Equity Etf,FEGE,FEGE,sì,First Eagle Global Equity ETF
+ETF,First Eagle Gl Equity Etf,FEGE,FEGE,sì,First Eagle Global Equity ETF
 ETF,Fidelity Enh Lrg Cap Cor Etf,FELC,FELC,sì,Fidelity Enhanced Large Cap Core ETF
 ETF,Fidelity Enh Lrg Cap Gwth,FELG,FELG,sì,Fidelity Enhanced Large Cap Growth ETF
 ETF,Fidelity Enh Lrg Cap Val Etf,FELV,FELV,sì,Fidelity Enhanced Large Cap Value ETF
@@ -3643,7 +3664,7 @@ ETF,Fidelity Tactical Bond Etf,FTBD,FTBD,sì,Fidelity Tactical Bond ETF
 ETF,Ft Core Investment Grade Etf,FTCB,FTCB,sì,First Trust Core Investment Grade ETF
 ETF,é Fidelity MSCI Information Tech ETF,FTEC,FTEC,sì,Fidelity MSCI Information Technology Index ETF
 ETF,First Trust Global Tactical Community Strategy Fund,FTGC,FTGC,sì,First Trust Global Tactical Commodity Strategy Fund
-ETF,First Trust Grwth Strgth Etf,FTGS,FTGS,sì,First Trust Growth Strength ETF
+ETF,insurer ] First Trust Grwth Strgth Etf,FTGS,FTGS,sì,First Trust Growth Strength ETF
 ETF,First Trust Senior Loan ETF,FTSL,FTSL,sì,First Trust Senior Loan Fund
 ETF,Am Cent Multisect Float Inc,FUSI,FUSI,sì,American Century Ultrashort Income ETF
 ETF,Leverage Shares 2X Futu Etf,FUTG,FUTG,sì,Leverage Shares 2X Long Futu Daily ETF
@@ -3753,6 +3774,7 @@ ETF,Amplify Cwp Intl Enh Dvd * Inc,IDVO,IDVO,sì,Amplify CWP International Enhan
 ETF,Ishares Inte Equ Fac R A Etf,IDYN,IDYN,sì,iShares International Equity Factor Rotation Active ETF
 ETF,iShares 7-10 Year Treasury Bond ETF,IEF,IEF,sì,iShares 7-10 Year Treasury Bond ETF
 ETF,iShares Core MSCI EAFE ETF,IEFA,IEFA,sì,iShares Core MSCI EAFE ETF
+ETF,iShares 3-7 Year Treasury Bond ETF,IEI,IEI,sì,iShares 3-7 Year Treasury Bond ETF
 ETF,iShares Core MSCI Emerging Markets ETF,IEMG,IEMG,sì,iShares Core MSCI Emerging Markets ETF
 ETF,iShares Core MSCI Europe ETF,IEUR,IEUR,sì,iShares Core MSCI Europe ETF
 ETF,iShares Europe ETF,IEV,IEV,sì,iShares Europe ETF
@@ -3782,7 +3804,7 @@ ETF,iShares India 50 ETF,INDY,INDY,sì,iShares India 50 ETF
 ETF,Ishares International Equity,INTF,INTF,sì,iShares International Equity Factor ETF
 ETF,Innovator Int Dev Power Buff,IOCT,IOCT,sì,Innovator International Developed Power Buffer ETF- October
 ETF,iShares Global 100 ETF,IOO,IOO,sì,iShares Global 100 ETF
-ETF,Granitesh Yieldboost lonq,IOYY,IOYY,sì,GraniteShares YieldBOOST IONQ ETF
+ETF,Granitesh Yieldboost long,IOYY,IOYY,sì,GraniteShares YieldBOOST IONQ ETF
 ETF,iShares Core MSCI Pacific ETF,IPAC,IPAC,sì,iShares Core MSCI Pacific ETF
 ETF,Invesco International  Buybac,IPKW,IPKW,sì,Invesco International BuyBack Achievers ETF
 ETF,Renaissance IPO ETF,IPO,IPO,sì,Renaissance IPO ETF
@@ -3818,7 +3840,7 @@ ETF,Quadratic Int Rte Vol Infl H,IVOL,IVOL,sì,Quadratic Interest Rate Volatilit
 ETF,Vanguard S&P Mid-Cap 400 Val,IVOV,IVOV,sì,Vanguard S&P Mid-Cap 400 Value Index Fund ETF Shares
 ETF,iShares Core S&P 500 ETF,IVV,IVV,sì,iShares Core S&P 500 ETF
 ETF,iShares S&P 500 Growth ETF,IVW,IVW,sì,iShares S&P 500 Growth ETF
-ETF,iShares Russell 1000 ETF,IWB,IWB,sì,iShares Russell 1000 ETF
+ETF,iShares Russell 1OOOETF,IWB,IWB,sì,iShares Russell 1000 ETF
 ETF,Ishares Russell Top 200 Etf,IWL,IWL,sì,iShares Russell Top 200 ETF
 ETF,iShares Russell Mid-Cap Growth ETF,IWP,IWP,sì,iShares Russell Mid-Cap Growth ETF
 ETF,iShares Russell Mid-Cap ETF,IWR,IWR,sì,iShares Russell Mid-Cap ETF
@@ -3899,7 +3921,7 @@ ETF,Sgi Enhanced Market Lea Etf,LDRX,LDRX,sì,SGI Enhanced Market Leaders ETF
 ETF,iShares JP Morgan EM Local ' Currency Bond ETF,LEMB,LEMB,sì,iShares J.P. Morgan EM Local Currency Bond ETF
 ETF,Alexis Practical Tactical Et,LEXI,LEXI,sì,Alexis Practical Tactical ETF
 ETF,Hem Defender 500 Index Etf,LGH,LGH,sì,HCM Defender 500 Index ETF
-ETF,Spdr Us Lc Low Vol Idx,LGLV,LGLV,sì,State Street SPDR US Large Cap Low Volatility Index ETF
+ETF,Spdr Us Le Low Vol Idx,LGLV,LGLV,sì,State Street SPDR US Large Cap Low Volatility Index ETF
 ETF,First Tr Long Duration O-Etf,LGOV,LGOV,sì,First Trust Long Duration Opportunities ETF
 ETF,Global X Lithium & Battery Tech ETF,LIT,LIT,sì,Global X Lithium & Battery Tech ETF
 ETF,Defiance Dly Trg 2X Lng Lly,LLYX,LLYX,sì,Defiance Daily Target 2X Long LLY ETF
@@ -3980,7 +4002,6 @@ ETF,Axs Green Alpha Etf,NXTE,NXTE,sì,Axs Green Alpha ETF
 ETF,State Street Spdr Msci Acwi,NZAC,NZAC,sì,State Street SPDR MSCI ACWI Climate Paris Aligned ETF
 ETF,Oneascent Emrg Markets Etf,OAEM,OAEM,sì,OneAscent Emerging Markets ETF
 ETF,F/M Us Treasury 12 Month Bil,OBIL,OBIL,sì,F/m US Treasury 12 Month Bill ETF
-ETF,Buff,OCT,OCT,sì,Vaneck U.S. Equity Buffer ETF - October
 ETF,iShares S&P 100 ETF,OEF,OEF,sì,iShares S&P 100 ETF
 ETF,Alps O'Shares Intl Dev Qity,OEFA,OEFA,sì,ALPS O'Shares International Developed Quality Dividend ETF
 ETF,Alps Oshares Global Internet,OGIG,OGIG,sì,ALPS O'Shares Global Internet Giants ETF Shares
@@ -4011,7 +4032,7 @@ ETF,iShares MSCI Global Metals & Mining Producers ETF,PICK,PICK,sì,iShares MSCI
 ETF,Clearshares Piton Int Fi Etf,PIFI,PIFI,sì,ClearShares Piton Intermediate Fixed Income ETF
 ETF,Invesco Dorsey Wright Developed Markets Mo ETF,PIZ,PIZ,sì,Invesco Dorsey Wright Developed Markets Momentum ETF
 ETF,Proshares Ultra Pltr,PLTA,PLTA,sì,ProShares Ultra PLTR
-ETF,Leverage Shares 2X Pitr,PLTG,PLTG,sì,Leverage Shares 2X Long PLTR Daily ETF
+ETF,Leverage Shares 2X Pltr,PLTG,PLTG,sì,Leverage Shares 2X Long PLTR Daily ETF
 ETF,Pimco Mbs Active Etf,PMBS,PMBS,sì,PIMCO Mortgage-Backed Securities Active Exchange-Traded Fund
 ETF,ishrs Prime Mmkt Etf,PMMF,PMMF,sì,iShares Prime Money Market ETF
 ETF,Vistasha Eletrican Sc Etf,POW,POW,sì,VistaShares Electrification Supercycle ETF
@@ -4088,7 +4109,7 @@ ETF,Rockefeller Opport Muni Etf,RMOP,RMOP,sì,Rockefeller Opportunistic Municipa
 ETF,Bushido Cap Smid C Eqty Etf,RNIN,RNIN,sì,Bushido Capital US SMID Cap Equity ETF
 ETF,Robo Global Robotics » &amp; Automation ETF,ROBO,ROBO,sì,Robo Global Robotics and Automation Index ETF
 ETF,FIRST TRUST NASDAQ  ARTIFICIA,ROBT,ROBT,sì,First Trust Nasdaq Artificial Intelligence and Robotics ETF
-ETF,Ast Us Eq Wgt Qty Kings Etf,ROE,ROE,sì,Astoria US Equal Weight Quality Kings ETF
+ETF,Ast Us Eq Wgt Qity Kings Etf,ROE,ROE,sì,Astoria US Equal Weight Quality Kings ETF
 ETF,Hartford Multifact Us Eqty,ROUS,ROUS,sì,Hartford Multifactor US Equity ETF
 ETF,Rpar Risk Parity Etf,RPAR,RPAR,sì,RPAR Risk Parity ETF
 ETF,Invesco S&P 500 Pure Growth ETF,RPG,RPG,sì,Invesco S&P 500 Pure Growth ETF
@@ -4106,7 +4127,7 @@ ETF,Invesco S&P MidCap 400 Revenue ETF,RWK,RWK,sì,Invesco S&P MidCap 400 Revenu
 ETF,Invesco S&P 500 Revenue ETF,RWL,RWL,sì,Invesco S&P 500 Revenue ETF
 ETF,Proshares Ultra Health Care,RXL,RXL,sì,ProShares Ultra Health Care
 ETF,Covered Call ETF Class USD,RYLD,RYLD,sì,Global X Russell 2000 Covered Call ETF
-ETF,Invesco S&P Smalicap 600 Pur,RZG,RZG,sì,Invesco S&P SmallCap 600 Pure Growth ETF
+ETF,Invesco S&P Smallcap 600 Pur,RZG,RZG,sì,Invesco S&P SmallCap 600 Pure Growth ETF
 ETF,Proshares Ultra Smallcap600,SAA,SAA,sì,ProShares Ultra SmallCap600
 ETF,Strategas Global Policy Opp,SAGP,SAGP,sì,Strategas Global Policy Opportunities ETF
 ETF,Strategas Macro Them Opps,SAMT,SAMT,sì,Strategas Macro Thematic Opportunities ETF
@@ -4134,7 +4155,7 @@ ETF,Proshares Short Financials,SEF,SEF,sì,ProShares Short Financials
 ETF,Virtus Seix Senior Loan Etf,SEIX,SEIX,sì,Virtus Seix Senior Loan ETF
 ETF,Columbia Select Tech Etf,SEMI,SEMI,sì,Columbia Select Technology ETF
 ETF,Sequoia Global Value Etf,SFGV,SFGV,sì,Sequoia Global Value ETF
-ETF,Victoryshares Small Cap Free Cash Flow ETF (SFLO),SFLO,SFLO,sì,Victoryshares Small Cap Free Cash Flow ETF
+ETF,Wictoryshares Small Cap Free Cash Flow ETF (SFLO),SFLO,SFLO,sì,Victoryshares Small Cap Free Cash Flow ETF
 ETF,Innovator Eqty Mgd Floor Etf,SFLR,SFLR,sì,Innovator Equity Managed Floor ETF
 ETF,Sofi Select 500 Etf,SFY,SFY,sì,SoFi Select 500 ETF
 ETF,Sofi Social 50 Etf,SFYF,SFYF,sì,SoFi Social 50 ETF
@@ -4159,9 +4180,9 @@ ETF,Nicholas Silver Income Etf,SLVX,SLVX,sì,Nicholas Silver Income ETF
 ETF,YieldMax SMCI Option Income Strategy ETF,SMCY,SMCY,sì,YieldMax SMCI Option Income Str
 ETF,Defiance Dt 2X Shrt Smci Etf,SMCZ,SMCZ,sì,Defiance Daily Target 2X Short SMCI ETF
 ETF,WanEck Semiconductor ETF,SMH,SMH,sì,VanEck Semiconductor ETF
-ETF,Waneck Fables Smicndctr Etf,SMHX,SMHX,sì,VanEck Fabless Semiconductor ETF
+ETF,Vaneck Fables Smicndctr Etf,SMHX,SMHX,sì,VanEck Fabless Semiconductor ETF
 ETF,Bahl & Gaynor S/M Inc Growth,SMIG,SMIG,sì,Bahl & Gaynor Small/Mid Cap Income Growth ETF
-ETF,Ishares Us Smallcap Equity F,SMLF,SMLF,sì,iShares U.S. Small-Cap Equity Factor ETF
+ETF,Ishares Us Smalicap Equity F,SMLF,SMLF,sì,iShares U.S. Small-Cap Equity Factor ETF
 ETF,Bushido Cap Us Equity Etf,SMRI,SMRI,sì,Bushido Capital US Equity ETF
 ETF,Defiance Dly Trg 2X Shr Mstr,SMST,SMST,sì,Defiance Daily Target 2X Short MSTR ETF
 ETF,Alps Smth Cor Bd Plus Etf,SMTH,SMTH,sì,ALPS Smith Core Plus Bond ETF
@@ -4215,7 +4236,7 @@ ETF,Ishares Esg Aware Usd Corpor,SUSC,SUSC,sì,iShares ESG USD Corporate Bond ET
 ETF,Ishares Esg Msci Usa Leaders,SUSL,SUSL,sì,iShares ESG MSCI USA Leaders ETF
 ETF,Simplify Volatility Premium,SVOL,SVOL,sì,Simplify Volatility Premium ETF
 ETF,Amplify Blckswn Grow Trsry,SWAN,SWAN,sì,Amplify BlackSwan Growth & Treasury Core ETF
-ETF,Cambria Shareholder Yield P ETF,SYLD,SYLD,sì,Cambria Shareholder Yield ETF
+ETF,Cambria Shareholder Yield y ETF,SYLD,SYLD,sì,Cambria Shareholder Yield ETF
 ETF,Lazard Us Sytem Sm Cap Etf,SYZ,SYZ,sì,Lazard US Systematic Small Cap Equity ETF
 ETF,Fairlead Tactical Sector Etf,TACK,TACK,sì,Fairlead Tactical Sector Fund
 ETF,Invesco Solar ETF,TAN,TAN,sì,Invesco Solar ETF
@@ -4260,7 +4281,7 @@ ETF,Ss Doubleline Tr Tact Etf,TOTL,TOTL,sì,State Street DoubleLine Total Return
 ETF,Jlens 500 Jewish Advy Us Etf,TOV,TOV,sì,JLens 500 Jewish Advocacy U.S. ETF
 ETF,Aam Transformers Etf,TRFM,TRFM,sì,AAM Transformers ETF
 ETF,Tradr 2X Short Tsla Daily Et,TSLQ,TSLQ,sì,Tradr 2X Short TSLA Daily ETF
-ETF,Thrivent Smli-Mdc Eq Etf-Us |,TSME,TSME,sì,Thrivent Small-Mid Cap Equity ETF
+ETF,Thrivent Sml-Mdc Eq Etf-Us |,TSME,TSME,sì,Thrivent Small-Mid Cap Equity ETF
 ETF,T Rowe Price Us Eqy Research,TSPA,TSPA,sì,T. Rowe Price US Equity Research ETF
 ETF,Tappalpha Spy G And D In Etf,TSPY,TSPY,sì,TappAlpha SPY Growth & Daily Income ETF
 ETF,Truth Scl Amre Scrt Dfns Etf,TSSD,TSSD,sì,Truth Social American Security & Defense ETF
@@ -4410,7 +4431,6 @@ Materie prime,Silver,XAG,SI=F,sì,
 Materie prime,Gold,XAU,GC=F,sì,
 Materie prime,Palladium,XPD,PA=F,sì,
 Materie prime,Platinum,XPT,PL=F,sì,
-Non verificato,lp» Cushman & Wakefield,6CWK,6CWK,no,
 Non verificato,ACV Auctions,ACVA,ACVA,no,
 Non verificato,i) Armada Hoffler Properties Inc,AHH,AHH,no,
 Non verificato,Qraft Ai-Enh Us Lrg Cap Mtm,AMOM,AMOM,no,
@@ -4423,12 +4443,11 @@ Non verificato,Bigcommerce Holdings Inc,BIGC,BIGC,no,
 Non verificato,Black Hills Corporation,BKH,BKH,no,
 Non verificato,"Blade Air Mobility, Inc",BLDE,BLDE,no,
 Non verificato,BANK OF HAWAII CORP,BOH.PRB,BOH-PRB,no,
-Non verificato,BJ's Wholesale Club Holdings,BU,BU,no,
-Non verificato,BJ's Restaurants,BURI,BURI,no,
 Non verificato,CCC Intelligent Solutions,CCCS,CCCS,no,
-Non verificato,Consol Energy Inc,CEIX,CEIX,no,
 Non verificato,CompoSecure,CMPO,CMPO,no,
+Non verificato,varaen KestaurantS,DRII,DRII,no,
 Non verificato,Companhia Paranaense de ' Energia ADR Class B,ELP,ELP,no,
+Non verificato,AaNahoacoe ba AeAtnn Doar sede,EMG,EMG,no,
 Non verificato,Fresh Del Monte Produce,FDP,FDP,no,
 Non verificato,Fiserv,FI,FI,no,
 Non verificato,Fidelity Metaverse Etf,FMET,FMET,no,
@@ -4437,19 +4456,17 @@ Non verificato,Galapagos,GLPG,GLPG,no,
 Non verificato,"Global Medical REIT, Inc.",GMRE,GMRE,no,
 Non verificato,Turtle Beach Corporation,HEAR,HEAR,no,
 Non verificato,"7, IAC Inc",IAC,IAC,no,
-Non verificato,Vital Farms,ITL,ITL,no,
+Non verificato,Hiucyie roto,IPE,IPE,no,
 Non verificato,Openlane Inc,KAR,KAR,no,
 Non verificato,LendingClub,LC,LC,no,
-Non verificato,LCI Industries,LCI,LCI,no,
 Non verificato,LTC Properties Inc.,LTC1,LTC1,no,
 Non verificato,Luxfer Holdings PLC,LXFR,LXFR,no,
 Non verificato,MGP Ingredients Inc,MGPI,MGPI,no,
 Non verificato,Medical Properties Trust,MPW,MPW,no,
 Non verificato,"Nathan's Famous, Inc.",NATH,NATH,no,
 Non verificato,Neighborhood Intelligence Inc,NHX,NHX,no,
-Non verificato,Enviri Corp,NVRII,NVRII,no,
+Non verificato,O10 Group,O10,O10,no,
 Non verificato,OUTBRAIN INC,OB,OB,no,
-Non verificato,Dianthus Therapeutics Inc,ONTH,ONTH,no,
 Non verificato,Opendoor Series A Warrant,OPENL,OPENL,no,
 Non verificato,Opendoor Series K Warrant,OPENW,OPENW,no,
 Non verificato,Opendoor Series Z Warrant,OPENZ,OPENZ,no,
@@ -4461,6 +4478,6 @@ Non verificato,Stf Tactical Growth Income,TUGN,TUGN,no,
 Non verificato,EVGO INCCLA,VGO,VGO,no,
 Non verificato,Victoria's Secret & Co,VSCO,VSCO,no,
 Non verificato,Viad Corp,VVI,VVI,no,
-Non verificato,Woodward,WWO,WWO,no,
+Non verificato,JoYY,YY,YY,no,
 Obbligazioni,US T-Bond,US,ZB=F,sì,
 Obbligazioni,US T-Note 10 YR,US10YR,ZN=F,sì,

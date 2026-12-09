@@ -368,18 +368,21 @@ Revolut non pubblica l'elenco dei CFD e non ha un'API: il file è ricavato dalle
 
 Colonne: `categoria` (Azioni, ETF, Altro, Materie prime, Indici, Obbligazioni, oppure Non verificato se Yahoo non ha dati), `nome` e `ticker_revolut` come nell'app, `ticker_yahoo` da usare nel bot e nel backtest, `yahoo_ok`, `nome_yahoo` (nome ufficiale, utile per controllare).
 
-**Aggiornamento dell'8/12/2026: 4.465 CFD**, di cui 4.412 con dati Yahoo: 3.276 azioni, 1.120 ETF, 11 materie prime, 4 indici e 2 obbligazioni (materie prime, indici e obbligazioni trascritti dagli screenshot). I 52 "Non verificato" sono titoli che su Yahoo non hanno dati recenti (rinominati, acquisiti o tolti dal listino) e qualche nome rovinato dall'OCR.
+**Aggiornamento dell'8/12/2026: 4.482 CFD**, di cui 4.433 con dati Yahoo: 3.297 azioni, 1.120 ETF, 11 materie prime, 4 indici e 2 obbligazioni (materie prime, indici e obbligazioni trascritti dagli screenshot). I 48 "Non verificato" sono titoli che su Yahoo non hanno dati recenti (rinominati, acquisiti o tolti dal listino) e qualche nome rovinato dall'OCR.
+
+⚠️ **Mancano gli ETF scesi più dello 0,37% l'8/12** (per esempio GLD): i video "≤ 0%" erano filtrati sulle sole azioni. Per completare servono due video della lista ETF con il filtro ≤ 0%, nei due ordinamenti.
 
 ⚠️ **L'app mostra al massimo 1.000 voci per lista.** Per vederle tutte si usano due filtri personalizzati, "1 day change" ≤ 0% e ≥ 0%, e ciascuno si registra **due volte con ordinamento opposto** ("1D Price Change" decrescente e crescente). In un giorno qualsiasi ogni CFD sta in almeno una delle quattro liste.
 
 Per aggiornare (serve `apt-get install ffmpeg tesseract-ocr`):
 ```bash
 python strumenti/cfd_da_video.py video1.mp4 video2.mp4 video3.mp4 video4.mp4 \
-    --uscita data/cfd_revolut.csv --cache cache_cfd
+    --uscita data/cfd_revolut.csv --cache cache_cfd --fps 6
 ```
+`--fps 6` legge 6 fotogrammi al secondo: con 2 alcune righe, durante gli scorrimenti veloci, non comparivano in nessun fotogramma (per esempio AMD e SAP).
 Con `--cache` le letture OCR e le risposte di Yahoo vengono salvate: se rilanci, non si rifanno.
 
-Come registrare: inizia in cima alla lista e scorri a velocità costante; ogni riga deve restare visibile per almeno mezzo secondo. Bastano video a 360p. **Non caricare i video su `main`**: ogni file resta per sempre nella storia del repository e ogni caricamento fa ripartire il bot su Railway. Meglio un branch a parte o una release.
+Come registrare: inizia in cima alla lista e scorri lentamente e a velocità costante, senza "lanci" veloci. Bastano video a 360p. **Non caricare i video su `main`**: ogni file resta per sempre nella storia del repository e ogni caricamento fa ripartire il bot su Railway. Meglio un branch a parte o una release.
 
 ---
 
