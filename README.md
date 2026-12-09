@@ -364,11 +364,13 @@ Senza volume il bot funziona lo stesso, ma la memoria si perde a ogni deploy. Pe
 
 ## 📋 Elenco dei CFD Revolut (`data/cfd_revolut.csv`)
 
+> 🇮🇹 **L'elenco è quello di un conto Revolut italiano** (CFD offerti da Revolut Securities Europe UAB). L'offerta dipende dal paese del conto: in altri paesi i CFD disponibili possono essere diversi.
+
 Revolut non pubblica l'elenco dei CFD e non ha un'API: il file è ricavato dalle **registrazioni dello schermo** dell'app con `strumenti/cfd_da_video.py`. Lo script estrae 2 fotogrammi al secondo, legge i nomi con l'OCR (Tesseract) e unisce le letture di tutti i video. Poi chiede a Yahoo, per ogni ticker, se ha dati, il tipo di strumento (azione o ETF) e il nome ufficiale. Con il nome ufficiale corregge i ticker letti male: un ticker viene accettato solo se il nome di Yahoo somiglia a quello letto nell'app.
 
 Colonne: `categoria` (Azioni, ETF, Altro, Materie prime, Indici, Obbligazioni, oppure Non verificato se Yahoo non ha dati), `nome` e `ticker_revolut` come nell'app, `ticker_yahoo` da usare nel bot e nel backtest, `yahoo_ok`, `nome_yahoo` (nome ufficiale, utile per controllare).
 
-**Aggiornamento dell'8–9/12/2026: 4.766 CFD**, di cui 4.715 con dati Yahoo: 3.310 azioni, 1.389 ETF, 11 materie prime, 4 indici e 2 obbligazioni (materie prime, indici e obbligazioni trascritti dagli screenshot). I 50 "Non verificato" sono titoli che su Yahoo non hanno dati recenti (rinominati, acquisiti o tolti dal listino) e qualche nome rovinato dall'OCR. Video usati: azioni ≤ 0% e ≥ 0% nei due ordinamenti, ETF ≤ 0%, più le prime liste di azioni ed ETF.
+**Aggiornamento dell'8–9/12/2026: 4.767 CFD**, di cui 4.716 con dati Yahoo: 3.310 azioni, 1.390 ETF, 11 materie prime, 4 indici e 2 obbligazioni (materie prime, indici e obbligazioni trascritti dagli screenshot). Gli unici indici disponibili sono US 30, US Small Cap 2000, S&P 500 e Nasdaq 100; il rame non c'è. I 50 "Non verificato" sono titoli che su Yahoo non hanno dati recenti (rinominati, acquisiti o tolti dal listino) e qualche nome rovinato dall'OCR. Video usati: azioni ≤ 0% e ≥ 0% nei due ordinamenti, ETF ≤ 0%, più le prime liste di azioni ed ETF. Manca una registrazione degli ETF ≥ 0%: qualche ETF salito quel giorno può non esserci (SLV, confermato in app, è stato aggiunto a mano in `MANUALI`).
 
 ⚠️ **L'app mostra al massimo 1.000 voci per lista.** Per vederle tutte si usano due filtri personalizzati, "1 day change" ≤ 0% e ≥ 0%, e ciascuno si registra **due volte con ordinamento opposto** ("1D Price Change" decrescente e crescente). In un giorno qualsiasi ogni CFD sta in almeno una delle quattro liste. Controlla che "Underlying assets" includa sia azioni sia ETF, oppure registra le due categorie separatamente.
 

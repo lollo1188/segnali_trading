@@ -255,7 +255,7 @@ Azioni,Ategrity Specialty Insurance Cmpny Hidgs,ASIC,ASIC,sì,Ategrity Specialty
 Azioni,AdvanSix Inc,ASIX,ASIX,sì,AdvanSix Inc.
 Azioni,AerSale Corp,ASLE,ASLE,sì,AerSale Corporation
 Azioni,Assembly Biosciences,ASMB,ASMB,sì,"Assembly Biosciences, Inc."
-Azioni,"4, ASML Holding ‘",ASML,ASML,sì,ASML Holding N.V.
+Azioni,"4, ASML Holding",ASML,ASML,sì,ASML Holding N.V.
 Azioni,Ascendis Pharma AS,ASND,ASND,sì,Ascendis Pharma A/S
 Azioni,Academy Sports and Outdoors Inc,ASO,ASO,sì,"Academy Sports and Outdoors, Inc."
 Azioni,ASP Isotopes Inc,ASPI,ASPI,sì,ASP Isotopes Inc.
@@ -2626,7 +2626,7 @@ Azioni,Schrodinger Inc,SDGR,SDGR,sì,"Schrödinger, Inc."
 Azioni,Smith Douglas Homes,SDHC,SDHC,sì,Smith Douglas Homes Corp.
 Azioni,Seadrill,SDRL,SDRL,sì,Seadrill Limited
 Azioni,Sea Limited,SE,SE,sì,Sea Limited
-Azioni,Seaboard Corp. ‘,SEB,SEB,sì,Seaboard Corporation
+Azioni,Seaboard Corp.,SEB,SEB,sì,Seaboard Corporation
 Azioni,SolarEdge Technologies,SEDG,SEDG,sì,"SolarEdge Technologies, Inc."
 Azioni,Seaport Entertainment Group Inc,SEG,SEG,sì,Seaport Entertainment Group Inc.
 Azioni,Solaris Energy Infrastructure,SEI,SEI,sì,"Solaris Energy Infrastructure, Inc."
@@ -3793,7 +3793,7 @@ ETF,Goldman Sachs Inv Grd Corp,GIGB,GIGB,sì,Goldman Sachs Access Investment Gra
 ETF,Goldman Sachs India Eqty Etf,GIND,GIND,sì,Goldman Sachs India Equity ETF
 ETF,Goldman Sachs Innovate Eqty,GINN,GINN,sì,Goldman Sachs Innovate Equity ETF
 ETF,Advisorshares Gerber Kawasak,GK,GK,sì,AdvisorShares Gerber Kawasaki ETF
-ETF,SPDR Gold Trust ‘,GLD,GLD,sì,SPDR Gold Shares
+ETF,SPDR Gold Trust,GLD,GLD,sì,SPDR Gold Shares
 ETF,Nicholas Gold Income Etf,GLDN,GLDN,sì,Nicholas Gold Income ETF
 ETF,Proshares Ultrashort Gold,GLL,GLL,sì,ProShares UltraShort Gold
 ETF,Ishares Global Equity Factor,GLOF,GLOF,sì,iShares Global Equity Factor ETF
@@ -4405,6 +4405,7 @@ ETF,First Trust ISE Cloud * Computing ETF,SKYY,SKYY,sì,First Trust Cloud Comput
 ETF,Tew Senior Loan Etf,SLNZ,SLNZ,sì,TCW Senior Loan ETF
 ETF,Ishares 0-5 Yr Inv Grd Corp,SLQD,SLQD,sì,iShares 0-5 Year Investment Grade Corporate Bond ETF
 ETF,Yieldmax Ultr Sh Opt Inc Str,SLTY,SLTY,sì,YieldmaxTM Ultra Short Option Income Strategy ETF
+ETF,iShares Silver Trust,SLV,SLV,sì,
 ETF,Nicholas Silver Income Etf,SLVX,SLVX,sì,Nicholas Silver Income ETF
 ETF,SPDR S&P 600 Small Cap Growth ETF,SLYG,SLYG,sì,State Street SPDR S&P 600 Small Cap Growth ETF
 ETF,YieldMax SMCI Option Income Strategy ETF,SMCY,SMCY,sì,YieldMax SMCI Option Income Str

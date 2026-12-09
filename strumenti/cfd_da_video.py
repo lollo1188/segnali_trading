@@ -70,6 +70,8 @@ MANUALI = [
     ("Indici", "US Small Cap 2000", "RUT", "^RUT"),
     ("Obbligazioni", "US T-Bond", "US", "ZB=F"),
     ("Obbligazioni", "US T-Note 10 YR", "US10YR", "ZN=F"),
+    # CFD confermati in app ma mai comparsi nei video (salito quel giorno, lista ETF ≥ 0% non registrata)
+    ("ETF", "iShares Silver Trust", "SLV", "SLV"),
 ]
 
 # Ticker Revolut diversi da quelli di Yahoo (società rinominate o fuse)
@@ -124,7 +126,7 @@ def pulisci_nome(n: str) -> str:
     while tok and re.fullmatch(r"\d\)?|[\W_]+|[a-z]{1,4}|[A-Z]", tok[0]) \
             and not (tok[0] == "T" and len(tok) > 1 and tok[1] == "Rowe"):
         tok.pop(0)
-    return " ".join(tok).replace("“", "").replace(" ~ ", " ").strip()
+    return re.sub(r"\s+[‘’'\"]+$", "", " ".join(tok).replace("“", "").replace(" ~ ", " ").strip())
 
 
 def _chiave(n: str) -> str:

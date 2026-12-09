@@ -108,3 +108,7 @@ def test_stesso_ticker_per_due_nomi_diversi():
 def test_ticker_con_etichetta():
     coppie = c.coppie_da_testo(["_ Nike\nNKE:CFD - Sportswear\nNatural Gas\nNGAS:CFD · Energy Products\n"])
     assert coppie == [("NKE", "Nike"), ("NGAS", "Natural Gas")]
+
+
+def test_nome_senza_apice_finale():
+    assert c.pulisci_nome("SPDR Gold Trust ‘") == "SPDR Gold Trust"
