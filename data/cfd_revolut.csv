@@ -484,6 +484,7 @@ Azioni,Banco Santander Chile,BSAC,BSAC,sì,Banco Santander-Chile
 Azioni,Banco Santander (Brasil),BSBR,BSBR,sì,Banco Santander (Brasil) S.A.
 Azioni,Bending Spoons S.p.A.,BSP,BSP,sì,Bending Spoons S.p.A.
 Azioni,Sierra Bancorp,BSRR,BSRR,sì,Sierra Bancorp
+Azioni,BlackRock Science and Technology Trust,BST,BST,sì,BlackRock Science and Technology Trust
 Azioni,Bank7 Corp,BSVN,BSVN,sì,Bank7 Corp.
 Azioni,Boston Scientific,BSX,BSX,sì,Boston Scientific Corporation
 Azioni,Bentley Systems,BSY,BSY,sì,"Bentley Systems, Incorporated"
@@ -2234,6 +2235,7 @@ Azioni,Oak Valley Bancorp,OVLY,OVLY,sì,Oak Valley Bancorp
 Azioni,Ovintiv Inc,OVV,OVV,sì,Ovintiv Inc.
 Azioni,Blue Owl Capital Inc,OWL,OWL,sì,Blue Owl Capital Inc.
 Azioni,Obook Holdings Inc CIA,OWLS,OWLS,sì,Obook Holdings Inc.
+Azioni,Oxford Lane Capital Corp.,OXLC,OXLC,sì,Oxford Lane Capital Corp.
 Azioni,Oxford Industries Inc,OXM,OXM,sì,"Oxford Industries, Inc."
 Azioni,Oxford Square Capital Corp.,OXSQ,OXSQ,sì,Oxford Square Capital Corp.
 Azioni,Occidental,OXY,OXY,sì,Occidental Petroleum Corporation
@@ -3318,7 +3320,7 @@ ETF,Innovator Eq Aut Inc Str Etf,ACEI,ACEI,sì,Innovator Equity Autocallable I
 ETF,ALPS Clean Energy ETF,ACES,ACES,sì,ALPS Clean Energy ETF
 ETF,Innovator Index Ac In St Etf,ACII,ACII,sì,Innovator Index Autocallable In
 ETF,Vistashares Tar15 Ac Inc Etf,ACKY,ACKY,sì,VistaShares Target 15 ACKtivist Select Income ETF
-ETF,Tcw Aaa Clo Etf,ACLO,ACLO,sì,TCW AAA CLO ETF
+ETF,Tew Aaa Clo Etf,ACLO,ACLO,sì,TCW AAA CLO ETF
 ETF,American Conservative Values,ACVF,ACVF,sì,American Conservative Values ETF
 ETF,iShares MSCI ACWI ETF,ACWI,ACWI,sì,iShares MSCI ACWI ETF
 ETF,iShares MSCIGlobal Min Vol Factor ETF,ACWV,ACWV,sì,iShares MSCI Global Min Vol Factor ETF
@@ -3412,7 +3414,7 @@ ETF,Ss Spdrb B 3-12M T-Bill Etf,BILS,BILS,sì,State Street SPDR Bloomberg 3-12 M
 ETF,Ishares Flex | A Etf-Usd Inc,BINC,BINC,sì,iShares Flexible Income Active ETF
 ETF,Bitwise Crypto Industry Innovators ETF,BITQ,BITQ,sì,Bitwise Crypto Industry Innovators ETF
 ETF,Global X Block & Bit Strat,BITS,BITS,sì,Global X Blockchain & Bitcoin Strategy ETF
-ETF,Vanguard Intermediate-Term Bond Index Fund ETF,BIV,BIV,sì,Vanguard Intermediate-Term Bond Index Fund ETF Shares
+ETF,Intermediate-Term Bond Index Fund ETF,BIV,BIV,sì,Vanguard Intermediate-Term Bond Index Fund ETF Shares
 ETF,Vaneck Bdc Income Etf,BIZD,BIZD,sì,VanEck BDC Income ETF
 ETF,Bny Mellon Core Bond Etf,BKAG,BKAG,sì,BNY Mellon Core Bond ETF
 ETF,Bny Mellon High Yield Etf,BKHY,BKHY,sì,BNY Mellon High Yield ETF
@@ -3453,6 +3455,7 @@ ETF,Global X S&P 500 Ca Val Etf,CATH,CATH,sì,Global X S&P 500 Catholic Values E
 ETF,Alps Corecommodity Ntrl Res,CCNR,CCNR,sì,ALPS/CoreCommodity Natural Resources ETF
 ETF,Core Alternative Etf,CCOR,CCOR,sì,Core Alternative ETF
 ETF,Simplify High Yield Etf,CDX,CDX,sì,Simplify High Yield ETF
+ETF,Rex Crypto Equity Pr Inc Etf,CEPI,CEPI,sì,REX Crypto Equity Premium Income ETF
 ETF,Ss Spdr Bbg En Ry Cm St N-Ui,CERY,CERY,sì,State Street SPDR Bloomberg Enhanced Roll Yield Commodity Strategy No K-1 ETF
 ETF,Cap Group Core Balanced,CGBL,CGBL,sì,Capital Group Core Balanced ETF
 ETF,Cap Group Core Bond,CGCB,CGCB,sì,Capital Group Core Bond ETF
@@ -3497,6 +3500,7 @@ ETF,Ishares Gsci Commodity Dynam,COMT,COMT,sì,iShares GSCI Commodity Dynamic Ro
 ETF,oprott Jr Copper Miners Etf,COPJ,COPJ,sì,Sprott Junior Copper Miners ETF
 ETF,Sprott Copper Miners Etf,COPP,COPP,sì,Sprott Copper Miners ETF
 ETF,Global X Copper Miners ETF,COPX,COPX,sì,Global X Copper Miners ETF
+ETF,Tweedy Browne Insdr+Valu Etf,COPY,COPY,sì,"Tweedy, Browne Insider + Value ETF"
 ETF,Ish Intl Ctry Rot Act Etf,CORO,CORO,sì,iShares International Country Rotation Active ETF
 ETF,Leverage Shares 2X Cost,COTG,COTG,sì,Leverage Shares 2X Long Cost Daily ETF
 ETF,Amplify Csh Flw Dvd Ldrs Etf,COWS,COWS,sì,Amplify Cash Flow Dividend Leaders ETF
@@ -3509,7 +3513,7 @@ ETF,Invesco China Technology ETF,CQQQ,CQQQ,sì,Invesco China Technology ETF
 ETF,iShares MSCI ACWI Low . Carbon Target ETF,CRBN,CRBN,sì,iShares Low Carbon Optimized MSCI ACWI ETF
 ETF,Proshares Ultra Crel,CRCA,CRCA,sì,ProShares Ultra CRCL
 ETF,Leverage Shares 2 X Crel,CRCG,CRCG,sì,Leverage Shares 2X Long CRCL Daily ETF
-ETF,Yieldmcrcloptiincomstrateet f,CRCO,CRCO,sì,YieldMax CRCL Option Income Strategy ETF
+ETF,Yieldmercloptiincomstrateet f,CRCO,CRCO,sì,YieldMax CRCL Option Income Strategy ETF
 ETF,Leverage Shares 2X Crm,CRMG,CRMG,sì,Leverage Shares 2X Long CRM Daily ETF
 ETF,Direxion Dy Csco Bull 2X Etf,CSCL,CSCL,sì,Direxion Daily CSCO Bull 2X Shares
 ETF,Neos Enhanced Income 1-3 Mon,CSHI,CSHI,sì,NEOS Enhanced Income 1-3 Month T-Bill ETF
@@ -3563,6 +3567,7 @@ ETF,Wisdomtree Us Midcap Dividen,DON,DON,sì,WisdomTree U.S. MidCap Dividend Fun
 ETF,Draco Evolution Ai Etf,DRAI,DRAI,sì,Draco Evolution AI ETF
 ETF,Yieldmax Dkng Opt In Sty Etf,DRAY,DRAY,sì,YieldMax DKNG Option Income Strategy ETF
 ETF,Global X Autonomous & Electric Vehicles ETF,DRIV,DRIV,sì,Global X Autonomous & Electric Vehicles ETF
+ETF,Vistshr Tr 15 Drukme Dis Etf,DRKY,DRKY,sì,VistaShares Target 15 DRUKMacro Distribution ETF
 ETF,Strive Us Energy Etf,DRLL,DRLL,sì,Strive U.S. Energy ETF
 ETF,Rex Drone Etf,DRNZ,DRNZ,sì,REX Drone ETF
 ETF,iShares MSCI KLD 400 Social ETF,DSI,DSI,sì,iShares ESG MSCI KLD 400 ETF
@@ -3629,6 +3634,7 @@ ETF,Cambria Endowment Style Etf,ENDW,ENDW,sì,Cambria Endowment Style ETF
 ETF,Ishares Msci New Zealand Etf,ENZL,ENZL,sì,iShares MSCI New Zealand ETF
 ETF,Innovator Emer Mkt Pwr Buff,EOCT,EOCT,sì,Innovator Emerging Markets Power Buffer ETF - October
 ETF,WisdomTree India Earnings Fund,EPI,EPI,sì,WisdomTree India Earnings Fund
+ETF,iShares MSCI Pacific ex Japan ETF,EPP,EPP,sì,iShares MSCI Pacific ex Japan ETF
 ETF,Proshares Ultrashort Ftse Eu,EPV,EPV,sì,ProShares UltraShort FTSE Europe
 ETF,Invesco Russell 1000 Equal W,EQAL,EQAL,sì,Invesco Russell 1000 Equal Weight ETF
 ETF,Alps Equal Sector Weight Etf,EQL,EQL,sì,ALPS Equal Sector Weight ETF
@@ -3644,7 +3650,7 @@ ETF,Amplify Etho Climate Leaders,ETHO,ETHO,sì,Amplify Etho Climate Leadership U
 ETF,Wisdomtree Europe Quality Di,EUDG,EUDG,sì,WisdomTree Europe Quality Dividend Growth Fund
 ETF,iShares MSCI Europe Financials ETF,EUFN,EUFN,sì,iShares MSCI Europe Financials ETF
 ETF,Proshares Short Msci Emr Mkt,EUM,EUM,sì,ProShares Short MSCI Emerging Markets
-ETF,Ishares Msci Usa Equal Weigh,EUSA,EUSA,sì,iShares MSCI USA Equal Weighted ETF
+ETF,Ishares Msci Usa $112 Equal Weigh,EUSA,EUSA,sì,iShares MSCI USA Equal Weighted ETF
 ETF,iShares MSCI Australia ETF,EWA,EWA,sì,iShares MSCI Australia ETF
 ETF,iShares MSCI Canada ETF,EWC,EWC,sì,iShares MSCI Canada ETF
 ETF,Ishares Msci Sweden Etf,EWD,EWD,sì,iShares MSCI Sweden ETF
@@ -3679,6 +3685,7 @@ ETF,First Trust NYSE Arca Biotech ETF,FBT,FBT,sì,First Trust NYSE Arca Biotechn
 ETF,YieldMax META Option Income Strategy ETF,FBY,FBY,sì,YieldMax META Option Income Strategy ETF
 ETF,Fidelity Msci Comm Serv Indx,FCOM,FCOM,sì,Fidelity MSCI Communication Services Index ETF
 ETF,Fidelity Corporate Bond Etf,FCOR,FCOR,sì,Fidelity Corporate Bond ETF
+ETF,Fidelity Enh Hi Yid Etf,FDHY,FDHY,sì,Fidelity Enhanced High Yield ETF
 ETF,é Fidelity Crypto Indu & Dgtl,FDIG,FDIG,sì,Fidelity Crypto Industry and Digital Payments ETF
 ETF,Inv Bib Fin Data Prv Etf-Usi,FDIQ,FDIQ,sì,Invesco Bloomberg Financial Data Providers ETF
 ETF,Fidelity MSCI Consumer Discretionary ETF,FDIS,FDIS,sì,Fidelity MSCI Consumer Discretionary Index ETF
@@ -3690,7 +3697,7 @@ ETF,Fidelity Div Etf Rise Rates,FDRR,FDRR,sì,Fidelity Dividend ETF for Rising R
 ETF,Founder-Led Etf,FDRS,FDRS,sì,Founder-Led ETF Shares
 ETF,Fidelity Disrupt Tech Etf,FDTX,FDTX,sì,Fidelity Disruptive Technology ETF
 ETF,Fed Hermes Us Strat Div Etf,FDV,FDV,sì,Federated Hermes U.S. Strategic Dividend ETF
-ETF,First Eagle Gl Equity Etf,FEGE,FEGE,sì,First Eagle Global Equity ETF
+ETF,First Eagle Gi Equity Etf,FEGE,FEGE,sì,First Eagle Global Equity ETF
 ETF,Fidelity Enh Lrg Cap Cor Etf,FELC,FELC,sì,Fidelity Enhanced Large Cap Core ETF
 ETF,Fidelity Enh Lrg Cap Gwth,FELG,FELG,sì,Fidelity Enhanced Large Cap Growth ETF
 ETF,Fidelity Enh Lrg Cap Val Etf,FELV,FELV,sì,Fidelity Enhanced Large Cap Value ETF
@@ -3700,6 +3707,7 @@ ETF,é Fidelity MSCI Energy ETF,FENY,FENY,sì,Fidelity MSCI Energy Index ETF
 ETF,First Eagle Overseas Eq Etf,FEOE,FEOE,sì,First Eagle Overseas Equity ETF
 ETF,Rex Fang Innov Prem Inc Etf,FEPI,FEPI,sì,REX FANG & Innovation Equity Premium Income ETF
 ETF,Fidelity Enh Sm Cap Etf,FESM,FESM,sì,Fidelity Enhanced Small Cap Core ETF
+ETF,SPDR Euro Stoxx 50 ETF,FEZ,FEZ,sì,State Street SPDR EURO STOXX 50 ETF
 ETF,One Global Etf,FFND,FFND,sì,One Global ETF
 ETF,Franklin Resp Sourced Gold,FGDL,FGDL,sì,Franklin Responsibly Sourced Gold ETF
 ETF,Fidelity MSCI Health Care ETF,FHLC,FHLC,sì,Fidelity MSCI Health Care Index ETF
@@ -3735,6 +3743,8 @@ ETF,Tew Flexible Income Etf,FLXR,FLXR,sì,TCW Flexible Income ETF
 ETF,Fidelity Msci Materials Indx,FMAT,FMAT,sì,Fidelity MSCI Materials Index ETF
 ETF,Fidelity Enh Mid Cap Etf,FMDE,FMDE,sì,Fidelity Enhanced Mid Cap Core ETF
 ETF,The Free Markets Etf,FMKT,FMKT,sì,The Free Markets ETF
+ETF,Fmqq The Next Fron Int-Usd |,FMQQ,FMQQ,sì,FMQQ The Next Frontier Internet ETF
+ETF,Ft Indxx Critical Metals Etf,FMTL,FMTL,sì,First Trust Indxx Critical Metals ETF
 ETF,Mrktdsk Foc Us Mmntm Etf,FMTM,FMTM,sì,MarketDesk Focused U.S. Momentum ETF
 ETF,Fidelity MSCI Financials ETF,FNCL,FNCL,sì,Fidelity MSCI Financials Index ETF
 ETF,Schwab Fundamental US » Small Company ETF,FNDA,FNDA,sì,Schwab Fundamental U.S. Small Company ETF
@@ -3756,7 +3766,7 @@ ETF,Fidelity Tactical Bond Etf,FTBD,FTBD,sì,Fidelity Tactical Bond ETF
 ETF,Ft Core Investment Grade Etf,FTCB,FTCB,sì,First Trust Core Investment Grade ETF
 ETF,é Fidelity MSCI Information Tech ETF,FTEC,FTEC,sì,Fidelity MSCI Information Technology Index ETF
 ETF,First Trust Global Tactical Community Strategy Fund,FTGC,FTGC,sì,First Trust Global Tactical Commodity Strategy Fund
-ETF,insurer ] First Trust Grwth Strgth Etf,FTGS,FTGS,sì,First Trust Growth Strength ETF
+ETF,First Trust Grwth Strgth Etf,FTGS,FTGS,sì,First Trust Growth Strength ETF
 ETF,First Trust Senior Loan ETF,FTSL,FTSL,sì,First Trust Senior Loan Fund
 ETF,First Trust Nasdaq Semiconductor ETF,FTXL,FTXL,sì,First Trust Nasdaq Semiconductor ETF
 ETF,First Trust Nasdaq Bank Etf,FTXO,FTXO,sì,First Trust Nasdaq Bank ETF
@@ -3781,6 +3791,7 @@ ETF,Sprott Active Gold & Silver,GBUG,GBUG,sì,Sprott Active Gold & Silver Miners
 ETF,Wisdomtree Enhanced Commodit,GCC,GCC,sì,WisdomTree Enhanced Commodity Strategy Fund
 ETF,Goldman Sachs Access Us Agg,GCOR,GCOR,sì,Goldman Sachs Access U.S. Aggregate Bond ETF
 ETF,Harbor Dividend Growth ' Leade,GDIV,GDIV,sì,Harbor Dividend Growth Leaders ETF
+ETF,WanEck Junior Gold Miners ETF,GDXJ,GDXJ,sì,VanEck Junior Gold Miners ETF
 ETF,Microsectors Gold Miners 3X,GDXU,GDXU,sì,MicroSectors Gold Miners 3X Leveraged ETNs
 ETF,Pacific Nos Geme Activeetf-U,GEME,GEME,sì,Pacific NoS Global EM Equity Active ETF
 ETF,Genter Capital Dvd Incm Etf,GEND,GEND,sì,Genter Capital Dividend Income ETF
@@ -3794,6 +3805,7 @@ ETF,Goldman Sachs India Eqty Etf,GIND,GIND,sì,Goldman Sachs India Equity ETF
 ETF,Goldman Sachs Innovate Eqty,GINN,GINN,sì,Goldman Sachs Innovate Equity ETF
 ETF,Advisorshares Gerber Kawasak,GK,GK,sì,AdvisorShares Gerber Kawasaki ETF
 ETF,SPDR Gold Trust,GLD,GLD,sì,SPDR Gold Shares
+ETF,Ubs Ag Et GI Shr Covr Cl Etn,GLDI,GLDI,sì,UBS ETRACS Gold Shares Covered Call ETN
 ETF,Nicholas Gold Income Etf,GLDN,GLDN,sì,Nicholas Gold Income ETF
 ETF,Proshares Ultrashort Gold,GLL,GLL,sì,ProShares UltraShort Gold
 ETF,Ishares Global Equity Factor,GLOF,GLOF,sì,iShares Global Equity Factor ETF
@@ -3807,7 +3819,7 @@ ETF,YieldMax GOOGL Option Income Strategy ETF,GOOY,GOOY,sì,YieldMax GOOGL Optio
 ETF,Granite 2X Long Goog} Etf,GOU,GOU,sì,GraniteShares 2x Long GOOGL Daily ETF
 ETF,iShares Core US Treasury Bond ETF,GOVT,GOVT,sì,iShares U.S. Treasury Bond ETF
 ETF,Gs Nasdaq-100 Pr Inc Etf-Usd,GPIQ,GPIQ,sì,Goldman Sachs Nasdaq-100 Premium Income ETF
-ETF,Gidm Sa S&P 500 Pr In Etf-Us,GPIX,GPIX,sì,Goldman Sachs S&P 500 Premium Income ETF
+ETF,Gldm Sa S&P 500 Pr In Etf-Us,GPIX,GPIX,sì,Goldman Sachs S&P 500 Premium Income ETF
 ETF,Access Preferred And Hybrid,GPRF,GPRF,sì,Goldman Sachs Access U.S. Preferred Stock and Hybrid Securities ETF
 ETF,Intellige Alpha Atlas Etf-Ui,GPT,GPT,sì,Intelligent Alpha Atlas ETF
 ETF,Gag Us Equity Etf,GQGU,GQGU,sì,GQG US Equity ETF
@@ -3850,6 +3862,7 @@ ETF,Nyli Ftse Int Eq Cur * Neu-Usd,HFXI,HFXI,sì,NYLIM FTSE International Equity
 ETF,Harbor Commodity All Weather,HGER,HGER,sì,Harbor Commodity All-Weather Strategy ETF
 ETF,Hedgeye Quality Growth Etf,HGRO,HGRO,sì,Hedgeye Quality Growth ETF
 ETF,Defiance Dt 2X Long Hims Etf,HIMZ,HIMZ,sì,Defiance Daily Target 2X Long HIMS ETF
+ETF,Yieldmax Hims Op Inc Str Etf,HIYY,HIYY,sì,YieldMax HIMS Option Income Strategy ETF
 ETF,Hartford Municipal Opp Etf,HMOP,HMOP,sì,Hartford Municipal Opportunities ETF
 ETF,Nasdaq 7 Handi Index Etf,HNDL,HNDL,sì,Strategy Shares Nasdaq 7 Handl Index ETF
 ETF,Dx Dly Hood 2X Bull Etf,HODU,HODU,sì,Direxion Daily HOOD Bull 2X ETF
@@ -3868,6 +3881,7 @@ ETF,Neos Enhanced Ics Etf,HYBI,HYBI,sì,NEOS Enhanced Income Credit Select ETF
 ETF,Tew High Yield Bond Etf,HYBX,HYBX,sì,TCW High Yield Bond ETF
 ETF,Global X Hydrogen Etf,HYDR,HYDR,sì,Global X Hydrogen ETF
 ETF,VanEck Emerging Markets High Yield Bond ETF,HYEM,HYEM,sì,VanEck Emerging Markets High Yield Bond ETF
+ETF,First Trust Tactical High Yield ETF,HYLS,HYLS,sì,First Trust Tactical High Yield ETF
 ETF,Golden Eagle Dyc H Grow Etf,HYP,HYP,sì,Golden Eagle Dynamic Hypergrowth ETF
 ETF,wvyvuiitcr MV ort tite ee,HYTR,HYTR,sì,Counterpoint High Yield Trend ETF
 ETF,Ishares Esg Adv High Yield,HYXF,HYXF,sì,iShares ESG Advanced High Yield Corporate Bond ETF
@@ -3884,6 +3898,7 @@ ETF,Ishares Blockchain & Tech,IBLC,IBLC,sì,iShares Blockchain and Tech ETF
 ETF,Waneck Robotics Etf,IBOT,IBOT,sì,Vaneck Robotics ETF
 ETF,Amplify Online Retail ETF,IBUY,IBUY,sì,Amplify Online Retail ETF
 ETF,Infrastructure Capital Equit,ICAP,ICAP,sì,Infrastructure Capital Equity Income Fund ETF
+ETF,iShares Global Clean Energy ETF,ICLN,ICLN,sì,iShares Global Clean Energy ETF
 ETF,Ishares Copper And Metals,ICOP,ICOP,sì,iShares Copper and Metals Mining ETF
 ETF,ishares Def Industrials Act,IDEF,IDEF,sì,iShares Defense Industrials and Tech Active ETF
 ETF,Lazard Intl Dynamic Eqy Etf,IDEQ,IDEQ,sì,Lazard International Dynamic Equity ETF
@@ -3915,6 +3930,7 @@ ETF,iShares U.S. Healthcare Providers ETF,IHF,IHF,sì,iShares U.S. Healthcare Pr
 ETF,iShares U.S. Medical Devices ETF,IHI,IHI,sì,iShares U.S. Medical Devices ETF
 ETF,iShares Core S&P Mid-Cap ETF,IJH,IJH,sì,iShares Core S&P Mid-Cap ETF
 ETF,iShares S&P Mid-Cap 400 Growth ETF,IJK,IJK,sì,iShares S&P Mid-Cap 400 Growth ETF
+ETF,iShares Core S&P | Small-Cap ETF,IJR,IJR,sì,iShares Core S&P Small-Cap ETF
 ETF,iShares S&P Small-Cap 600 Value ETF,IJS,IJS,sì,iShares S&P Small-Cap 600 Value ETF
 ETF,iShares S&P Small-Cap 600 Growth ETF,IJT,IJT,sì,iShares S&P Small-Cap 600 Growth ETF
 ETF,iShares Morningstar Large-Cap ETF,ILCB,ILCB,sì,iShares MSCI USA ETF
@@ -3978,8 +3994,10 @@ ETF,Vanguard S&P Mid-Cap 400 Val,IVOV,IVOV,sì,Vanguard S&P Mid-Cap 400 Value In
 ETF,iShares Core S&P 500 ETF,IVV,IVV,sì,iShares Core S&P 500 ETF
 ETF,iShares S&P 500 Growth ETF,IVW,IVW,sì,iShares S&P 500 Growth ETF
 ETF,iShares Russell 1OOOETF,IWB,IWB,sì,iShares Russell 1000 ETF
+ETF,iShares Micro-Cap ETF,IWC,IWC,sì,iShares Micro-Cap ETF
 ETF,Ishares Russell Top 200 Etf,IWL,IWL,sì,iShares Russell Top 200 ETF
 ETF,iShares Russell 2000 ETF,IWM,IWM,sì,iShares Russell 2000 ETF
+ETF,Defiance R2000 Weekly Distri,IWMY,IWMY,sì,Defiance R2000 Target 30 Weekly Distribution ETF
 ETF,iShares Russell 2000 Value ETF,IWN,IWN,sì,iShares Russell 2000 Value ETF
 ETF,iShares Russell 2000 : Growth ETF,IWO,IWO,sì,iShares Russell 2000 Growth ETF
 ETF,iShares Russell Mid-Cap Growth ETF,IWP,IWP,sì,iShares Russell Mid-Cap Growth ETF
@@ -4000,6 +4018,7 @@ ETF,iShares US Financials ETF,IYF,IYF,sì,iShares U.S. Financials ETF
 ETF,iShares U.S. Financial Services ETF,IYG,IYG,sì,iShares U.S. Financial Services ETF
 ETF,iShares US Healthcare ETF,IYH,IYH,sì,iShares U.S. Healthcare ETF
 ETF,iShares US Consumer Staples ETF,IYK,IYK,sì,iShares US Consumer Staples ETF
+ETF,iShares US Basic Materials ETF,IYM,IYM,sì,iShares U.S. Basic Materials ETF
 ETF,iShares US Real Estate ETF,IYR,IYR,sì,iShares U.S. Real Estate ETF
 ETF,iShares Transportation Average ETF,IYT,IYT,sì,iShares U.S. Transportation ETF
 ETF,iShares US Technology ETF,IYW,IYW,sì,iShares U.S. Technology ETF
@@ -4053,6 +4072,7 @@ ETF,iShares Global Utilities ETF,JXI,JXI,sì,iShares Global Utilities ETF
 ETF,Scharf Etf,KAT,KAT,sì,Scharf ETF
 ETF,Kraneshares Bosera Msci Chin,KBA,KBA,sì,KraneShares Bosera MSCI China A 50 Connect Index ETF
 ETF,SPDR S&P Bank ETF,KBE,KBE,sì,State Street SPDR S&P Bank ETF
+ETF,PowerShares KBW Bank ETF,KBWB,KBWB,sì,Invesco KBW Bank ETF
 ETF,Invesco KBW High Dividend Yield Financial ETF,KBWD,KBWD,sì,Invesco KBW High Dividend Yield Financial ETF
 ETF,Invesco Kbw Property & | © Casua,KBWP,KBWP,sì,Invesco KBW Property & Casualty Insurance ETF
 ETF,Invesco KBW Premium Yield Equity REIT ETF,KBWY,KBWY,sì,Invesco KBW Premium Yield Equity REIT ETF
@@ -4067,6 +4087,7 @@ ETF,Kraneshares Mt Lc Mn Ft Id S,KMLM,KMLM,sì,KraneShares Mount Lucas Managed F
 ETF,Kraneshares Gh & Ei Idx Etf,KOID,KOID,sì,KraneShares Global Humanoid Robotics and Physical AI Index ETF
 ETF,Kurv Tech Titans Select Etf,KQQQ,KQQQ,sì,Kurv Technology Titans Select ETF
 ETF,SPDR S&P Regional Banking ETF,KRE,KRE,sì,State Street SPDR S&P Regional Banking ETF
+ETF,iShares MSCI Saudi Arabia ETF,KSA,KSA,sì,iShares MSCI Saudi Arabia ETF
 ETF,Kraneshares H Hdg Eq Idx Etf,KSPY,KSPY,sì,Kraneshares Hedgeye Hedged Equity Index ETF
 ETF,Kraneshares Sse Star Mkt 50,KSTR,KSTR,sì,KraneShares China Technology & Semiconductor STAR 50 Index ETF
 ETF,Kraneshares Hang Seng Tech,KTEC,KTEC,sì,KraneShares Hang Seng TECH Index ETF
@@ -4105,6 +4126,7 @@ ETF,Angel Oak Mortg-Bcked Se Etf,MBS,MBS,sì,Angel Oak Mortgage-Backed Securitie
 ETF,Regan Floating Rate Mbs Etf,MBSF,MBSF,sì,Regan Floating Rate MBS ETF
 ETF,First Trust Multi-Asset Diversified Income Idx Fd,MDIV,MDIV,sì,Multi-Asset Diversified Income Index Fund
 ETF,Westwd Sat Encd Mdstr In Etf,MDST,MDST,sì,Westwood Salient Enhanced Midstream Income ETF
+ETF,SPDR S&P MidCap 400 ETF,MDY,MDY,sì,State Street SPDR S&P MIDCAP 400 ETF Trust
 ETF,SPDR S&P 400 Mid Cap Growth ETF,MDYG,MDYG,sì,State Street SPDR S&P 400 Mid Cap Growth ETF
 ETF,Roundhill Meme Stock ETF,MEME,MEME,sì,Roundhill Meme Stock ETF
 ETF,Sprott Act Metals&Miners Etf,METL,METL,sì,Sprott Active Metals & Miners ETF
@@ -4141,7 +4163,7 @@ ETF,Simplify Mbs Etf,MTBA,MTBA,sì,Simplify MBS ETF
 ETF,Granite Yieldboost Mstr Etf,MTYY,MTYY,sì,GraniteShares YieldBoost MSTR ETF
 ETF,iShares National Muni Bond ETF,MUB,MUB,sì,iShares National Muni Bond ETF
 ETF,Direxion Daily Mu Bear 1X Et,MUD,MUD,sì,Direxion Daily MU Bear 1X Shares
-ETF,Tew Multis Credit Income Etf,MUSE,MUSE,sì,TCW Multisector Credit Income ETF
+ETF,Tcw Multis Credit Income Etf,MUSE,MUSE,sì,TCW Multisector Credit Income ETF
 ETF,Proshares Ultra Midcap400,MVV,MVV,sì,ProShares Ultra MidCap400
 ETF,iShares Global Materials ETF,MXI,MXI,sì,iShares Global Materials ETF
 ETF,State Street My2028 Corporat,MYCH,MYCH,sì,State Street My2028 Corporate Bond ETF
@@ -4171,6 +4193,7 @@ ETF,Nuveen Preferred & Income,NPFI,NPFI,sì,Nuveen Preferred And Income ETF
 ETF,Micros Us Bigoil -3X Inv Lev,NRGD,NRGD,sì,MicroSectors U.S. Big Oil -3x Inverse Leveraged ETNs
 ETF,Wisdomtree International Eff,NTSI,NTSI,sì,WisdomTree International Efficient Core Fund
 ETF,Wisdomtree Us Efficient Core,NTSX,NTSX,sì,WisdomTree U.S. Efficient Core Fund
+ETF,Graniteshares Yildbst Gm Etf,NUGY,NUGY,sì,Graniteshares YieldBOOST Gold Miners ETF
 ETF,Range Nuclear Renaissance,NUKZ,NUKZ,sì,Range Nuclear Renaissance ETF
 ETF,Nuveen Municipal Income Etf,NUMI,NUMI,sì,Nuveen Municipal Income ETF
 ETF,Nuveen Ultra Short Income,NUSB,NUSB,sì,Nuveen Ultra Short Income ETF
@@ -4195,6 +4218,7 @@ ETF,Ss Spdr R1000 Lo Vol Foc Etf,ONEV,ONEV,sì,State Street SPDR Russell 1000 Lo
 ETF,Clearshares Ultra-Short Matu,OPER,OPER,sì,ClearShares Ultra-Short Maturity ETF
 ETF,Wisdomtree European Opport,OPPE,OPPE,sì,WisdomTree European Opportunities Fund
 ETF,Wisdomtree Japan Opportuniti,OPPJ,OPPJ,sì,WisdomTree Japan Opportunities Fund
+ETF,Drxn Dly Orcl Bear 1X Etf,ORCS,ORCS,sì,Direxion Daily ORCL Bear 1X ETF
 ETF,Direxion Da Orcl Bull 2X Etf,ORCU,ORCU,sì,Direxion Daily ORCL Bull 2X ETF
 ETF,Militia Long/Shrt Equity Etf,ORR,ORR,sì,Militia Long/Short Equity ETF
 ETF,Def Daily T2X Long Oscr,OSCX,OSCX,sì,Defiance Daily Target 2x Long OSCR ETF
@@ -4209,6 +4233,9 @@ ETF,Putnam Bdc Income Etf,PBDC,PBDC,sì,Putnam BDC Income ETF
 ETF,Invesco Agriculture Cmdtyk-1,PDBA,PDBA,sì,Invesco Agriculture Commodity Strategy No K-1 ETF
 ETF,Diversified Commodity Strategy No K-1,PDBC,PDBC,sì,Invesco Optimum Yield Diversified Commodity Strategy No K-1 ETF
 ETF,Inv Rafi Dev Mkt Us Sm-Usdin,PDN,PDN,sì,Invesco RAFI Developed Markets ex-U.S. Small-Mid ETF
+ETF,iShares Preferred and Income Securities ETF,PFF,PFF,sì,iShares Preferred and Income Securities ETF
+ETF,Virtus Infracap Us Pref Stck,PFFA,PFFA,sì,Virtus InfraCap U.S. Preferred Stock ETF
+ETF,Global X Us Preferred Etf,PFFD,PFFD,sì,Global X U.S. Preferred ETF
 ETF,Simplify Interest Rate Hedge,PFIX,PFIX,sì,Simplify Interest Rate Hedge ETF
 ETF,Aam Low Dur Pref & Inc Sec,PFLD,PFLD,sì,AAM Low Duration Preferred and Income Securities ETF
 ETF,Pgim Floating Rate Income Et,PFRL,PFRL,sì,PGIM Floating Rate Income ETF
@@ -4222,7 +4249,7 @@ ETF,Invesco International Dividend Achievers ETF,PID,PID,sì,Invesco Internation
 ETF,Clearshares Piton Int Fi Etf,PIFI,PIFI,sì,ClearShares Piton Intermediate Fixed Income ETF
 ETF,Invesco Dorsey Wright Developed Markets Mo ETF,PIZ,PIZ,sì,Invesco Dorsey Wright Developed Markets Momentum ETF
 ETF,Proshares Ultra Pltr,PLTA,PLTA,sì,ProShares Ultra PLTR
-ETF,Leverage Shares 2X Pltr,PLTG,PLTG,sì,Leverage Shares 2X Long PLTR Daily ETF
+ETF,Leverage Shares 2X Pitr,PLTG,PLTG,sì,Leverage Shares 2X Long PLTR Daily ETF
 ETF,Defiance Daily Target 2X Etf,PLTZ,PLTZ,sì,Defiance Daily Target 2X Short PLTR ETF
 ETF,Leverage Shares 2X Plug,PLUL,PLUL,sì,Leverage Shares 2X Long PLUG Daily ETF
 ETF,Pimco Mbs Active Etf,PMBS,PMBS,sì,PIMCO Mortgage-Backed Securities Active Exchange-Traded Fund
@@ -4230,7 +4257,7 @@ ETF,ishrs Prime Mmkt Etf,PMMF,PMMF,sì,iShares Prime Money Market ETF
 ETF,Vistasha Eletrican Sc Etf,POW,POW,sì,VistaShares Electrification Supercycle ETF
 ETF,Invesco Bloomberg Pricing Power ETF,POWA,POWA,sì,Invesco Bloomberg Pricing Power
 ETF,Ishares Us Power Infrastruct,POWR,POWR,sì,iShares U.S. Power Infrastructure ETF
-ETF,VanEck Pharmaceutical ETF,PPH,PPH,sì,VanEck Pharmaceutical ETF
+ETF,WanEck Pharmaceutical ETF,PPH,PPH,sì,VanEck Pharmaceutical ETF
 ETF,Us Diversified Real Estate E,PPTY,PPTY,sì,Vident U.S. Diversified Real Estate ETF
 ETF,Parnassus Core Select Etf,PRCS,PRCS,sì,Parnassus Core Select ETF
 ETF,Pri Spe Pre Sec Acti-Usd Inc,PREF,PREF,sì,Principal Spectrum Preferred Securities Active ETF
@@ -4241,6 +4268,7 @@ ETF,Invesco S&P Smalicap Health,PSCH,PSCH,sì,Invesco S&P SmallCap Health Care E
 ETF,Invesco S&P Smalicap — Industr,PSCI,PSCI,sì,Invesco S&P SmallCap Industrials ETF
 ETF,Advisorshares Psychedelics,PSIL,PSIL,sì,AdvisorShares Psychedelics ETF
 ETF,Invesco Global Listed Private Equity ETF,PSP,PSP,sì,Invesco Global Listed Private Equity ETF
+ETF,Proshares Short Qqq,PSQ,PSQ,sì,ProShares Short QQQ
 ETF,Innovator Pwr Buff Su St Etf,PSTP,PSTP,sì,Innovator Power Buffer Step-Up Strategy ETF
 ETF,Pacer Trendpilot Us Bond Etf,PTBD,PTBD,sì,Pacer Trendpilot US Bond ETF
 ETF,Pacer Trendpilot Intl Etf,PTIN,PTIN,sì,Pacer Trendpilot International ETF
@@ -4286,6 +4314,7 @@ ETF,Defian Dai Targt 2X Long Etf,QSU,QSU,sì,Defiance Daily Target 2X Long QS ET
 ETF,NASDAQ-100-Technology Sector Index Fd,QTEC,QTEC,sì,First Trust NASDAQ-100-Technology Sector Index Fund
 ETF,Ishares Nsdq Top 30 Stocks,QTOP,QTOP,sì,iShares Nasdaq Top 30 Stocks ETF
 ETF,Vs Target 15 Us Qual Inc Etf,QUSA,QUSA,sì,VistaShares Target 15 USA Quality Income ETF
+ETF,Alpha Arch Us Qnt Value Etf,QVAL,QVAL,sì,Alpha Architect U.S. Quantitative Value ETF
 ETF,Invesco S&P 500 Qvm Multi-Fa,QVML,QVML,sì,Invesco S&P 500 QVM Multi-factor ETF
 ETF,Invesco S&P Midcap 400 Qvm M,QVMM,QVMM,sì,Invesco S&P MidCap 400 QVM Multi-factor ETF
 ETF,Invesco S&P Smalicap 600 Qvm,QVMS,QVMS,sì,Invesco S&P SmallCap 600 QVM Multi-factor ETF
@@ -4307,6 +4336,7 @@ ETF,Invesco S&P MidCap 400 Pure Growth ETF,RFG,RFG,sì,Invesco S&P MidCap 400 Pu
 ETF,Invesco S&P Midcap 400 Pure,RFV,RFV,sì,Invesco S&P MidCap 400 Pure Value ETF
 ETF,Rockefeller Global Eqty Etf,RGEF,RGEF,sì,Rockefeller Global Equity ETF
 ETF,Graniteshrs Yidbst Rgti Etf,RGYY,RGYY,sì,GraniteShares YieldBOOST RGTI ETF
+ETF,Hoya Capital Hi Dvd Yid Etf,RIET,RIET,sì,Hoya Capital High Dividend Yield ETF
 ETF,iShares MSCI Global Gold Miners ETF,RING,RING,sì,iShares MSCI Global Gold Miners ETF
 ETF,Defiance Dly Trg 2X Lng Riot,RIOX,RIOX,sì,Defiance Daily Target 2X Long RIOT ETF
 ETF,Foliobe Altr In&in H Etf-Usd,RISR,RISR,sì,FolioBeyond Alternative Income and Interest Rate Hedge ETF
@@ -4319,10 +4349,11 @@ ETF,Hartford Multifact Emrg Mrkt,ROAM,ROAM,sì,Hartford Multifactor Emerging Mar
 ETF,Robo Global Robotics » &amp; Automation ETF,ROBO,ROBO,sì,Robo Global Robotics and Automation Index ETF
 ETF,FIRST TRUST NASDAQ  ARTIFICIA,ROBT,ROBT,sì,First Trust Nasdaq Artificial Intelligence and Robotics ETF
 ETF,Hartford Multifact Dev Mrkt,RODM,RODM,sì,Hartford Multifactor Developed Markets (ex-US) ETF
-ETF,Ast Us Eq Wgt Qity Kings Etf,ROE,ROE,sì,Astoria US Equal Weight Quality Kings ETF
+ETF,Ast Us Eq Wot Qity Kings Etf,ROE,ROE,sì,Astoria US Equal Weight Quality Kings ETF
 ETF,Hartford Multifact Us Eqty,ROUS,ROUS,sì,Hartford Multifactor US Equity ETF
 ETF,Rpar Risk Parity Etf,RPAR,RPAR,sì,RPAR Risk Parity ETF
 ETF,Invesco S&P 500 Pure Growth ETF,RPG,RPG,sì,Invesco S&P 500 Pure Growth ETF
+ETF,Invesco S&P 500 Pure Value ETF,RPV,RPV,sì,Invesco S&P 500 Pure Value ETF
 ETF,Ftvestuseqeqlwghtbuffetfd ec,RSDE,RSDE,sì,FT Vest U.S. Equity Equal Weight Buffer ETF - December
 ETF,Rockefeller Us Small-Mid Cap,RSMC,RSMC,sì,Rockefeller U.S. Small-Mid Cap ETF
 ETF,Invesco S&P 500® Equal © Weight ETF,RSP,RSP,sì,Invesco S&P 500 Equal Weight ETF
@@ -4351,6 +4382,7 @@ ETF,Strategas Global Policy Opp,SAGP,SAGP,sì,Strategas Global Policy Opportunit
 ETF,Strategas Macro Them Opps,SAMT,SAMT,sì,Strategas Macro Thematic Opportunities ETF
 ETF,Simplify Barrier Income Etf,SBAR,SBAR,sì,Simplify Barrier Income ETF
 ETF,Simplify Govt Mny Mrkt Etf,SBIL,SBIL,sì,Simplify Government Money Market ETF
+ETF,Schwab US Small-Cap ETF,SCHA,SCHA,sì,Schwab U.S. Small-Cap ETF
 ETF,Schwab US Broad Market ETF,SCHB,SCHB,sì,Schwab U.S. Broad Market ETF
 ETF,Schwab US Dividend Equity ETF,SCHD,SCHD,sì,Schwab U.S. Dividend Equity ETF
 ETF,Schwab Emerging Markets * Equity ETF,SCHE,SCHE,sì,Schwab Emerging Markets Equity ETF
@@ -4385,6 +4417,7 @@ ETF,Sofi Select 500 Etf,SFY,SFY,sì,SoFi Select 500 ETF
 ETF,Sofi Social 50 Etf,SFYF,SFYF,sì,SoFi Social 50 ETF
 ETF,iShares 0-3 Month _ Treasury Bond ETF,SGOV,SGOV,sì,iShares 0-3 Month Treasury Bond ETF
 ETF,Smart Earnings Growth 30 Etf,SGRT,SGRT,sì,SMART Earnings Growth 30 ETF
+ETF,Proshares Short S&P500,SH,SH,sì,ProShares Short S&P500
 ETF,SPDR MSCI USA Gender Diversity ETF,SHE,SHE,sì,State Street SPDR MSCI USA Gender Diversity ETF
 ETF,Global X Defense Tech ETF,SHLD,SHLD,sì,Global X Defense Tech ETF
 ETF,Shoc Us Semicon Equity Etf,SHOC,SHOC,sì,Strive U.S. Semiconductor ETF
@@ -4393,6 +4426,7 @@ ETF,Gotham Shrt Strat Etf,SHRT,SHRT,sì,Gotham Short Strategies ETF
 ETF,iShares 1-3 Year Treasury Bond ETF,SHY,SHY,sì,iShares 1-3 Year Treasury Bond ETF
 ETF,Ishares 0-5 Yr Hy Corp Bond,SHYG,SHYG,sì,iShares 0-5 Year High Yield Corporate Bond ETF
 ETF,Global X Silver Miners ETF,SIL,SIL,sì,Global X Silver Miners ETF
+ETF,Amplify Junior Silver Miners ETF,SILJ,SILJ,sì,Amplify Junior Silver Miners ETF
 ETF,Etc 6 Meridian Hedged * Equity,SIXH,SIXH,sì,ETC 6 Meridian Hedged Equity-Index Option Strategy ETF
 ETF,iShares MSCI USA Size Factor ETF,SIZE,SIZE,sì,iShares MSCI USA Size Factor ETF
 ETF,Proshares Short High Yield,SJB,SJB,sì,ProShares Short High Yield
@@ -4408,12 +4442,13 @@ ETF,Yieldmax Ultr Sh Opt Inc Str,SLTY,SLTY,sì,YieldmaxTM Ultra Short Option Inc
 ETF,iShares Silver Trust,SLV,SLV,sì,
 ETF,Nicholas Silver Income Etf,SLVX,SLVX,sì,Nicholas Silver Income ETF
 ETF,SPDR S&P 600 Small Cap Growth ETF,SLYG,SLYG,sì,State Street SPDR S&P 600 Small Cap Growth ETF
+ETF,SPDR S&P 600 Small Cap Value ETF,SLYV,SLYV,sì,State Street SPDR S&P 600 Small Cap Value ETF
 ETF,YieldMax SMCI Option Income Strategy ETF,SMCY,SMCY,sì,YieldMax SMCI Option Income Str
 ETF,Defiance Dt 2X Shrt Smci Etf,SMCZ,SMCZ,sì,Defiance Daily Target 2X Short SMCI ETF
 ETF,WanEck Semiconductor ETF,SMH,SMH,sì,VanEck Semiconductor ETF
 ETF,Vaneck Fables Smicndctr Etf,SMHX,SMHX,sì,VanEck Fabless Semiconductor ETF
 ETF,Bahl & Gaynor S/M Inc Growth,SMIG,SMIG,sì,Bahl & Gaynor Small/Mid Cap Income Growth ETF
-ETF,Ishares Us Smalicap Equity F,SMLF,SMLF,sì,iShares U.S. Small-Cap Equity Factor ETF
+ETF,Ishares Us Smallcap Equity F,SMLF,SMLF,sì,iShares U.S. Small-Cap Equity Factor ETF
 ETF,Bushido Cap Us Equity Etf,SMRI,SMRI,sì,Bushido Capital US Equity ETF
 ETF,Defiance Dly Trg 2X Shr Mstr,SMST,SMST,sì,Defiance Daily Target 2X Short MSTR ETF
 ETF,Alps Smth Cor Bd Plus Etf,SMTH,SMTH,sì,ALPS Smith Core Plus Bond ETF
@@ -4532,6 +4567,7 @@ ETF,Tappalpha Spy G And D In Etf,TSPY,TSPY,sì,TappAlpha SPY Growth & Daily Inco
 ETF,Truth Scl Amre Scrt Dfns Etf,TSSD,TSSD,sì,Truth Social American Security & Defense ETF
 ETF,Dx D Smico Top 5 Bull 2X Etf,TSXU,TSXU,sì,Direxion Daily Semiconductors Top 5 Bull 2X ETF
 ETF,T Rowe Price Technology Etf,TTEQ,TTEQ,sì,T. Rowe Price Technology ETF
+ETF,iShares MSCI Turkey ETF,TUR,TUR,sì,iShares MSCI Turkey ETF
 ETF,T Rowe Price Nat Res Etf,TURF,TURF,sì,T. Rowe Price Natural Resources ETF
 ETF,T. Rowe Price Value Etf,TVAL,TVAL,sì,T. Rowe Price Value ETF
 ETF,Proshares Ultrashort R2000,TWM,TWM,sì,ProShares UltraShort Russell2000
@@ -4575,7 +4611,8 @@ ETF,Proshares Ultra Materials,UYM,UYM,sì,ProShares Ultra Materials
 ETF,Waneck Avalanche Etf,VAVX,VAVX,sì,VanEck Avalanche ETF
 ETF,Vanguard Materials ETF,VAW,VAW,sì,Vanguard Materials Index Fund ETF Shares
 ETF,Vanguard 0-3M T-Bill Etf,VBIL,VBIL,sì,Vanguard 0-3 Month Treasury Bill ETF
-ETF,Vanguard Intermediate-Term Corp Bond Idx Fund ETF,VCIT,VCIT,sì,Vanguard Intermediate-Term Corporate Bond Index Fund ETF Shares
+ETF,Vanguard Small-Cap Value Index Fund ETF,VBR,VBR,sì,Vanguard Morningstar Small-Cap Value ETF
+ETF,Intermediate-Term Corp Bond Idx Fund ETF,VCIT,VCIT,sì,Vanguard Intermediate-Term Corporate Bond Index Fund ETF Shares
 ETF,Corporate Bond Idx Fund ETF,VCLT,VCLT,sì,Vanguard Long-Term Corporate Bond Index Fund ETF Shares
 ETF,Vanguard Consumer Discretionary ETF,VCR,VCR,sì,Vanguard Consumer Discretionary Index Fund ETF Shares
 ETF,Vanguard Core Bond Etf,VCRB,VCRB,sì,Vanguard Core Bond ETF
@@ -4596,11 +4633,14 @@ ETF,Appreciation Index Fund ETF,VIG,VIG,sì,Vanguard Dividend Appreciation Index
 ETF,Vanguard Int Div App Indx Fd,VIGI,VIGI,sì,Vanguard International Dividend Appreciation Index Fund ETF Shares
 ETF,Vanguard S&P Sm Cap 600 Grw,VIOG,VIOG,sì,Vanguard S&P Small-Cap 600 Growth Index Fund ETF Shares
 ETF,Vanguard S&P Small-Cap 600 ETF,VIOO,VIOO,sì,Vanguard S&P Small-Cap 600 Index Fund ETF Shares
+ETF,Vanguard S&P Small-Cap 600 V,VIOV,VIOV,sì,Vanguard S&P Small-Cap 600 Value Index Fund ETF Shares
+ETF,Vanguard Industrials Index Fund ETF,VIS,VIS,sì,Vanguard Industrials Index Fund ETF Shares
 ETF,Ss Spdr S&P 1500 Value Tilt,VLU,VLU,sì,State Street SPDR S&P 1500 Value Tilt ETF
 ETF,Mortgage-Backed Secs Idx Fund ETF,VMBS,VMBS,sì,Vanguard Mortgage-Backed Securities Index Fund ETF Shares
 ETF,Global X Msci Vietnam Etf,VNAM,VNAM,sì,Global X MSCI Vietnam ETF
 ETF,Janus Henderson Short Durati,VNLA,VNLA,sì,Janus Henderson Short Duration Income ETF
 ETF,Vanguard Global ex-US Real Estate Index Fd ETF,VNQI,VNQI,sì,Vanguard Global ex-U.S. Real Estate Index Fund ETF Shares
+ETF,Tema Electrification,VOLT,VOLT,sì,Tema Electrification ETF
 ETF,Vanguard Russell 1000 ETF,VONE,VONE,sì,Vanguard Russell 1000 Index Fund ETF Shares
 ETF,Vanguard Russell 1000 Growth Index Fund ETF,VONG,VONG,sì,Vanguard Russell 1000 Growth Index Fund ETF Shares
 ETF,Vanguard Russell 1000 Value ETF,VONV,VONV,sì,Vanguard Russell 1000 Value Index Fund ETF Shares
@@ -4612,6 +4652,7 @@ ETF,Vanguard Communication Services Index Fund ETF,VOX,VOX,sì,Vanguard Communic
 ETF,Virtus Private Credit Strate,VPC,VPC,sì,Virtus Private Credit ETF
 ETF,Vanguard Pacific Stock Index Fund ETF,VPL,VPL,sì,Vanguard FTSE Pacific Index Fund ETF Shares
 ETF,Vanguard Core-Plus Bond Etf,VPLS,VPLS,sì,Vanguard Core-Plus Bond ETF
+ETF,Vanguard Utilities Index Fund ETF,VPU,VPU,sì,Vanguard Utilities Index Fund ETF Shares
 ETF,Invesco Variable Rate Invest,VRIG,VRIG,sì,Invesco Variable Rate Investment Grade ETF
 ETF,Invesco Variable Rate Prefer,VRP,VRP,sì,Invesco Variable Rate Preferred ETF
 ETF,Vanguard ESG International Stock ETF,VSGX,VSGX,sì,Vanguard ESG International Stock ETF
@@ -4648,6 +4689,7 @@ ETF,Wisdomtree Equity Premium In,WTPI,WTPI,sì,WisdomTree Equity Premium Income 
 ETF,Xtrackers Ai & Big Data Etf,XAIX,XAIX,sì,Xtrackers Artificial Intelligence and Big Data ETF
 ETF,Bondbloxx-B Rated Usd Hy Cb,XB,XB,sì,BondBloxx B Rated USD High Yield Corporate Bond ETF
 ETF,Bondbloxx-Bb Rated Usd Hy Cb,XBB,XBB,sì,BondBloxx BB Rated USD High Yield Corporate Bond ETF
+ETF,Neos Boosted Bitcoin Hi Etf,XBCI,XBCI,sì,NEOS Boosted Bitcoin High Income ETF
 ETF,SPDR S&P Biotech ETF,XBI,XBI,sì,State Street SPDR S&P Biotech ETF
 ETF,F/M Us Treasury 6 Month Bill,XBIL,XBIL,sì,F/m US Treasury 6 Month Bill ETF
 ETF,Bondbloxx-Ccc-Usd Hy Corp Bd,XCCC,XCCC,sì,BondBloxx CCC Rated USD High Yield Corporate Bond ETF
@@ -4763,6 +4805,5 @@ Non verificato,Stf Tactical Growth Income,TUGN,TUGN,no,
 Non verificato,EVGO INCCLA,VGO,VGO,no,
 Non verificato,Victoria's Secret & Co,VSCO,VSCO,no,
 Non verificato,Viad Corp,VVI,VVI,no,
-Non verificato,JoYY,YY,YY,no,
 Obbligazioni,US T-Bond,US,ZB=F,sì,
 Obbligazioni,US T-Note 10 YR,US10YR,ZN=F,sì,

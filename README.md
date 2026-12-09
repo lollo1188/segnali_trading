@@ -262,6 +262,7 @@ python3 backtest.py azioni # ORB su CAT e AVGO (60 giorni, un trade al giorno)
 python3 backtest.py trend  # ritracciamento nel trend, S&P500 giornaliero (dal 1993)
 python3 backtest.py trend_azioni  # stessa idea su CAT e AVGO (giornaliero)
 python3 backtest.py bot    # strategie 1, 2, 4, 5 del bot: VWAP Reversal, London Sweep, Kumo Oro 4H e Nasdaq 1H
+python3 backtest.py nuovi  # strategie del bot su altri CFD Revolut (US 30, Russell, argento, platino, petrolio, Treasury, Nasdaq giornaliero)
 python3 verifica_backtest.py  # controlla che bot e backtest diano gli stessi segnali (le 6 strategie accese)
 COSTI_X=2 python3 backtest.py orb # stress test: spread moltiplicati per 2
 ```
@@ -282,6 +283,11 @@ Il calcolo del **Profit Factor** usa tutti i trade, anche quelli chiusi a fine s
 - Backtest `trend_azioni` (giornaliero, costi attuali: spread 0,04% e finanziamento 6,8% annuo): **CAT** non mostra vantaggio (PF 0,90 sviluppo e 0,92 verifica, sotto 1 anche con soglie diverse). **AVGO** sì: PF 1,39 sviluppo, 1,77 verifica, 270 trade dal 2010, e resta a 1,26 con costi tripli. Ma il rendimento è piccolo (circa +17% in 16 anni, ≈1% l'anno a rischio 1% per trade, in mercato per circa il 15% dei giorni) e funziona anche senza filtro sulla media a 200 giorni: gran parte del vantaggio può dipendere dal trend eccezionale del titolo (scelto col senno di poi) più che dalla regola. I gap sui risultati trimestrali sono nei dati ma non evitati.
 - Backtest ORB (60 giorni, costi in % da schermata/KID): CAT PF 1,25 (36 trade), AVGO PF 1,30 (46 trade), S&P 500 **PF 1,40 (59 trade, +9,4%; 1,22 con costi raddoppiati)**, misurato il 27/11/2026 con il backtest corretto (sugli stessi dati la versione vecchia dava PF 1,00 su 48 trade: misurava una strategia diversa da quella del bot); le altre varianti S&P hanno 3–28 trade. Con campioni così piccoli e un solo periodo di mercato **non dimostrano un vantaggio**: l'ORB resta non validata. Circa due trade su tre (37 su 59 per l'S&P 500) chiudono a fine sessione senza toccare stop né target.
 - Per ANT non esiste storico sufficiente: nessun backtest possibile.
+- **Strategie del bot su altri CFD** (`backtest.py nuovi`, eseguito il 9/12/2026). Gli strumenti e i criteri sono stati fissati **prima** di vedere i risultati. Un candidato deve avere almeno 30 trade e PF ≥ 1,2. Deve avere PF > 1 in entrambe le metà del periodo (per il ritracciamento: sviluppo 70% e verifica 30%) e PF > 1,1 con costi raddoppiati. Passa solo il **Ritracciamento sul Nasdaq 100**: PF 1,27 sviluppo e 1,56 verifica, 505 trade dal 1985, 1,22 con costi doppi. Non passano:
+  - ORB US 30 (PF 1,04, 43 trade);
+  - ORB Russell 2000 (PF 1,36 su 65 trade, ma 0,96 nella prima metà; i volumi sono quelli di IWM perché Yahoo non li dà per `^RUT`);
+  - Ritracciamento US 30 (PF 1,15 e 1,13) e Russell 2000 (0,90 e 1,07);
+  - VWAP Reversal su argento e platino, e Kumo 4H su argento, platino, WTI, Brent e Treasury 10 anni: 6–17 trade ciascuno, troppo pochi.
 
 
 ### Test automatici
@@ -370,7 +376,7 @@ Revolut non pubblica l'elenco dei CFD e non ha un'API: il file è ricavato dalle
 
 Colonne: `categoria` (Azioni, ETF, Altro, Materie prime, Indici, Obbligazioni, oppure Non verificato se Yahoo non ha dati), `nome` e `ticker_revolut` come nell'app, `ticker_yahoo` da usare nel bot e nel backtest, `yahoo_ok`, `nome_yahoo` (nome ufficiale, utile per controllare).
 
-**Aggiornamento dell'8–9/12/2026: 4.767 CFD**, di cui 4.716 con dati Yahoo: 3.310 azioni, 1.390 ETF, 11 materie prime, 4 indici e 2 obbligazioni (materie prime, indici e obbligazioni trascritti dagli screenshot). Gli unici indici disponibili sono US 30, US Small Cap 2000, S&P 500 e Nasdaq 100; il rame non c'è. I 50 "Non verificato" sono titoli che su Yahoo non hanno dati recenti (rinominati, acquisiti o tolti dal listino) e qualche nome rovinato dall'OCR. Video usati: azioni ≤ 0% e ≥ 0% nei due ordinamenti, ETF ≤ 0%, più le prime liste di azioni ed ETF. Manca una registrazione degli ETF ≥ 0%: qualche ETF salito quel giorno può non esserci (SLV, confermato in app, è stato aggiunto a mano in `MANUALI`).
+**Aggiornamento dell'8–9/12/2026: 4.808 CFD**, di cui 4.758 con dati Yahoo: 3.312 azioni, 1.430 ETF, 11 materie prime, 4 indici e 2 obbligazioni (materie prime, indici e obbligazioni trascritti dagli screenshot). Gli unici indici disponibili sono US 30, US Small Cap 2000, S&P 500 e Nasdaq 100; il rame non c'è. I 49 "Non verificato" sono titoli che su Yahoo non hanno dati recenti (rinominati, acquisiti o tolti dal listino) e qualche nome rovinato dall'OCR. Video usati: azioni ≤ 0% e ≥ 0% nei due ordinamenti, ETF ≤ 0% e ≥ 0%, più le prime liste di azioni ed ETF. SLV, confermato in app ma mai letto nei video, è aggiunto a mano in `MANUALI`.
 
 ⚠️ **L'app mostra al massimo 1.000 voci per lista.** Per vederle tutte si usano due filtri personalizzati, "1 day change" ≤ 0% e ≥ 0%, e ciascuno si registra **due volte con ordinamento opposto** ("1D Price Change" decrescente e crescente). In un giorno qualsiasi ogni CFD sta in almeno una delle quattro liste. Controlla che "Underlying assets" includa sia azioni sia ETF, oppure registra le due categorie separatamente.
 
