@@ -159,7 +159,7 @@ Il bot usa circa 720 ore al mese: verifica che il piano Railway le copra.
 | Variabile | Effetto |
 |---|---|
 | `STRATEGIE_SPENTE` | strategie da spegnere, con le chiavi della tabella separate da virgole (es. `orb_cat,orb_avgo`) |
-| `STRATEGIE_OMBRA` | strategie in solo registro; vince su `STRATEGIE_SPENTE`. `pullback_nasdaq` è in solo registro anche senza variabile: per riceverne i segnali va tolto da `OMBRA_PREDEFINITE` in `main.py` |
+| `STRATEGIE_OMBRA` | strategie in solo registro; vince su `STRATEGIE_SPENTE`. `pullback_nasdaq` è in solo registro anche senza variabile: per riceverne i segnali va tolto da `OMBRA_PREDEFINITE` in `strategie_config.py` |
 | `RISCHIO_PER_TRADE`, `MAX_RISCHIO_TOTALE` | % usate per il blocco "Già aperti" (default 1,5 e 4) |
 | `ANT_ABILITA_SHORT`, `CAT_ABILITA_SHORT`, `AVGO_ABILITA_SHORT` | `1` o `0` (default: ANT 0, CAT e AVGO 1) |
 | `TICKER_ANT`, `TICKER_CAT`, `TICKER_AVGO` | simbolo Yahoo, se diverso da quello predefinito |
@@ -167,6 +167,24 @@ Il bot usa circa 720 ore al mese: verifica che il piano Railway le copra.
 Railway riavvia il bot da solo quando cambi una variabile.
 
 ---
+
+## 🗂 Struttura del codice
+
+| File | Contenuto |
+|---|---|
+| `strategie_config.py` | **catalogo delle strategie**: strumento, nomi, gruppo, costi, regola di chiusura teorica; costi Revolut |
+| `strategies.py` | indicatori e funzioni dei segnali |
+| `main.py` | job e orari dei controlli, invio, pausa tra segnali, avvisi; `main()` avvia il bot |
+| `notifier.py` · `news_filter.py` | messaggi Telegram · calendario notizie e orari di mercato |
+| `registro.py` · `stato.py` · `ritardi.py` · `buongiorno.py` | esiti teorici · memoria su file · ritardo dei dati · messaggio delle 07:50 |
+| `backtest.py` · `backtest_sperimentale.py` · `verifica_backtest.py` | backtest del bot · strategie non nel bot · confronto bot/backtest |
+
+**Aggiungere una strategia:**
+1. aggiungi una riga in `STRATEGIE` (`strategie_config.py`);
+2. scrivi la funzione del segnale in `strategies.py`;
+3. aggiungi il job in `JOB_STRATEGIE` (`main.py`).
+
+Un test controlla che ogni strategia del catalogo abbia il suo job.
 
 ## 🧪 Test
 
