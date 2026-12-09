@@ -1124,7 +1124,7 @@ def backtest_pullback_azioni():
 # Pausa tra segnali nella stessa direzione come nel bot (4h VWAP, 12h London e
 # Kumo Oro, 8h Kumo Nasdaq).
 #
-# Semplificazioni (vedi anche i limiti nel README):
+# Semplificazioni (vedi anche i limiti in docs/BACKTEST.md):
 #  - prezzi del future COMEX (GC=F) per l'oro, come il bot;
 #  - London Sweep: tutta la posizione a target o stop (il bot suggerisce TP1 al 50%
 #    e trailing di $4, non simulati);
