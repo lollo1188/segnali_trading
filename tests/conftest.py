@@ -19,12 +19,19 @@ def _porta_libera():
         return s.getsockname()[1]
 
 
+def carica_main(nome="main_test"):
+    """Carica una copia nuova di main.py (senza avviare scheduler e ciclo: lo fa main()).
+    Restituisce lo spazio dei nomi del modulo: monkeypatch.setitem cambia le sue variabili."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(nome, os.path.join(RADICE, "main.py"))
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return vars(modulo)
+
+
 @pytest.fixture(scope="session")
 def bot():
-    """Carica main.py SENZA avviare scheduler e ciclo infinito (tutto prima di '# ── Main ──').
-    Restituisce lo spazio dei nomi con funzioni e variabili del bot."""
     os.environ["PORT"] = str(_porta_libera())
-    src = open(os.path.join(RADICE, "main.py"), encoding="utf-8").read().split("# ── Main ──")[0]
-    ns = {"__name__": "main_test", "__file__": os.path.join(RADICE, "main.py")}
-    exec(compile(src, "main.py", "exec"), ns)
+    ns = carica_main()
+    ns["avvia_server_salute"]()
     return ns

@@ -209,14 +209,9 @@ def test_solo_registro(bot, inviati, monkeypatch, tmp_path):
 def test_ombra_vince_su_spente(monkeypatch):
     """Una strategia sia in STRATEGIE_SPENTE sia in STRATEGIE_OMBRA gira in solo registro;
     il ritracciamento Nasdaq è in solo registro anche senza variabile."""
-    import os
     monkeypatch.setenv("STRATEGIE_SPENTE", "orb_ant,orb_cat,orb_avgo,pullback_avgo")
     monkeypatch.setenv("STRATEGIE_OMBRA", "orb_cat,orb_avgo,pullback_avgo")
-    monkeypatch.setenv("PORT", str(__import__("conftest")._porta_libera()))
-    radice = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    src = open(os.path.join(radice, "main.py"), encoding="utf-8").read().split("# ── Main ──")[0]
-    ns = {"__name__": "main_test2"}
-    exec(compile(src, "main.py", "exec"), ns)
+    ns = __import__("conftest").carica_main("main_test2")
     assert ns["STRATEGIE_OMBRA"] == {"orb_cat", "orb_avgo", "pullback_avgo", "pullback_nasdaq"}
     assert ns["STRATEGIE_SPENTE"] == {"orb_ant"}
 
@@ -242,16 +237,11 @@ def test_nessun_falso_allarme_dopo_la_mezza_seduta(bot, inviati, monkeypatch, or
 
 def test_avvisi_dati_non_ripetuti_dopo_un_riavvio(monkeypatch, tmp_path):
     """Un avviso già inviato è salvato nello stato: dopo un riavvio non viene rimandato."""
-    import os
     import stato
     from datetime import date
     monkeypatch.setenv("STATO_PATH", str(tmp_path / "stato.json"))
     stato.salva({}, {}, {}, {"dati_fermi": ["GC=F"], "dati_assenti": ["CAT"], "calendario": date(2026, 11, 1)})
-    monkeypatch.setenv("PORT", str(__import__("conftest")._porta_libera()))
-    radice = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    src = open(os.path.join(radice, "main.py"), encoding="utf-8").read().split("# ── Main ──")[0]
-    ns = {"__name__": "main_riavvio"}
-    exec(compile(src, "main.py", "exec"), ns)
+    ns = __import__("conftest").carica_main("main_riavvio")
     assert ns["ticker_fermi"] == {"GC=F"} and ns["ticker_in_errore"] == {"CAT"}
     inviati = []
     ns["send_testo"] = lambda t: inviati.append(t) or True
