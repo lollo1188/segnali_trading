@@ -146,6 +146,7 @@ SIGNAL_TICKER = {
     "orb_avgo": TICKER_AVGO,
     "pullback_sp500": TICKER_SP500,
     "pullback_avgo": TICKER_AVGO,
+    "pullback_nasdaq": TICKER_NASDAQ,
 }
 
 
@@ -179,9 +180,12 @@ def _leggi_spente():
 # La strategia gira normalmente ma i segnali NON vengono inviati su Telegram: finiscono
 # solo nel registro e nel resoconto del sabato ("solo registro"), così la misuri senza
 # riceverla. Vince su STRATEGIE_SPENTE: puoi lasciarla anche tra le spente.
-# Il ritracciamento giornaliero (pullback_*) non è supportato: il registro non lo segue.
-STRATEGIE_OMBRA = _leggi_elenco("STRATEGIE_OMBRA",
-                                [n for n in NOMI_STRATEGIE if not n.startswith("pullback_")])
+# Ritracciamento giornaliero (pullback_*) in ombra: nessun messaggio serale; quando la
+# posizione teorica si chiude entra nel registro già conclusa.
+# OMBRA_PREDEFINITE sono in solo registro anche senza variabile (per spegnerle del tutto:
+# STRATEGIE_SPENTE; per riceverne i segnali: toglierle da qui).
+OMBRA_PREDEFINITE = {"pullback_nasdaq"}      # dal 9/12/2026: unico candidato di backtest.py nuovi
+STRATEGIE_OMBRA = _leggi_elenco("STRATEGIE_OMBRA") | (OMBRA_PREDEFINITE - _leggi_spente())
 STRATEGIE_SPENTE = _leggi_spente() - STRATEGIE_OMBRA
 if STRATEGIE_SPENTE:
     logger.info(f"Strategie SPENTE da STRATEGIE_SPENTE: {sorted(STRATEGIE_SPENTE)}")
@@ -258,11 +262,13 @@ MAX_RISCHIO_TOTALE = _percentuale("MAX_RISCHIO_TOTALE", 4.0)
 GRUPPO = {"vwap_gold": "oro", "london_sweep": "oro", "kumo_gold_4h": "oro",
           "orb_sp500": "azionario USA", "kumo_nasdaq": "azionario USA", "orb_ant": "azionario USA",
           "orb_cat": "azionario USA", "orb_avgo": "azionario USA",
-          "pullback_sp500": "azionario USA", "pullback_avgo": "azionario USA"}
+          "pullback_sp500": "azionario USA", "pullback_avgo": "azionario USA",
+          "pullback_nasdaq": "azionario USA"}
 NOME_BREVE = {"vwap_gold": "VWAP Oro", "london_sweep": "London Sweep", "kumo_gold_4h": "Kumo Oro",
               "orb_sp500": "ORB S&amp;P500", "kumo_nasdaq": "Kumo Nasdaq", "orb_ant": "ORB Anthropic PBC",
               "orb_cat": "ORB CAT", "orb_avgo": "ORB AVGO",
-              "pullback_sp500": "Ritracciamento S&amp;P500", "pullback_avgo": "Ritracciamento AVGO"}
+              "pullback_sp500": "Ritracciamento S&amp;P500", "pullback_avgo": "Ritracciamento AVGO",
+              "pullback_nasdaq": "Ritracciamento Nasdaq"}
 
 
 def _fmt_pct(x):
@@ -276,7 +282,7 @@ def blocco_rischio(name, direzione):
         aperte = []                                   # (strategia, direzione)
         if registro is not None:
             aperte += [(r["strategia"], r["direzione"]) for r in registro.aperti() if not r.get("ombra")]
-        aperte += [(k, "LONG") for k in posizioni_pb if k != name]
+        aperte += [(k, "LONG") for k in posizioni_pb if k != name and k not in STRATEGIE_OMBRA]
         if not aperte:
             return ""
         elenco = " · ".join(f"{NOME_BREVE.get(k, k)} {d}" for k, d in aperte)
@@ -381,6 +387,7 @@ def job_orb_avgo():
 PULLBACK = {
     "pullback_sp500": (TICKER_SP500, "S&P 500"),
     "pullback_avgo": (TICKER_AVGO, "Broadcom (AVGO)"),
+    "pullback_nasdaq": (TICKER_NASDAQ, "Nasdaq 100"),
 }
 posizioni_pb: dict = _STATO["posizioni_pb"]   # posizione TEORICA per strategia (salvata su file)
 ultimo_pb: dict = _STATO["ultimo_pb"]         # data dell'ultima candela già elaborata
@@ -399,11 +406,15 @@ def job_pullback(name):
         if ultimo_pb.get(name) == data:
             return                                   # già elaborata (secondo controllo serale)
         ultimo_pb[name] = data
+        prima = posizioni_pb.get(name)
         if pos:
             posizioni_pb[name] = pos
         else:
             posizioni_pb.pop(name, None)
         salva_stato()
+        if name in STRATEGIE_OMBRA:
+            _chiudi_ombra_pb(name, ticker, msg, prima)
+            return
         if msg and msg.get("tipo") == "ENTRATA":
             msg["rischio_aperti"] = blocco_rischio(name, "LONG")
         if msg and send_pullback(msg):
@@ -414,12 +425,31 @@ def job_pullback(name):
         logger.error(f"[{name}] Errore: {type(e).__name__}: {e}")
 
 
+def _chiudi_ombra_pb(name, ticker, msg, prima):
+    """Solo registro: nessun messaggio; a fine posizione teorica la salva nel registro."""
+    if not msg:
+        return
+    logger.info(f"[{name}] Solo registro: {msg['tipo']} (non inviato)")
+    if msg["tipo"] not in ("STOP", "USCITA", "TEMPO") or registro is None or not prima:
+        return
+    uscita = msg["stop"] if msg["tipo"] == "STOP" else msg["close"]
+    ingresso = prima.get("entry_date") or msg["data"]
+    registro.registra_chiuso(
+        name, ticker, msg["entry"], msg["stop"], uscita, msg["tipo"],
+        ROME_TZ.localize(datetime.combine(ingresso, time(15, 30))),
+        ROME_TZ.localize(datetime.combine(msg["data"], time(22, 0))))
+
+
 def job_pullback_sp500():
     job_pullback("pullback_sp500")
 
 
 def job_pullback_avgo():
     job_pullback("pullback_avgo")
+
+
+def job_pullback_nasdaq():
+    job_pullback("pullback_nasdaq")
 
 
 
@@ -609,6 +639,8 @@ def posizioni_aperte_righe(ora):
                              f"dal {r['inviato']:%d/%m} (entry {r['entry']:.2f}, stop {r['sl']:.2f}, "
                              f"target {r['tp']:.2f})")
     for k, v in posizioni_pb.items():
+        if k in STRATEGIE_OMBRA:
+            continue
         quando = v.get("entry_date")
         righe.append(f"{NOME_BREVE.get(k, k)} LONG" + (f" dal {quando:%d/%m}" if quando else ""))
     return righe
@@ -683,7 +715,8 @@ try:
     # Ritracciamento giornaliero: dopo la chiusura USA, in ora di New York (16:10 e 16:40 ET,
     # di solito 22:10 e 22:40 italiane). Due controlli: se Yahoo è in ritardo il secondo recupera.
     for _ora, _min, _suf in ((16, 10, "a"), (16, 40, "b")):
-        for _nome, _fn in (("pullback_sp500", job_pullback_sp500), ("pullback_avgo", job_pullback_avgo)):
+        for _nome, _fn in (("pullback_sp500", job_pullback_sp500), ("pullback_avgo", job_pullback_avgo),
+                           ("pullback_nasdaq", job_pullback_nasdaq)):
             if _nome in STRATEGIE_SPENTE:
                 continue
             scheduler.add_job(_fn, "cron", day_of_week="mon-fri", hour=_ora, minute=_min,
@@ -707,9 +740,10 @@ try:
         _nota = "⚠️ Memoria su file non disponibile (vedi log)"
     elif not stato.su_volume():
         _nota = "⚠️ Nessun volume /data: la memoria si perde a ogni deploy"
-    elif posizioni_pb:
+    elif any(k in PULLBACK and k not in STRATEGIE_OMBRA for k in posizioni_pb):
         _nota = "💾 Posizioni teoriche ripristinate: " + ", ".join(
-            f"{PULLBACK[k][1]} (ingresso {v['entry_date']:%d/%m})" for k, v in posizioni_pb.items() if k in PULLBACK)
+            f"{PULLBACK[k][1]} (ingresso {v['entry_date']:%d/%m})" for k, v in posizioni_pb.items()
+            if k in PULLBACK and k not in STRATEGIE_OMBRA)
     else:
         _nota = "💾 Memoria ripristinata"
     if send_startup_message(sorted(STRATEGIE_SPENTE), _nota, sorted(STRATEGIE_OMBRA)):

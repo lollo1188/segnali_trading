@@ -51,6 +51,7 @@ Segnale a fine seduta USA, **ingresso all'apertura del giorno dopo**, solo long:
 - Se l'ingresso cade nel giorno dei risultati trimestrali (`UTILI` in `news_filter.py`) il segnale viene saltato e te lo dice. Se domani c'è un evento in calendario (NFP, CPI, FOMC) il messaggio lo segnala.
 - Risultati del backtest (`trend`, `trend_azioni`): S&P 500 PF ≈1,43 sia nello sviluppo sia nella verifica (506 trade dal 1993); AVGO PF 1,39 e 1,77 (270 trade dal 2010); **CAT non mostra vantaggio e non è inclusa**. Il vantaggio per trade è piccolo (circa +1% l'anno a rischio 1%) e AVGO è un titolo con un trend eccezionale: **prova solo in demo per 4–8 settimane**.
 - Il backtest esce alla chiusura, il live all'apertura del giorno dopo: la riga "Uscita apertura dopo (live)" di `python3 backtest.py trend` mostra quanto cambia.
+- **Nasdaq 100 (`pullback_nasdaq`) in solo registro dal 9/12/2026**: stesse regole, nessun messaggio. Quando la posizione teorica si chiude entra nel registro e nel resoconto del sabato (👻), con l'esito in R al netto di spread e commissione notturna. È l'unico candidato di `backtest.py nuovi`: PF 1,27 nel periodo di sviluppo e 1,56 in quello di verifica, 505 trade dal 1985. Si muove quasi sempre insieme al ritracciamento S&P 500, quindi è più un raddoppio della stessa scommessa che una diversificazione. Per riceverne i segnali va tolto da `OMBRA_PREDEFINITE` in `main.py`; per spegnerlo del tutto basta `STRATEGIE_SPENTE`.
 
 ---
 
@@ -118,7 +119,7 @@ Il risultato è in **R** (multipli del rischio: +2,5R = target dell'ORB, −1R =
 
 - È un esito **teorico**: non sa se hai aperto il CFD né a che prezzo. Non simula TP1, break-even e trailing (come il backtest).
 - Il ritracciamento giornaliero (9, 10) non è incluso: ha già i suoi promemoria serali.
-- **Modalità "solo registro"**: le strategie elencate nella variabile `STRATEGIE_OMBRA` (es. `orb_cat,orb_avgo`) girano normalmente ma **non mandano segnali su Telegram**. Finiscono solo nel registro e nel resoconto, segnate 👻 *solo registro*, e non contano nel rischio totale. Serve a misurare una strategia senza riceverla. Vince su `STRATEGIE_SPENTE`, quindi può restare anche lì. Non vale per il ritracciamento giornaliero.
+- **Modalità "solo registro"**: le strategie elencate nella variabile `STRATEGIE_OMBRA` (es. `orb_cat,orb_avgo`) girano normalmente ma **non mandano segnali su Telegram**. Finiscono solo nel registro e nel resoconto, segnate 👻 *solo registro*, e non contano nel rischio totale. Serve a misurare una strategia senza riceverla. Vince su `STRATEGIE_SPENTE`, quindi può restare anche lì. Per il ritracciamento giornaliero non arriva nessun messaggio serale: la posizione teorica entra nel registro solo quando si chiude. Il Ritracciamento Nasdaq è in solo registro anche senza variabile.
 - Con meno di circa 30 segnali per strategia non trarre conclusioni.
 
 ---
