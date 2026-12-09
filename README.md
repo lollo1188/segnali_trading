@@ -368,11 +368,9 @@ Revolut non pubblica l'elenco dei CFD e non ha un'API: il file è ricavato dalle
 
 Colonne: `categoria` (Azioni, ETF, Altro, Materie prime, Indici, Obbligazioni, oppure Non verificato se Yahoo non ha dati), `nome` e `ticker_revolut` come nell'app, `ticker_yahoo` da usare nel bot e nel backtest, `yahoo_ok`, `nome_yahoo` (nome ufficiale, utile per controllare).
 
-**Aggiornamento dell'8/12/2026: 4.482 CFD**, di cui 4.433 con dati Yahoo: 3.297 azioni, 1.120 ETF, 11 materie prime, 4 indici e 2 obbligazioni (materie prime, indici e obbligazioni trascritti dagli screenshot). I 48 "Non verificato" sono titoli che su Yahoo non hanno dati recenti (rinominati, acquisiti o tolti dal listino) e qualche nome rovinato dall'OCR.
+**Aggiornamento dell'8–9/12/2026: 4.766 CFD**, di cui 4.715 con dati Yahoo: 3.310 azioni, 1.389 ETF, 11 materie prime, 4 indici e 2 obbligazioni (materie prime, indici e obbligazioni trascritti dagli screenshot). I 50 "Non verificato" sono titoli che su Yahoo non hanno dati recenti (rinominati, acquisiti o tolti dal listino) e qualche nome rovinato dall'OCR. Video usati: azioni ≤ 0% e ≥ 0% nei due ordinamenti, ETF ≤ 0%, più le prime liste di azioni ed ETF.
 
-⚠️ **Mancano gli ETF scesi più dello 0,37% l'8/12** (per esempio GLD): i video "≤ 0%" erano filtrati sulle sole azioni. Per completare servono due video della lista ETF con il filtro ≤ 0%, nei due ordinamenti.
-
-⚠️ **L'app mostra al massimo 1.000 voci per lista.** Per vederle tutte si usano due filtri personalizzati, "1 day change" ≤ 0% e ≥ 0%, e ciascuno si registra **due volte con ordinamento opposto** ("1D Price Change" decrescente e crescente). In un giorno qualsiasi ogni CFD sta in almeno una delle quattro liste.
+⚠️ **L'app mostra al massimo 1.000 voci per lista.** Per vederle tutte si usano due filtri personalizzati, "1 day change" ≤ 0% e ≥ 0%, e ciascuno si registra **due volte con ordinamento opposto** ("1D Price Change" decrescente e crescente). In un giorno qualsiasi ogni CFD sta in almeno una delle quattro liste. Controlla che "Underlying assets" includa sia azioni sia ETF, oppure registra le due categorie separatamente.
 
 Per aggiornare (serve `apt-get install ffmpeg tesseract-ocr`):
 ```bash

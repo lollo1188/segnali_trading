@@ -103,3 +103,8 @@ def test_stesso_ticker_per_due_nomi_diversi():
     coppie = [("LI", "Li Auto Inc")] * 8 + [("LI", "Lennox International")] * 5 + [("LII", "Lennox International")] * 2
     voci = c.voci_uniche(c.unisci(coppie))
     assert sorted(voci) == [("Lennox International", "LII"), ("Li Auto Inc", "LI")]
+
+
+def test_ticker_con_etichetta():
+    coppie = c.coppie_da_testo(["_ Nike\nNKE:CFD - Sportswear\nNatural Gas\nNGAS:CFD · Energy Products\n"])
+    assert coppie == [("NKE", "Nike"), ("NGAS", "Natural Gas")]

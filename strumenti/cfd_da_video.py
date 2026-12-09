@@ -47,6 +47,7 @@ RITAGLIO = (50 / 360, 60 / 800, 222 / 360, 690 / 800)
 # Righe dell'intestazione e dei filtri (restano in cima mentre si scorre): non sono nomi
 INTESTAZIONE = re.compile(r"percent|day chang|hr chang|Search assets|All filters|Underlying|"
                           r"Price Change|Only the first|^Save$", re.I)
+ETICHETTA = re.compile(r"\s*[·•\-+.,]\s*[A-Z][a-z]")
 TICKER = re.compile(r"([A-Z0-9][A-Z0-9.\-]{0,9})\s*:?\s*CFD\b")
 
 # Strumenti con pochi CFD, trascritti dagli screenshot (8/12/2026).
@@ -81,7 +82,8 @@ CORREZIONI_PER_NOME = {("AI", "American Integrity"): "AII", ("TEX", "VTEX"): "VT
                        ("TRII", "Thomson Reuters"): "TRI", ("GII", "G-lll Apparel"): "GIII",
                        ("GNT", "Versigent"): "VGNT", ("ITEX", "Terex"): "TEX",
                        ("NTH", "Lantheus"): "LNTH", ("OCT", "Innovator Int Dev"): "IOCT",
-                       ("WD", "Woodward"): "WWD", ("INUV", "Fund Inc"): None}
+                       ("WD", "Woodward"): "WWD", ("TCAL", "Tortoise"): "TCAI",
+                       ("INUV", "Fund Inc"): None}
 
 # Correzioni verificate a mano di letture OCR sbagliate (lettura -> ticker giusto)
 CORREZIONI_OCR = {"BAL": "BAI", "NWEL": "NWFL", "WERD": "WFRD", "MFIL": "MFI", "NUG": None}
@@ -138,7 +140,8 @@ def coppie_da_testo(testi: Iterable[str]) -> List[Tuple[str, str]]:
             if not riga:
                 continue
             m = TICKER.search(riga)
-            if m and m.end() >= len(riga) - 2:
+            # dopo il ticker può esserci un'etichetta: "NKE:CFD · Sportswear"
+            if m and (m.end() >= len(riga) - 2 or ETICHETTA.match(riga[m.end():])):
                 nome = pulisci_nome(" ".join(sopra))
                 coppie.append((m.group(1), "" if "CFDs" in nome else nome))
                 sopra = []
