@@ -1,0 +1,99 @@
+# 🔬 Backtest
+
+```bash
+python3 backtest.py               # 4 strategie storiche (Surfista, Pendolo, Rompighiaccio, Barile Caldo)
+python3 backtest.py bot           # VWAP Reversal, London Sweep, Kumo Oro 4H e Kumo Nasdaq 1H
+python3 backtest.py orb           # ORB S&P500 e varianti sperimentali (60 giorni)
+python3 backtest.py azioni        # ORB su CAT e AVGO (60 giorni)
+python3 backtest.py trend         # ritracciamento nel trend, S&P500 giornaliero (dal 1993)
+python3 backtest.py trend_azioni  # stessa idea su CAT e AVGO
+python3 backtest.py nuovi         # strategie del bot su altri CFD Revolut
+python3 verifica_backtest.py      # controlla che bot e backtest diano gli stessi segnali
+COSTI_X=2 python3 backtest.py orb # stress test: spread moltiplicati per 2
+```
+
+**Profit Factor (PF)** = profitti netti / perdite nette su tutti i trade, costi inclusi, compresi quelli chiusi a fine sessione senza toccare stop né target (colonna `Open`). Con meno di circa 100 trade il PF non è affidabile.
+
+## Risultati
+
+| Strategia | Dati | Risultato | Giudizio |
+|---|---|---|---|
+| Ritracciamento S&P 500 | giornaliero dal 1993 | PF ≈1,43 sia nello sviluppo (70%) sia nella verifica (30%), 506 trade | **la più solida** |
+| Ritracciamento Nasdaq 100 | giornaliero dal 1985 | PF 1,27 sviluppo, 1,56 verifica, 505 trade, 1,22 con costi doppi | candidato, in solo registro |
+| Ritracciamento AVGO | giornaliero dal 2010 | PF 1,39 sviluppo, 1,77 verifica, 270 trade, 1,26 con costi tripli | probabilmente merito del trend del titolo (vedi sotto) |
+| Ritracciamento CAT | giornaliero | PF 0,90 sviluppo, 0,92 verifica | nessun vantaggio, non inclusa |
+| ORB S&P500 | 60 giorni a 15 min | PF 1,40 su 59 trade, 1,22 con costi doppi | non validata: campione piccolo |
+| ORB CAT / AVGO | 60 giorni a 15 min | PF 1,25 (36 trade) / 1,30 (46 trade) | non validate |
+| VWAP Reversal Oro | 60 giorni | PF 1,71 su 10 trade | campione troppo piccolo |
+| London Sweep Oro | 60 giorni | PF 0,69 su 8 trade | in perdita |
+| Kumo Rider Oro 4H | 2 anni | PF 0,83 su 10 trade | in perdita |
+| Kumo Rider Nasdaq 1H | 2 anni | 5 trade, tutti in perdita | in perdita |
+| ORB ANT | — | quotata dal 19/11/2026 | backtest impossibile |
+
+Misure del 27/11/2026 (strategie del bot) e del 9/12/2026 (`nuovi`), con i costi Revolut attuali. I PF scritti in passato per le strategie sull'oro e sul Nasdaq (1.84, 1.55, 1.62, 1.51) non sono confermati.
+
+- **AVGO:** il rendimento è piccolo (circa +17% in 16 anni, ≈1% l'anno a rischio 1%, in mercato circa il 15% dei giorni). Funziona anche senza il filtro sulla media a 200 giorni: gran parte del vantaggio può dipendere dal trend eccezionale del titolo, scelto col senno di poi.
+- **ORB:** circa due trade su tre chiudono a fine sessione senza toccare stop né target (37 su 59 per l'S&P 500).
+- **Ritracciamento:** il backtest esce alla chiusura, il bot all'apertura del giorno dopo. La riga "Uscita apertura dopo (live)" di `backtest.py trend` mostra la differenza.
+
+## Strategie del bot su altri CFD (`backtest.py nuovi`)
+
+Strumenti e criteri sono stati fissati **prima** di vedere i risultati. Per passare servono:
+- almeno 30 trade;
+- PF ≥ 1,2;
+- PF > 1 in entrambe le metà del periodo (per il ritracciamento: sviluppo 70% e verifica 30%);
+- PF > 1,1 con costi doppi.
+
+Passa solo il **Ritracciamento Nasdaq 100**. Non passano:
+- ORB US 30: PF 1,04 su 43 trade;
+- ORB Russell 2000: PF 1,36 su 65 trade, ma 0,96 nella prima metà. I volumi sono quelli di IWM, perché Yahoo non li dà per `^RUT`;
+- Ritracciamento US 30 (PF 1,15 e 1,13) e Russell 2000 (0,90 e 1,07);
+- VWAP Reversal su argento e platino, Kumo 4H su argento, platino, WTI, Brent e Treasury 10 anni: 6–17 trade ciascuno, troppo pochi.
+
+## Bot e backtest coincidono
+
+`python3 verifica_backtest.py` riesegue le funzioni del bot su ogni controllo storico e le confronta con il backtest. Usa gli stessi orari dello scheduler, gli stessi dati che Yahoo dava in quel momento e le stesse pause tra segnali. Al 27/11/2026 i segnali e i prezzi coincidono per tutte e sei le strategie accese:
+
+| Strategia | Segnali uguali |
+|---|---|
+| VWAP Reversal | 10/10 |
+| London Sweep | 8/8 |
+| Kumo Oro | 10/10 |
+| Kumo Nasdaq | 5/5 |
+| ORB S&P500 | 57/57 |
+| Ritracciamento S&P500 | 152/152 eventi in 4 anni |
+
+## Costi usati
+
+- **Spread** andata e ritorno, in % del valore della posizione:
+
+  | Strumento | Spread | Fonte |
+  |---|---|---|
+  | S&P 500 | ≈0,019% | schermata d'ordine |
+  | Azioni | ≈0,039% | KID Revolut del 28/04/2026 |
+  | Materie prime | ≈0,038% | KID Revolut del 28/04/2026 |
+  | Indici | ≈0,004% (nei backtest prudenzialmente 0,02%) | KID Revolut del 28/04/2026 |
+  | Oro (XAU:CFD) | ≈0,008% | schermata d'ordine |
+
+- **Commissione notturna long:**
+  - in generale: valore × (tasso base ≈3,8% + mark-up 3%) / 365, cioè ≈6,8% annuo, usata nei backtest giornalieri;
+  - oro: ≈0,015% al giorno (≈5,3% annuo), con margine 5%.
+
+Spread e tassi variano per orario e strumento: ricontrollali nell'app.
+
+## Limiti
+
+- Yahoo dà solo circa 60 giorni di dati a 15 minuti: le strategie intraday si testano su poche decine di trade.
+- Nessun backtest include il filtro notizie.
+- Non sono simulati:
+  - il TP1 con break-even dell'ORB;
+  - il TP1 al 50% e il trailing del London Sweep;
+  - la commissione notturna nel Kumo, che esce comunque dopo circa 10 giorni.
+- Se nella stessa candela si toccano stop e target, conta lo stop.
+- **ORB BASE** (`backtest.py orb`) riproduce il bot:
+  - opening range alle 09:30 di New York;
+  - candele valutate 09:45–15:15 ET;
+  - al massimo un LONG e uno SHORT al giorno;
+  - chiusura alle 15:45 ET.
+
+  Le varianti sperimentali (Liquidity Grab, Initial Balance, Gap Fill, Regime) e il backtest `azioni` usano invece le 15:30 italiane. Nelle settimane con l'ora legale sfasata simulano quindi la candela sbagliata.

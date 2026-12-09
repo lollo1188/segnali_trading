@@ -6,6 +6,7 @@ Esegui con: python3 backtest.py          (4 strategie storiche)
             python3 backtest.py trend    (ritracciamento nel trend, S&P500 giornaliero)
             python3 backtest.py trend_azioni   (stessa idea su CAT e AVGO)
             python3 backtest.py bot      (VWAP Reversal, London Sweep, Kumo Oro e Nasdaq)
+            python3 backtest.py nuovi    (strategie del bot su US 30, Russell, argento, platino, petrolio, Treasury)
 
 VERSIONE CORRETTA:
  - PF = profitti netti / perdite nette su TUTTI i trade (anche quelli "OPEN",
@@ -280,7 +281,21 @@ def backtest_barile_caldo():
 
 
 # ── ORB S&P500 — backtest parametrico ────────────────────────────────────────
-def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52, rsi_short=48):
+def _risultato(signals, costo, label, dividi=False):
+    """simulate() su tutti i segnali; con dividi=True anche sulla prima e sulla seconda metà
+    del periodo (in ordine di tempo), per vedere se il risultato regge in entrambe."""
+    df = pd.DataFrame(signals)
+    if not dividi:
+        return simulate(df, costo, label)
+    df = df.sort_values("ts")
+    meta = df["ts"].iloc[0] + (df["ts"].iloc[-1] - df["ts"].iloc[0]) / 2
+    return [simulate(df, costo, label),
+            simulate(df[df["ts"] < meta], costo, "  1ª metà"),
+            simulate(df[df["ts"] >= meta], costo, "  2ª metà")]
+
+
+def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52, rsi_short=48,
+                       ticker="^GSPC", costo=None, dividi=False, volume_da=None):
     """ORB S&P500 con le stesse regole e gli stessi orari del bot (strategies.check_orb_sp500):
      - opening range = candela delle 09:30 di New York (non 15:30 italiane: corretto nelle
        settimane con ora legale sfasata);
@@ -292,9 +307,14 @@ def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52
      - uscita: stop o target, altrimenti chiusura alle 15:45 ET (ora indicata nel messaggio).
     TP1 e break-even non simulati."""
     print(f"⏳ Backtest {label}...")
-    df = get_data("^GSPC", "60d", "15m")
+    df = get_data(ticker, "60d", "15m")
     if df is None:
         return None
+    if volume_da:          # indici senza volumi su Yahoo (^RUT): volumi dell'ETF sullo stesso indice
+        vol = get_data(volume_da, "60d", "15m")
+        if vol is None:
+            return None
+        df["Volume"] = vol["Volume"].reindex(df.index)
     if df.index.tz is None:
         df.index = df.index.tz_localize("UTC")
     df.index = df.index.tz_convert(ROME_TZ)
@@ -378,7 +398,7 @@ def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52
     if not signals:
         print(f"  Nessun segnale per {label}")
         return None
-    return simulate(pd.DataFrame(signals), COSTS["SP500"], f"🟢 {label}")
+    return _risultato(signals, COSTS["SP500"] if costo is None else costo, f"🟢 {label}", dividi)
 
 
 # ── Helper: simula forward fino a fine sessione ───────────────────────────────
@@ -1104,7 +1124,7 @@ def backtest_pullback_azioni():
 # Pausa tra segnali nella stessa direzione come nel bot (4h VWAP, 12h London e
 # Kumo Oro, 8h Kumo Nasdaq).
 #
-# Semplificazioni (vedi anche i limiti nel README):
+# Semplificazioni (vedi anche i limiti in docs/BACKTEST.md):
 #  - prezzi del future COMEX (GC=F) per l'oro, come il bot;
 #  - London Sweep: tutta la posizione a target o stop (il bot suggerisce TP1 al 50%
 #    e trailing di $4, non simulati);
@@ -1139,9 +1159,9 @@ def _uscita_swing(df, i, direzione, sl, tp, max_candele):
     return _forward_exit(df.iloc[i + 1:i + 1 + max_candele], direzione, sl, tp)
 
 
-def backtest_vwap_reversal_oro():
-    print("⏳ Backtest VWAP REVERSAL ORO (15min, ~60 giorni)...")
-    df = get_data("GC=F", "60d", "15m")
+def backtest_vwap_reversal_oro(ticker="GC=F", label="🟡 VWAP REVERSAL ORO", costo=None, dividi=False):
+    print(f"⏳ Backtest {label} (15min, ~60 giorni)...")
+    df = get_data(ticker, "60d", "15m")
     if df is None:
         return None
     df = _indice_roma(df)
@@ -1187,7 +1207,7 @@ def backtest_vwap_reversal_oro():
     if not signals:
         print("  Nessun segnale")
         return None
-    return simulate(pd.DataFrame(signals), COSTS["GOLD"], "🟡 VWAP REVERSAL ORO")
+    return _risultato(signals, COSTS["GOLD"] if costo is None else costo, label, dividi)
 
 
 def backtest_london_sweep_oro():
@@ -1285,9 +1305,9 @@ def _segnali_kumo(df, filtro_orario=None, pausa_ore=12, max_candele=60):
     return signals
 
 
-def backtest_kumo_oro_4h():
-    print("⏳ Backtest KUMO RIDER ORO 4H (~2 anni)...")
-    df_1h = get_data("GC=F", "2y", "1h")
+def backtest_kumo_oro_4h(ticker="GC=F", label="🟡 KUMO RIDER ORO 4H", costo=None, dividi=False):
+    print(f"⏳ Backtest {label} (~2 anni)...")
+    df_1h = get_data(ticker, "2y", "1h")
     if df_1h is None:
         return None
     df = resample_4h(_indice_roma(df_1h))
@@ -1296,7 +1316,7 @@ def backtest_kumo_oro_4h():
     if not signals:
         print("  Nessun segnale")
         return None
-    return simulate(pd.DataFrame(signals), COSTS["GOLD"], "🟡 KUMO RIDER ORO 4H")
+    return _risultato(signals, COSTS["GOLD"] if costo is None else costo, label, dividi)
 
 
 def backtest_kumo_nasdaq_1h():
@@ -1317,6 +1337,78 @@ def backtest_kumo_nasdaq_1h():
         print("  Nessun segnale")
         return None
     return simulate(pd.DataFrame(signals), COSTS["NASDAQ"], "🔵 KUMO RIDER NASDAQ 1H")
+
+
+# Strumenti nuovi (dall'elenco dei CFD Revolut), decisi PRIMA di vedere i risultati.
+# Ogni strategia gira solo su strumenti simili a quello per cui è nata.
+NUOVI_STRUMENTI = {
+    "orb": [("^DJI", "US 30"), ("^RUT", "US Small Cap 2000")],      # ^RUT con i volumi di IWM
+    "trend": [("^DJI", "US 30"), ("^RUT", "US Small Cap 2000"), ("^NDX", "Nasdaq 100")],
+    "vwap": [("SI=F", "Argento"), ("PL=F", "Platino")],
+    "kumo": [("SI=F", "Argento"), ("PL=F", "Platino"), ("CL=F", "Petrolio WTI"),
+             ("BZ=F", "Petrolio Brent"), ("ZN=F", "Treasury 10 anni")],
+}
+# Criteri per passare in "solo registro": almeno 30 trade, PF ≥ 1,2 su tutto il periodo,
+# PF > 1 in entrambe le metà (o nella verifica 30% per il trend) e PF > 1,1 con costi x2.
+MIN_TRADE, MIN_PF = 30, 1.2
+
+
+COSTO_NUOVI = {"^DJI": COSTS["SP500"], "^RUT": COSTS["SP500"], "^NDX": COSTS["NASDAQ"]}  # resto: 0,04%
+
+
+def _esito(tutto, meta1, meta2, x2):
+    """Promosso se rispetta tutti i criteri; altrimenti il primo motivo per cui non passa."""
+    if tutto is None or tutto["trades"] < MIN_TRADE:
+        return f"❌ pochi trade ({0 if tutto is None else tutto['trades']})"
+    if tutto["pf"] < MIN_PF:
+        return f"❌ PF {tutto['pf']:.2f}"
+    if meta1 is None or meta2 is None or meta1["pf"] <= 1 or meta2["pf"] <= 1:
+        return "❌ non regge in entrambe le metà"
+    if x2 is None or x2["pf"] <= 1.1:
+        return "❌ fragile con costi x2"
+    return "✅ candidato al solo registro"
+
+
+def backtest_nuovi_strumenti():
+    """Strategie del bot sugli strumenti nuovi (python3 backtest.py nuovi)."""
+    righe, esiti = [], []
+    prove = ([("ORB", t, n, lambda t, n, c, d: backtest_orb_sp500(f"ORB {n}", ticker=t, costo=c, dividi=d,
+                                                                   volume_da="IWM" if t == "^RUT" else None))
+              for t, n in NUOVI_STRUMENTI["orb"]]
+             + [("VWAP", t, n, lambda t, n, c, d: backtest_vwap_reversal_oro(t, f"VWAP {n}", c, d))
+                for t, n in NUOVI_STRUMENTI["vwap"]]
+             + [("KUMO 4H", t, n, lambda t, n, c, d: backtest_kumo_oro_4h(t, f"KUMO 4H {n}", c, d))
+                for t, n in NUOVI_STRUMENTI["kumo"]])
+    for nome, t, n, f in prove:
+        costo = COSTO_NUOVI.get(t, COSTS["WTI"])
+        r = f(t, n, costo, True)
+        if not r:
+            esiti.append((f"{nome} {n}", "❌ nessun segnale"))
+            continue
+        x2 = f(t, n, costo * 2, False)
+        righe += [x for x in r if x is not None]
+        esiti.append((f"{nome} {n}", _esito(*r, x2)))
+
+    for t, n in NUOVI_STRUMENTI["trend"]:
+        costo = COSTO_NUOVI.get(t, COSTS["WTI"])
+        r = backtest_pullback(t, n, costo_spread=costo)
+        if not r:
+            esiti.append((f"TREND {n}", "❌ nessun trade"))
+            continue
+        per = {x["label"]: x for x in r}
+        sv, ve = per.get("Sviluppo (70%) RSI2<10"), per.get("VERIFICA (30%) RSI2<10")
+        tutto = {**sv, "trades": sv["trades"] + ve["trades"]} if sv and ve else None
+        if tutto:
+            tutto["pf"] = min(sv["pf"], ve["pf"])        # prudente: il peggiore dei due periodi
+        esiti.append((f"TREND {n}", _esito(tutto, sv, ve, per.get("Tutto, costi x2"))))
+
+    print_results(righe)
+    print("━━━━━━━━━━━━ ESITO (criteri decisi prima dei risultati) ━━━━━━━━━━━━")
+    print(f"Almeno {MIN_TRADE} trade, PF ≥ {MIN_PF}, PF > 1 in entrambe le metà del periodo")
+    print("(per il trend: sviluppo 70% e verifica 30%), PF > 1,1 con costi x2.\n")
+    for nome, e in esiti:
+        print(f" {nome:<28} {e}")
+    return esiti
 
 
 if __name__ == "__main__":
@@ -1344,6 +1436,8 @@ if __name__ == "__main__":
             backtest_kumo_nasdaq_1h(),
         ]
         print_results([r for r in results if r is not None])
+    elif len(sys.argv) > 1 and sys.argv[1] == "nuovi":
+        backtest_nuovi_strumenti()
     elif len(sys.argv) > 1 and sys.argv[1] == "azioni":
         print("🔍 Backtest ORB su azioni singole — circa 60 giorni di dati...\n")
         results = [

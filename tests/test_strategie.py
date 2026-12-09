@@ -131,3 +131,13 @@ def test_orb_mezza_seduta_chiudi_entro_18_45(breakout_vigilia):
 def test_orb_niente_segnali_dopo_la_chiusura_anticipata(breakout_vigilia, monkeypatch):
     monkeypatch.setattr(st, "adesso_et", lambda: ET.localize(datetime.combine(VIGILIA, time(13, 2))))
     assert st.check_orb_sp500() is None
+
+
+def test_criteri_nuovi_strumenti():
+    import backtest as b
+    r = lambda n, pf: {"trades": n, "pf": pf}
+    assert b._esito(r(40, 1.5), r(20, 1.3), r(20, 1.6), r(40, 1.3)).startswith("✅")
+    assert "pochi trade" in b._esito(r(12, 3.0), r(6, 3), r(6, 3), r(12, 3))
+    assert "PF" in b._esito(r(40, 1.1), r(20, 1.1), r(20, 1.1), r(40, 1.0))
+    assert "metà" in b._esito(r(40, 1.4), r(20, 0.9), r(20, 1.8), r(40, 1.3))
+    assert "costi x2" in b._esito(r(40, 1.3), r(20, 1.2), r(20, 1.4), r(40, 1.05))

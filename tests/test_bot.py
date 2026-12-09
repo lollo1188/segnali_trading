@@ -208,7 +208,7 @@ def test_solo_registro(bot, inviati, monkeypatch, tmp_path):
 
 def test_ombra_vince_su_spente(monkeypatch):
     """Una strategia sia in STRATEGIE_SPENTE sia in STRATEGIE_OMBRA gira in solo registro;
-    il ritracciamento non è ammesso in ombra."""
+    il ritracciamento Nasdaq è in solo registro anche senza variabile."""
     import os
     monkeypatch.setenv("STRATEGIE_SPENTE", "orb_ant,orb_cat,orb_avgo,pullback_avgo")
     monkeypatch.setenv("STRATEGIE_OMBRA", "orb_cat,orb_avgo,pullback_avgo")
@@ -217,8 +217,8 @@ def test_ombra_vince_su_spente(monkeypatch):
     src = open(os.path.join(radice, "main.py"), encoding="utf-8").read().split("# ── Main ──")[0]
     ns = {"__name__": "main_test2"}
     exec(compile(src, "main.py", "exec"), ns)
-    assert ns["STRATEGIE_OMBRA"] == {"orb_cat", "orb_avgo"}
-    assert ns["STRATEGIE_SPENTE"] == {"orb_ant", "pullback_avgo"}
+    assert ns["STRATEGIE_OMBRA"] == {"orb_cat", "orb_avgo", "pullback_avgo", "pullback_nasdaq"}
+    assert ns["STRATEGIE_SPENTE"] == {"orb_ant"}
 
 
 @pytest.mark.parametrize("ora_controllo", [datetime(2026, 11, 27, 23, 10), datetime(2026, 11, 28, 20, 10)])
@@ -268,3 +268,34 @@ def test_avvisi_dati_non_ripetuti_dopo_un_riavvio(monkeypatch, tmp_path):
     ns["job_salute_dati"]()
     assert len(inviati) == 1 and "di nuovo aggiornati" in inviati[0]
     assert stato.carica()["avvisi"]["dati_fermi"] == []
+
+
+def test_ritracciamento_nasdaq_solo_registro(bot, monkeypatch, tmp_path):
+    """In ombra: nessun messaggio, nessun rischio aperto, e a fine posizione il trade
+    entra nel registro già chiuso (con spread e commissione notturna)."""
+    from datetime import date
+    import registro
+    monkeypatch.setenv("STATO_PATH", str(tmp_path / "stato.json"))
+    monkeypatch.setattr(registro, "_registro", None)
+    monkeypatch.setitem(bot, "registro", registro)
+    monkeypatch.setitem(bot, "salva_stato", lambda: None)
+    assert "pullback_nasdaq" in bot["STRATEGIE_OMBRA"]
+    inviati = []
+    monkeypatch.setitem(bot, "send_pullback", lambda m: inviati.append(m) or True)
+    pos = {"entry_date": date(2027, 3, 16), "atr": 100.0, "signal_date": date(2027, 3, 15)}
+    risposte = [({"tipo": "ENTRATA", "data": date(2027, 3, 15)}, pos, date(2027, 3, 15)),
+                ({"tipo": "USCITA", "data": date(2027, 3, 18), "entry": 20000.0, "stop": 19700.0,
+                  "close": 20150.0}, None, date(2027, 3, 18))]
+    monkeypatch.setitem(bot, "analizza_pullback", lambda *a: risposte.pop(0))
+    pb = bot["posizioni_pb"]
+    pb.pop("pullback_nasdaq", None)
+    bot["ultimo_pb"].pop("pullback_nasdaq", None)
+    bot["job_pullback"]("pullback_nasdaq")
+    assert "pullback_nasdaq" in pb and inviati == []
+    assert "Ritracciamento Nasdaq" not in bot["blocco_rischio"]("orb_sp500", "LONG")
+    bot["job_pullback"]("pullback_nasdaq")
+    assert "pullback_nasdaq" not in pb and inviati == []
+    rec = [r for r in registro._tutti() if r["strategia"] == "pullback_nasdaq"][-1]
+    assert rec["ombra"] and rec["esito"] == "USCITA"
+    assert 0.45 < rec["r"] < 0.5          # +0,5R meno spread e 2 giorni di finanziamento
+    assert "Ritracciamento Nasdaq 100 👻" in registro.riepilogo(7, rec["chiuso"])

@@ -16,7 +16,9 @@ chiusura della candela.
 
 ⚠️ Esito TEORICO: il bot non sa se hai aperto il CFD né a che prezzo.
 ⚠️ Non segue TP1 e break-even dell'ORB, né TP1 e trailing del London Sweep (come il backtest).
-⚠️ Ritracciamento giornaliero (9, 10) escluso: ha già i suoi promemoria serali.
+⚠️ Ritracciamento giornaliero inviato su Telegram escluso: ha già i suoi promemoria serali.
+   In modalità solo registro invece entra qui, già chiuso, quando la posizione teorica
+   finisce (registra_chiuso).
 """
 
 import logging
@@ -40,13 +42,16 @@ _lock = threading.RLock()
 # Spread andata+ritorno in % del valore (come backtest.py: schermata/KID Revolut)
 COSTI = {"vwap_gold": 0.0001, "london_sweep": 0.0001, "kumo_gold_4h": 0.0001,
          "orb_sp500": 0.0002, "kumo_nasdaq": 0.0002,
-         "orb_ant": 0.0004, "orb_cat": 0.0004, "orb_avgo": 0.0004}
+         "orb_ant": 0.0004, "orb_cat": 0.0004, "orb_avgo": 0.0004,
+         "pullback_nasdaq": 0.0002}
+FINANZIAMENTO_ANNUO = 0.068      # commissione notturna long ≈ 6,8% annuo (come backtest.py)
 INTERVALLO = {"vwap_gold": "15m", "london_sweep": "15m", "orb_sp500": "15m",
               "orb_ant": "15m", "orb_cat": "15m", "orb_avgo": "15m",
               "kumo_gold_4h": "1h", "kumo_nasdaq": "1h"}
 NOMI = {"vwap_gold": "VWAP Reversal Oro", "london_sweep": "London Sweep Oro",
         "orb_sp500": "ORB S&amp;P500", "orb_ant": "ORB Anthropic PBC", "orb_cat": "ORB CAT",
-        "orb_avgo": "ORB AVGO", "kumo_gold_4h": "Kumo Oro 4H", "kumo_nasdaq": "Kumo Nasdaq 1H"}
+        "orb_avgo": "ORB AVGO", "kumo_gold_4h": "Kumo Oro 4H", "kumo_nasdaq": "Kumo Nasdaq 1H",
+        "pullback_nasdaq": "Ritracciamento Nasdaq 100"}
 STRATEGIE_USA_INTRADAY = {"orb_sp500", "orb_ant", "orb_cat", "orb_avgo"}
 GIORNI_SWING = 14
 
@@ -110,6 +115,31 @@ def registra(name: str, ticker: str, signal: dict, inviato: Optional[datetime] =
             _salva()
     except Exception as e:
         logger.error(f"[registro] {name}: segnale non registrato ({type(e).__name__}: {e})")
+
+
+def registra_chiuso(name: str, ticker: str, entry: float, stop: float, uscita: float, esito: str,
+                    entrata: datetime, chiuso: datetime, ombra: bool = True) -> None:
+    """Salva una posizione giornaliera (ritracciamento) già conclusa: LONG, nessun target.
+    R al netto di spread e commissione notturna per i giorni di calendario in posizione."""
+    try:
+        rischio = entry - stop
+        if rischio <= 0:
+            return
+        giorni = max((chiuso.date() - entrata.date()).days, 0)
+        costo = COSTI.get(name, 0.0002) + FINANZIAMENTO_ANNUO * giorni / 365
+        rec = {"strategia": name, "ticker": ticker, "direzione": "LONG",
+               "entry": float(entry), "sl": float(stop), "tp": None,
+               "candela_fine": entrata, "inviato": entrata, "prezzo_invio": None,
+               "scadenza": chiuso, "giornaliero": True,
+               "esito": esito, "uscita": float(uscita), "chiuso": chiuso,
+               "r": round((uscita - entry) / rischio - costo * entry / rischio, 3)}
+        if ombra:
+            rec["ombra"] = True
+        with _lock:
+            _tutti().append(rec)
+            _salva()
+    except Exception as e:
+        logger.error(f"[registro] {name}: posizione non registrata ({type(e).__name__}: {e})")
 
 
 def aperti(ora: Optional[datetime] = None) -> List[dict]:
@@ -200,7 +230,8 @@ def _statistiche(recs: List[dict]) -> dict:
         if r.get("prezzo_invio") is not None and abs(r["entry"] - r["sl"]) > 0:
             d = 1 if r["direzione"] == "LONG" else -1
             slip.append((r["prezzo_invio"] - r["entry"]) * d / abs(r["entry"] - r["sl"]) * 100)
-    ritardi = [(r["inviato"] - r["candela_fine"]).total_seconds() / 60 for r in recs]
+    ritardi = [(r["inviato"] - r["candela_fine"]).total_seconds() / 60 for r in recs
+               if not r.get("giornaliero")]
     ombra = bool(recs) and all(r.get("ombra") for r in recs)
     return {"n": len(recs), "chiusi": len(chiusi), "aperti": sum(1 for r in recs if r.get("esito") is None),
             "vinti": len(vinti), "persi": len(persi), "r_tot": sum(vinti) + sum(persi), "pf": pf,
