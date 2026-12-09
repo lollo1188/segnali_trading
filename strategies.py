@@ -36,12 +36,8 @@ logger = logging.getLogger(__name__)
 ROME_TZ = pytz.timezone("Europe/Rome")
 ET_TZ = pytz.timezone("America/New_York")
 
-TICKER_GOLD = "GC=F"   # future COMEX: su Revolut l'oro è SPOT, i prezzi differiscono (vedi notifier)
-TICKER_SP500 = "^GSPC"
-TICKER_NASDAQ = "^NDX"
-TICKER_ANT = os.environ.get("TICKER_ANT", "ANT")     # Anthropic PBC, Nasdaq (da giovedì 19/11/2026)
-TICKER_CAT = os.environ.get("TICKER_CAT", "CAT")     # Caterpillar, NYSE
-TICKER_AVGO = os.environ.get("TICKER_AVGO", "AVGO")  # Broadcom, Nasdaq
+from strategie_config import (  # noqa: E402,F401  (simboli usati anche da main.py)
+    TICKER_GOLD, TICKER_SP500, TICKER_NASDAQ, TICKER_ANT, TICKER_CAT, TICKER_AVGO)
 
 
 # ── Orari di New York ─────────────────────────────────────────────────────────

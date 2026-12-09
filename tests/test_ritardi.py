@@ -77,12 +77,10 @@ def test_tickers_in_uso_esclude_le_spente(bot, monkeypatch):
     assert "ANT" not in t and "GC=F" in t and "^GSPC" in t
 
 
-def test_oro_controllato_12_minuti_dopo_la_chiusura():
+def test_oro_controllato_12_minuti_dopo_la_chiusura(bot):
     """Yahoo pubblica l'oro con 10 minuti di ritardo: VWAP, London e Kumo Oro ai :12."""
-    import os
-    src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "main.py"),
-               encoding="utf-8").read()
-    assert 'QUARTI_ORO = "12,27,42,57"' in src
-    assert '_aggiungi_job(job_vwap_gold, "vwap_gold", "cron", minute=QUARTI_ORO)' in src
-    assert '_aggiungi_job(job_london_sweep, "london_sweep", "cron", minute=QUARTI_ORO)' in src
-    assert '_aggiungi_job(job_kumo_gold_4h, "kumo_gold_4h", "cron", minute=12)' in src
+    jobs = {j.id: str(j.trigger) for j in bot["crea_scheduler"]().get_jobs()}
+    for nome in ("vwap_gold", "london_sweep"):
+        assert "minute='12,27,42,57'" in jobs[nome]
+    assert "minute='12'" in jobs["kumo_gold_4h"]
+    assert "minute='2,17,32,47'" in jobs["orb_sp500"]

@@ -1,16 +1,20 @@
 # 🔬 Backtest
 
 ```bash
-python3 backtest.py               # 4 strategie storiche (Surfista, Pendolo, Rompighiaccio, Barile Caldo)
 python3 backtest.py bot           # VWAP Reversal, London Sweep, Kumo Oro 4H e Kumo Nasdaq 1H
-python3 backtest.py orb           # ORB S&P500 e varianti sperimentali (60 giorni)
+python3 backtest.py orb           # ORB S&P500 (60 giorni)
 python3 backtest.py azioni        # ORB su CAT e AVGO (60 giorni)
 python3 backtest.py trend         # ritracciamento nel trend, S&P500 giornaliero (dal 1993)
 python3 backtest.py trend_azioni  # stessa idea su CAT e AVGO
 python3 backtest.py nuovi         # strategie del bot su altri CFD Revolut
 python3 verifica_backtest.py      # controlla che bot e backtest diano gli stessi segnali
 COSTI_X=2 python3 backtest.py orb # stress test: spread moltiplicati per 2
+
+python3 backtest_sperimentale.py      # 4 strategie storiche, non nel bot (Surfista, Pendolo, Rompighiaccio, Barile Caldo)
+python3 backtest_sperimentale.py orb  # varianti ORB non nel bot (Liquidity Grab, Initial Balance, Gap Fill, Regime)
 ```
+
+Il backtest usa gli stessi indicatori del bot (`strategies.py`) e gli stessi costi (`strategie_config.py`).
 
 **Profit Factor (PF)** = profitti netti / perdite nette su tutti i trade, costi inclusi, compresi quelli chiusi a fine sessione senza toccare stop né target (colonna `Open`). Con meno di circa 100 trade il PF non è affidabile.
 
@@ -96,4 +100,4 @@ Spread e tassi variano per orario e strumento: ricontrollali nell'app.
   - al massimo un LONG e uno SHORT al giorno;
   - chiusura alle 15:45 ET.
 
-  Le varianti sperimentali (Liquidity Grab, Initial Balance, Gap Fill, Regime) e il backtest `azioni` usano invece le 15:30 italiane. Nelle settimane con l'ora legale sfasata simulano quindi la candela sbagliata.
+  Le varianti di `backtest_sperimentale.py` e il backtest `azioni` usano invece le 15:30 italiane. Nelle settimane con l'ora legale sfasata simulano quindi la candela sbagliata.

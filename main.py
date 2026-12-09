@@ -13,7 +13,7 @@ ROME_TZ = pytz.timezone("Europe/Rome")
 AVVIO = datetime.now(ROME_TZ)          # per il buongiorno: "bot attivo da ..."
 
 
-# ── Health server — avvia PRIMA di qualsiasi import pesante ──────────────────
+# ── Health server ─────────────────────────────────────────────────────────────
 # Risponde 503 se lo scheduler non dà segni di vita da più di MAX_SILENZIO_MIN minuti
 # (battito aggiornato da un job ogni 5 minuti). Il ciclo principale, nello stesso caso,
 # chiude il processo e Railway lo riavvia (restartPolicyType = "always").
@@ -43,54 +43,30 @@ def run_health_server():
     server.serve_forever()
 
 
-# Avvia health server nel thread principale subito
-health_thread = threading.Thread(target=run_health_server, daemon=True)
-health_thread.start()
-time_module.sleep(2)  # dai tempo al server di partire
-logger.info("Health server avviato")
+def avvia_server_salute():
+    """Avviato per primo da main(), prima di qualsiasi lavoro lungo."""
+    threading.Thread(target=run_health_server, daemon=True).start()
+    time_module.sleep(2)  # dai tempo al server di partire
+    logger.info("Health server avviato")
 
-# ── Ora importa il resto ──────────────────────────────────────────────────────
-try:
-    from apscheduler.schedulers.background import BackgroundScheduler
-    from apscheduler.events import EVENT_JOB_ERROR
-    logger.info("APScheduler importato OK")
-except Exception as e:
-    logger.error(f"Errore import APScheduler: {e}")
+# ── Moduli ────────────────────────────────────────────────────────────────────
+# Essenziali: se uno non si importa il bot NON parte (errore e riavvio visibili su Railway,
+# niente buongiorno). Prima continuava "a metà", per esempio senza filtro notizie.
+from apscheduler.schedulers.background import BackgroundScheduler
+from apscheduler.events import EVENT_JOB_ERROR
+from strategies import (
+    check_vwap_reversal_gold, check_london_sweep_gold,
+    check_orb_sp500, check_kumo_gold_4h, check_kumo_nasdaq_1h,
+    check_orb_ant, check_orb_cat, check_orb_avgo, analizza_pullback,
+    get_last_price, get_data, fmt, in_orario_et, ET_TZ, chiusura_intraday_et, misura_ritardo,
+    ultimi_ingressi_azioni_et, SALUTE_DATI,
+)
+from notifier import send_telegram, send_startup_message, send_pullback, send_testo
+from news_filter import (is_news_window, prossimo_sblocco, motivo_blocco, fine_calendario,
+                         minuti_di_mercato, mercato_aperto, agenda_del_giorno)
+from strategie_config import STRATEGIE, OMBRA_PREDEFINITE, NOME_STRUMENTO, giornaliere
 
-try:
-    from strategies import (
-        check_vwap_reversal_gold, check_london_sweep_gold,
-        check_orb_sp500, check_kumo_gold_4h, check_kumo_nasdaq_1h,
-        check_orb_ant, check_orb_cat, check_orb_avgo, analizza_pullback,
-        get_last_price, get_data, fmt, in_orario_et, ET_TZ, chiusura_intraday_et, misura_ritardo,
-        ultimi_ingressi_azioni_et, SALUTE_DATI, TICKER_GOLD, TICKER_SP500, TICKER_NASDAQ,
-        TICKER_ANT, TICKER_CAT, TICKER_AVGO,
-    )
-    logger.info("Strategies importate OK")
-except Exception as e:
-    logger.error(f"Errore import strategies: {e}")
-
-try:
-    from notifier import send_telegram, send_startup_message, send_pullback, send_testo
-    logger.info("Notifier importato OK")
-except Exception as e:
-    logger.error(f"Errore import notifier: {e}")
-
-try:
-    from news_filter import (is_news_window, prossimo_sblocco, motivo_blocco, fine_calendario,
-                             minuti_di_mercato, mercato_aperto, agenda_del_giorno)
-    logger.info("News filter importato OK")
-except Exception as e:
-    logger.error(f"Errore import news_filter: {e}")
-    def is_news_window(name=None): return False
-    def prossimo_sblocco(name=None): return None
-    def motivo_blocco(name=None): return None
-    def fine_calendario(): return None
-    def minuti_di_mercato(tipo, da, a, passo_min=5): return 0
-    def mercato_aperto(tipo, t): return False
-    def agenda_del_giorno(d, strategie=None, nomi=None): return ["⚠️ Calendario notizie non disponibile"]
-
-
+# Facoltativi: senza, il bot manda comunque i segnali (memoria, registro, ritardi, buongiorno).
 try:
     import stato
     _STATO = stato.carica()
@@ -134,30 +110,17 @@ def salva_stato():
     if stato is not None:
         stato.salva(last_signals, posizioni_pb, ultimo_pb, avvisi)
 
-# Ticker da cui leggere il prezzo attuale per ogni strategia (slittamento)
-SIGNAL_TICKER = {
-    "vwap_gold": TICKER_GOLD,
-    "london_sweep": TICKER_GOLD,
-    "orb_sp500": TICKER_SP500,
-    "kumo_gold_4h": TICKER_GOLD,
-    "kumo_nasdaq": TICKER_NASDAQ,
-    "orb_ant": TICKER_ANT,
-    "orb_cat": TICKER_CAT,
-    "orb_avgo": TICKER_AVGO,
-    "pullback_sp500": TICKER_SP500,
-    "pullback_avgo": TICKER_AVGO,
-    "pullback_nasdaq": TICKER_NASDAQ,
-}
+# Dati di ogni strategia (strumento, nome, gruppo): strategie_config.py
+SIGNAL_TICKER = {k: s.ticker for k, s in STRATEGIE.items()}   # prezzo attuale (slittamento)
 
 
 # ── Interruttore strategie ────────────────────────────────────────────────────
 # Per SPEGNERE strategie senza toccare il codice: su Railway → Variables aggiungi
 #   STRATEGIE_SPENTE = orb_cat,orb_avgo
-# Nomi validi: vwap_gold, london_sweep, orb_sp500, orb_ant, orb_cat, orb_avgo,
-#              kumo_gold_4h, kumo_nasdaq
+# Nomi validi: le chiavi di STRATEGIE in strategie_config.py
 # Variabile assente o vuota = tutte attive. Per riaccenderle togli il nome dall'elenco
 # (Railway riavvia il bot da solo).
-NOMI_STRATEGIE = list(SIGNAL_TICKER.keys())
+NOMI_STRATEGIE = list(STRATEGIE)
 
 
 def _leggi_elenco(variabile, validi=None):
@@ -182,9 +145,7 @@ def _leggi_spente():
 # riceverla. Vince su STRATEGIE_SPENTE: puoi lasciarla anche tra le spente.
 # Ritracciamento giornaliero (pullback_*) in ombra: nessun messaggio serale; quando la
 # posizione teorica si chiude entra nel registro già conclusa.
-# OMBRA_PREDEFINITE sono in solo registro anche senza variabile (per spegnerle del tutto:
-# STRATEGIE_SPENTE; per riceverne i segnali: toglierle da qui).
-OMBRA_PREDEFINITE = {"pullback_nasdaq"}      # dal 9/12/2026: unico candidato di backtest.py nuovi
+# OMBRA_PREDEFINITE (strategie_config.py) sono in solo registro anche senza variabile.
 STRATEGIE_OMBRA = _leggi_elenco("STRATEGIE_OMBRA") | (OMBRA_PREDEFINITE - _leggi_spente())
 STRATEGIE_SPENTE = _leggi_spente() - STRATEGIE_OMBRA
 if STRATEGIE_SPENTE:
@@ -259,16 +220,8 @@ RISCHIO_PER_TRADE = _percentuale("RISCHIO_PER_TRADE", 1.5)
 MAX_RISCHIO_TOTALE = _percentuale("MAX_RISCHIO_TOTALE", 4.0)
 # Strumenti che si muovono insieme: due posizioni nella stessa direzione sullo stesso
 # gruppo sono quasi la stessa scommessa.
-GRUPPO = {"vwap_gold": "oro", "london_sweep": "oro", "kumo_gold_4h": "oro",
-          "orb_sp500": "azionario USA", "kumo_nasdaq": "azionario USA", "orb_ant": "azionario USA",
-          "orb_cat": "azionario USA", "orb_avgo": "azionario USA",
-          "pullback_sp500": "azionario USA", "pullback_avgo": "azionario USA",
-          "pullback_nasdaq": "azionario USA"}
-NOME_BREVE = {"vwap_gold": "VWAP Oro", "london_sweep": "London Sweep", "kumo_gold_4h": "Kumo Oro",
-              "orb_sp500": "ORB S&amp;P500", "kumo_nasdaq": "Kumo Nasdaq", "orb_ant": "ORB Anthropic PBC",
-              "orb_cat": "ORB CAT", "orb_avgo": "ORB AVGO",
-              "pullback_sp500": "Ritracciamento S&amp;P500", "pullback_avgo": "Ritracciamento AVGO",
-              "pullback_nasdaq": "Ritracciamento Nasdaq"}
+GRUPPO = {k: s.gruppo for k, s in STRATEGIE.items()}
+NOME_BREVE = {k: s.breve for k, s in STRATEGIE.items()}
 
 
 def _fmt_pct(x):
@@ -384,11 +337,7 @@ def job_orb_avgo():
 
 # ── Ritracciamento nel trend (giornaliero) ────────────────────────────────────
 # name -> (ticker, nome mostrato). Controllo ogni sera dopo la chiusura USA.
-PULLBACK = {
-    "pullback_sp500": (TICKER_SP500, "S&P 500"),
-    "pullback_avgo": (TICKER_AVGO, "Broadcom (AVGO)"),
-    "pullback_nasdaq": (TICKER_NASDAQ, "Nasdaq 100"),
-}
+PULLBACK = {k: (STRATEGIE[k].ticker, NOME_STRUMENTO[k]) for k in giornaliere()}
 posizioni_pb: dict = _STATO["posizioni_pb"]   # posizione TEORICA per strategia (salvata su file)
 ultimo_pb: dict = _STATO["ultimo_pb"]         # data dell'ultima candela già elaborata
 
@@ -439,17 +388,6 @@ def _chiudi_ombra_pb(name, ticker, msg, prima):
         ROME_TZ.localize(datetime.combine(ingresso, time(15, 30))),
         ROME_TZ.localize(datetime.combine(msg["data"], time(22, 0))))
 
-
-def job_pullback_sp500():
-    job_pullback("pullback_sp500")
-
-
-def job_pullback_avgo():
-    job_pullback("pullback_avgo")
-
-
-def job_pullback_nasdaq():
-    job_pullback("pullback_nasdaq")
 
 
 
@@ -673,101 +611,116 @@ def job_buongiorno():
         logger.error(f"[buongiorno] Errore: {type(e).__name__}: {e}")
 
 
-# ── Main ──────────────────────────────────────────────────────────────────────
-logger.info("═══════════════════════════════════════")
-logger.info(f" TRADING BOT — {len(NOMI_STRATEGIE) - len(STRATEGIE_SPENTE) - len(STRATEGIE_OMBRA)} strategie attive"
-            f" su {len(NOMI_STRATEGIE)}" + (f", {len(STRATEGIE_OMBRA)} solo registro" if STRATEGIE_OMBRA else ""))
-logger.info("═══════════════════════════════════════")
+# ── Orari dei controlli ───────────────────────────────────────────────────────
+# Controlli 2 minuti dopo la chiusura di ogni candela da 15 minuti (:02, :17, :32, :47):
+# il segnale arriva subito, non fino a 15 minuti dopo come con un intervallo libero.
+# I 2 minuti lasciano a Yahoo il tempo di pubblicare la candela chiusa.
+QUARTI = "2,17,32,47"
+# Oro: Yahoo pubblica il future COMEX (GC=F) con 10 minuti di ritardo (dichiarato da Yahoo
+# e misurato il 30/11/2026). Con il controllo a :02 la candela appena chiusa non c'è ancora
+# e il bot valuterebbe quella prima: per l'oro si controlla 12 minuti dopo la chiusura.
+QUARTI_ORO = "12,27,42,57"
+# Ritracciamento giornaliero: dopo la chiusura USA, in ora di New York (16:10 e 16:40 ET,
+# di solito 22:10 e 22:40 italiane). Due controlli: se Yahoo è in ritardo il secondo recupera.
+CONTROLLI_GIORNALIERI = (("a", 16, 10), ("b", 16, 40))
 
-try:
-    # misfire_grace_time: un job partito con qualche secondo di ritardo (thread occupati)
-    # viene eseguito lo stesso invece di essere saltato; coalesce evita esecuzioni doppie.
-    scheduler = BackgroundScheduler(timezone=ROME_TZ,
-                                    job_defaults={"misfire_grace_time": 120, "coalesce": True})
-    scheduler.add_listener(lambda e: logger.error(f"Job error: {e.exception}"), EVENT_JOB_ERROR)
-    def _aggiungi_job(funzione, nome, trigger, **kwargs):
-        if nome in STRATEGIE_SPENTE:
-            logger.info(f"[{nome}] SPENTA: job non avviato")
-            return
-        scheduler.add_job(funzione, trigger, id=nome, **kwargs)
-
-    # Controlli 2 minuti dopo la chiusura di ogni candela da 15 minuti (:02, :17, :32, :47):
-    # il segnale arriva subito, non fino a 15 minuti dopo come con un intervallo libero.
-    # I 2 minuti lasciano a Yahoo il tempo di pubblicare la candela chiusa.
-    QUARTI = "2,17,32,47"
-    # Oro: Yahoo pubblica il future COMEX (GC=F) con 10 minuti di ritardo (dichiarato da Yahoo
-    # e misurato il 30/11/2026). Con il controllo a :02 la candela appena chiusa non c'è ancora
-    # e il bot valuterebbe quella prima: per l'oro si controlla 12 minuti dopo la chiusura.
-    QUARTI_ORO = "12,27,42,57"
-    _aggiungi_job(job_vwap_gold, "vwap_gold", "cron", minute=QUARTI_ORO)
-    _aggiungi_job(job_london_sweep, "london_sweep", "cron", minute=QUARTI_ORO)
-    _aggiungi_job(job_orb_sp500, "orb_sp500", "cron", minute=QUARTI)
-    _aggiungi_job(job_orb_ant, "orb_ant", "cron", minute=QUARTI)
-    _aggiungi_job(job_orb_cat, "orb_cat", "cron", minute=QUARTI)
-    _aggiungi_job(job_orb_avgo, "orb_avgo", "cron", minute=QUARTI)
+# Strategia -> (job, orario cron). Il ritracciamento giornaliero è pianificato a parte.
+JOB_STRATEGIE = {
+    "vwap_gold": (job_vwap_gold, {"minute": QUARTI_ORO}),
+    "london_sweep": (job_london_sweep, {"minute": QUARTI_ORO}),
+    "orb_sp500": (job_orb_sp500, {"minute": QUARTI}),
+    "orb_ant": (job_orb_ant, {"minute": QUARTI}),
+    "orb_cat": (job_orb_cat, {"minute": QUARTI}),
+    "orb_avgo": (job_orb_avgo, {"minute": QUARTI}),
     # Ogni ora ai :12: le candele 4H sono allineate in UTC, quindi in ora italiana si
     # chiudono a orari diversi tra ora solare e legale. Controllando ogni ora il segnale
     # arriva sempre ~12 minuti dopo la chiusura (10 di ritardo dei dati Yahoo dell'oro + 2;
     # la pausa di 12h evita doppioni).
-    _aggiungi_job(job_kumo_gold_4h, "kumo_gold_4h", "cron", minute=12)
+    "kumo_gold_4h": (job_kumo_gold_4h, {"minute": 12}),
     # Le candele orarie del Nasdaq iniziano alle :30 di New York
-    _aggiungi_job(job_kumo_nasdaq, "kumo_nasdaq", "cron", minute=32)
-    # Ritracciamento giornaliero: dopo la chiusura USA, in ora di New York (16:10 e 16:40 ET,
-    # di solito 22:10 e 22:40 italiane). Due controlli: se Yahoo è in ritardo il secondo recupera.
-    for _ora, _min, _suf in ((16, 10, "a"), (16, 40, "b")):
-        for _nome, _fn in (("pullback_sp500", job_pullback_sp500), ("pullback_avgo", job_pullback_avgo),
-                           ("pullback_nasdaq", job_pullback_nasdaq)):
-            if _nome in STRATEGIE_SPENTE:
-                continue
-            scheduler.add_job(_fn, "cron", day_of_week="mon-fri", hour=_ora, minute=_min,
-                              timezone=ET_TZ, id=f"{_nome}_{_suf}")
+    "kumo_nasdaq": (job_kumo_nasdaq, {"minute": 32}),
+}
+
+scheduler = None        # creato da main(); usato da _pianifica_ripetizione
+
+
+def crea_scheduler():
+    # misfire_grace_time: un job partito con qualche secondo di ritardo (thread occupati)
+    # viene eseguito lo stesso invece di essere saltato; coalesce evita esecuzioni doppie.
+    sch = BackgroundScheduler(timezone=ROME_TZ,
+                              job_defaults={"misfire_grace_time": 120, "coalesce": True})
+    sch.add_listener(lambda e: logger.error(f"Job error: {e.exception}"), EVENT_JOB_ERROR)
+    for nome in NOMI_STRATEGIE:
+        if nome in STRATEGIE_SPENTE:
+            logger.info(f"[{nome}] SPENTA: job non avviato")
+        elif nome in PULLBACK:
+            for suf, ora, minuto in CONTROLLI_GIORNALIERI:
+                sch.add_job(job_pullback, "cron", args=[nome], day_of_week="mon-fri", hour=ora,
+                            minute=minuto, timezone=ET_TZ, id=f"{nome}_{suf}")
+        else:
+            funzione, orario = JOB_STRATEGIE[nome]
+            sch.add_job(funzione, "cron", id=nome, **orario)
     # Registro, resoconto e avvisi
-    scheduler.add_job(job_valuta_registro, "cron", minute="8,38", id="registro_valuta")
-    scheduler.add_job(job_resoconto, "cron", day_of_week="sat", hour=10, minute=7, id="resoconto")
-    scheduler.add_job(job_salute_dati, "cron", minute="10,40", id="salute_dati")
-    scheduler.add_job(job_misura_ritardo, "cron", minute="20,50", id="misura_ritardo")
-    scheduler.add_job(job_calendario, "cron", hour=9, minute=5, id="calendario")
-    scheduler.add_job(job_buongiorno, "cron", day_of_week="mon-fri", hour=7, minute=50, id="buongiorno")
-    scheduler.add_job(job_battito, "interval", minutes=5, id="battito",
-                      next_run_time=datetime.now(ROME_TZ))
+    sch.add_job(job_valuta_registro, "cron", minute="8,38", id="registro_valuta")
+    sch.add_job(job_resoconto, "cron", day_of_week="sat", hour=10, minute=7, id="resoconto")
+    sch.add_job(job_salute_dati, "cron", minute="10,40", id="salute_dati")
+    sch.add_job(job_misura_ritardo, "cron", minute="20,50", id="misura_ritardo")
+    sch.add_job(job_calendario, "cron", hour=9, minute=5, id="calendario")
+    sch.add_job(job_buongiorno, "cron", day_of_week="mon-fri", hour=7, minute=50, id="buongiorno")
+    sch.add_job(job_battito, "interval", minutes=5, id="battito", next_run_time=datetime.now(ROME_TZ))
+    return sch
+
+
+def nota_memoria():
+    """Riga del messaggio di avvio sullo stato della memoria."""
+    if stato is None:
+        return "⚠️ Memoria su file non disponibile (vedi log)"
+    if not stato.su_volume():
+        return "⚠️ Nessun volume /data: la memoria si perde a ogni deploy"
+    vere = {k: v for k, v in posizioni_pb.items() if k in PULLBACK and k not in STRATEGIE_OMBRA}
+    if vere:
+        return "💾 Posizioni teoriche ripristinate: " + ", ".join(
+            f"{PULLBACK[k][1]} (ingresso {v['entry_date']:%d/%m})" for k, v in vere.items())
+    return "💾 Memoria ripristinata"
+
+
+# ── Main ──────────────────────────────────────────────────────────────────────
+def main():
+    global scheduler
+    avvia_server_salute()
+    logger.info("═══════════════════════════════════════")
+    logger.info(f" TRADING BOT — {len(NOMI_STRATEGIE) - len(STRATEGIE_SPENTE) - len(STRATEGIE_OMBRA)}"
+                f" strategie attive su {len(NOMI_STRATEGIE)}"
+                + (f", {len(STRATEGIE_OMBRA)} solo registro" if STRATEGIE_OMBRA else ""))
+    logger.info("═══════════════════════════════════════")
+
+    scheduler = crea_scheduler()          # se fallisce il bot si ferma: Railway lo riavvia
     scheduler.start()
     logger.info("Scheduler avviato")
-except Exception as e:
-    logger.error(f"Errore scheduler: {e}")
 
-try:
-    if stato is None:
-        _nota = "⚠️ Memoria su file non disponibile (vedi log)"
-    elif not stato.su_volume():
-        _nota = "⚠️ Nessun volume /data: la memoria si perde a ogni deploy"
-    elif any(k in PULLBACK and k not in STRATEGIE_OMBRA for k in posizioni_pb):
-        _nota = "💾 Posizioni teoriche ripristinate: " + ", ".join(
-            f"{PULLBACK[k][1]} (ingresso {v['entry_date']:%d/%m})" for k, v in posizioni_pb.items()
-            if k in PULLBACK and k not in STRATEGIE_OMBRA)
-    else:
-        _nota = "💾 Memoria ripristinata"
-    if send_startup_message(sorted(STRATEGIE_SPENTE), _nota, sorted(STRATEGIE_OMBRA)):
-        logger.info("Messaggio avvio inviato")
-    else:
-        logger.error("Messaggio avvio NON inviato (vedi errore Telegram sopra)")
-except Exception as e:
-    logger.error(f"Errore startup message: {e}")
-
-try:
-    job_calendario()          # avviso subito se il calendario è già in scadenza
-except Exception as e:
-    logger.error(f"Errore controllo calendario: {e}")
-
-logger.info("Bot in ascolto...")
-while True:
     try:
-        time_module.sleep(60)
-        if not scheduler_vivo():
-            logger.error(f"Scheduler fermo da oltre {MAX_SILENZIO_MIN} minuti: riavvio il processo")
-            try:
-                send_testo("🔄 <b>Bot bloccato</b>: lo scheduler non risponde, riavvio automatico in corso.")
-            finally:
-                os._exit(1)       # Railway riavvia il servizio (restartPolicyType = "always")
+        if send_startup_message(sorted(STRATEGIE_SPENTE), nota_memoria(), sorted(STRATEGIE_OMBRA)):
+            logger.info("Messaggio avvio inviato")
+        else:
+            logger.error("Messaggio avvio NON inviato (vedi errore Telegram sopra)")
     except Exception as e:
-        logger.error(f"Loop error: {e}")
-        time_module.sleep(10)
+        logger.error(f"Errore startup message: {e}")
+    job_calendario()          # avviso subito se il calendario è già in scadenza
+
+    logger.info("Bot in ascolto...")
+    while True:
+        try:
+            time_module.sleep(60)
+            if not scheduler_vivo():
+                logger.error(f"Scheduler fermo da oltre {MAX_SILENZIO_MIN} minuti: riavvio il processo")
+                try:
+                    send_testo("🔄 <b>Bot bloccato</b>: lo scheduler non risponde, riavvio automatico in corso.")
+                finally:
+                    os._exit(1)       # Railway riavvia il servizio (restartPolicyType = "always")
+        except Exception as e:
+            logger.error(f"Loop error: {e}")
+            time_module.sleep(10)
+
+
+if __name__ == "__main__":
+    main()

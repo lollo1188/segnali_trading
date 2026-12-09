@@ -31,6 +31,7 @@ import pandas as pd
 import pytz
 
 import stato
+from strategie_config import STRATEGIE, FINANZIAMENTO_ANNUO, SPREAD
 
 logger = logging.getLogger(__name__)
 
@@ -39,21 +40,20 @@ ET_TZ = pytz.timezone("America/New_York")
 
 _lock = threading.RLock()
 
-# Spread andata+ritorno in % del valore (come backtest.py: schermata/KID Revolut)
-COSTI = {"vwap_gold": 0.0001, "london_sweep": 0.0001, "kumo_gold_4h": 0.0001,
-         "orb_sp500": 0.0002, "kumo_nasdaq": 0.0002,
-         "orb_ant": 0.0004, "orb_cat": 0.0004, "orb_avgo": 0.0004,
-         "pullback_nasdaq": 0.0002}
-FINANZIAMENTO_ANNUO = 0.068      # commissione notturna long ≈ 6,8% annuo (come backtest.py)
-INTERVALLO = {"vwap_gold": "15m", "london_sweep": "15m", "orb_sp500": "15m",
-              "orb_ant": "15m", "orb_cat": "15m", "orb_avgo": "15m",
-              "kumo_gold_4h": "1h", "kumo_nasdaq": "1h"}
-NOMI = {"vwap_gold": "VWAP Reversal Oro", "london_sweep": "London Sweep Oro",
-        "orb_sp500": "ORB S&amp;P500", "orb_ant": "ORB Anthropic PBC", "orb_cat": "ORB CAT",
-        "orb_avgo": "ORB AVGO", "kumo_gold_4h": "Kumo Oro 4H", "kumo_nasdaq": "Kumo Nasdaq 1H",
-        "pullback_nasdaq": "Ritracciamento Nasdaq 100"}
-STRATEGIE_USA_INTRADAY = {"orb_sp500", "orb_ant", "orb_cat", "orb_avgo"}
+# Nome, spread e candele di ogni strategia: strategie_config.py
+NOMI = {k: s.nome for k, s in STRATEGIE.items()}
+SPREAD_PREDEFINITO = SPREAD["indici"]
 GIORNI_SWING = 14
+
+
+def _spread(name: str) -> float:
+    s = STRATEGIE.get(name)
+    return s.spread if s else SPREAD_PREDEFINITO
+
+
+def _candele(name: str) -> str:
+    s = STRATEGIE.get(name)
+    return s.candele if s else "15m"
 
 
 def percorso() -> str:
@@ -76,7 +76,8 @@ def _salva() -> None:
 
 def _scadenza(name: str, fine: datetime) -> datetime:
     """Quando la posizione teorica viene chiusa se non tocca stop né target."""
-    if name in STRATEGIE_USA_INTRADAY:
+    tipo = STRATEGIE[name].chiusura if name in STRATEGIE else "swing"
+    if tipo == "usa":
         d = fine.astimezone(ET_TZ).date()
         try:
             from news_filter import MEZZE_SEDUTE_USA
@@ -85,7 +86,7 @@ def _scadenza(name: str, fine: datetime) -> datetime:
             chiusura = None
         fine_et = (datetime.combine(d, chiusura) - timedelta(minutes=15)).time() if chiusura else time(15, 45)
         return ET_TZ.localize(datetime.combine(d, fine_et)).astimezone(ROME_TZ)
-    if name in ("vwap_gold", "london_sweep"):
+    if tipo == "oro":
         d = fine.astimezone(ROME_TZ).date()
         return ROME_TZ.localize(datetime.combine(d, time(21, 45)))
     return fine + timedelta(days=GIORNI_SWING)
@@ -126,7 +127,7 @@ def registra_chiuso(name: str, ticker: str, entry: float, stop: float, uscita: f
         if rischio <= 0:
             return
         giorni = max((chiuso.date() - entrata.date()).days, 0)
-        costo = COSTI.get(name, 0.0002) + FINANZIAMENTO_ANNUO * giorni / 365
+        costo = _spread(name) + FINANZIAMENTO_ANNUO * giorni / 365
         rec = {"strategia": name, "ticker": ticker, "direzione": "LONG",
                "entry": float(entry), "sl": float(stop), "tp": None,
                "candela_fine": entrata, "inviato": entrata, "prezzo_invio": None,
@@ -167,7 +168,7 @@ def _valuta_uno(rec: dict, df: pd.DataFrame, ora: datetime) -> bool:
         return True
     barre = df[(df.index >= rec["candela_fine"]) & (df.index < rec["scadenza"])]
     # solo candele già chiuse
-    passo = pd.Timedelta(INTERVALLO.get(rec["strategia"], "15m").replace("m", "min"))
+    passo = pd.Timedelta(_candele(rec["strategia"]).replace("m", "min"))
     barre = barre[barre.index + passo <= ora]
     uscita, esito = None, None
     for ts, b in barre.iterrows():
@@ -184,7 +185,7 @@ def _valuta_uno(rec: dict, df: pd.DataFrame, ora: datetime) -> bool:
             rec.update(esito="NESSUN DATO", chiuso=ora)
             return True
         uscita, esito = float(barre["Close"].iloc[-1]), "CHIUSURA"
-    costo_r = COSTI.get(rec["strategia"], 0.0002) * entry / rischio
+    costo_r = _spread(rec["strategia"]) * entry / rischio
     rec.update(esito=esito, uscita=float(uscita), chiuso=ora,
                r=round((uscita - entry) * d / rischio - costo_r, 3))
     return True
@@ -199,7 +200,7 @@ def valuta(scarica: Callable[[str, str, str], Optional[pd.DataFrame]],
     with _lock:
         aperti = [r for r in _tutti() if r.get("esito") is None and r["candela_fine"] < ora]
         for rec in aperti:
-            iv = INTERVALLO.get(rec["strategia"], "15m")
+            iv = _candele(rec["strategia"])
             chiave = (rec["ticker"], iv)
             if chiave not in cache:
                 cache[chiave] = scarica(rec["ticker"], "60d" if iv == "15m" else "3mo", iv)

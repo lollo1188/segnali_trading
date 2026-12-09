@@ -1,0 +1,86 @@
+"""
+CATALOGO DELLE STRATEGIE — l'unico posto con i dati di ogni strategia
+
+Per aggiungere una strategia:
+ 1. una riga in STRATEGIE (qui sotto);
+ 2. la funzione del segnale in strategies.py;
+ 3. il job e il suo orario in main.py (JOB_STRATEGIE).
+Registro, rischio totale, buongiorno, misura dei ritardi e backtest leggono da qui:
+nome, strumento, gruppo, costi e regola di chiusura teorica.
+Un test (tests/test_config.py) controlla che ogni strategia abbia il suo job.
+"""
+import os
+from dataclasses import dataclass
+from typing import Dict
+
+# ── Strumenti (simboli Yahoo Finance) ─────────────────────────────────────────
+TICKER_GOLD = "GC=F"   # future COMEX: su Revolut l'oro è SPOT, i prezzi differiscono (vedi notifier)
+TICKER_SP500 = "^GSPC"
+TICKER_NASDAQ = "^NDX"
+TICKER_ANT = os.environ.get("TICKER_ANT", "ANT")     # Anthropic PBC, Nasdaq (da giovedì 19/11/2026)
+TICKER_CAT = os.environ.get("TICKER_CAT", "CAT")     # Caterpillar, NYSE
+TICKER_AVGO = os.environ.get("TICKER_AVGO", "AVGO")  # Broadcom, Nasdaq
+
+# ── Costi Revolut ─────────────────────────────────────────────────────────────
+# Spread andata+ritorno in % del VALORE della posizione.
+# Fonti: schermata ordine CFD S&P 500 (≈0,0187%) e KID Revolut del 28/04/2026:
+# indici ≈0,0042% (prudenziale 0,02%), azioni ≈0,0394%, materie prime ≈0,0375%.
+# Oro (schermata ordine XAU:CFD): spread 0,14$ su 1.785,82$ di esposizione ≈ 0,0078%
+# (prudenziale 0,01%). Spread e tasso variano per orario e strumento: ricontrolla nell'app.
+SPREAD = {"indici": 0.0002, "oro": 0.0001, "materie_prime": 0.0004, "azioni": 0.0004}
+# Commissione notturna sulle posizioni LONG: tasso base (≈3,8%) + mark-up Revolut (3%)
+TASSO_BASE_ANNUO = 0.038
+MARKUP_REVOLUT = 0.03
+FINANZIAMENTO_ANNUO = TASSO_BASE_ANNUO + MARKUP_REVOLUT        # ≈ 6,8% annuo
+
+
+@dataclass(frozen=True)
+class Strategia:
+    nome: str            # nome completo (HTML: & → &amp;), nel registro e nel resoconto
+    breve: str           # nome breve, nei messaggi (rischio totale, buongiorno)
+    ticker: str          # strumento Yahoo: prezzo attuale, registro, misura del ritardo
+    gruppo: str          # strumenti che si muovono insieme (rischio concentrato)
+    spread: float        # costo andata+ritorno in % del valore
+    candele: str         # timeframe con cui il registro segue la posizione teorica
+    chiusura: str        # chiusura forzata della posizione teorica:
+                         #   "oro" 21:45 italiane · "usa" 15:45 New York · "swing" dopo
+                         #   14 giorni · "giornaliera" regole del ritracciamento
+
+
+STRATEGIE: Dict[str, Strategia] = {
+    "vwap_gold": Strategia("VWAP Reversal Oro", "VWAP Oro", TICKER_GOLD, "oro",
+                           SPREAD["oro"], "15m", "oro"),
+    "london_sweep": Strategia("London Sweep Oro", "London Sweep", TICKER_GOLD, "oro",
+                              SPREAD["oro"], "15m", "oro"),
+    "orb_sp500": Strategia("ORB S&amp;P500", "ORB S&amp;P500", TICKER_SP500, "azionario USA",
+                           SPREAD["indici"], "15m", "usa"),
+    "kumo_gold_4h": Strategia("Kumo Oro 4H", "Kumo Oro", TICKER_GOLD, "oro",
+                              SPREAD["oro"], "1h", "swing"),
+    "kumo_nasdaq": Strategia("Kumo Nasdaq 1H", "Kumo Nasdaq", TICKER_NASDAQ, "azionario USA",
+                             SPREAD["indici"], "1h", "swing"),
+    "orb_ant": Strategia("ORB Anthropic PBC", "ORB Anthropic PBC", TICKER_ANT, "azionario USA",
+                         SPREAD["azioni"], "15m", "usa"),
+    "orb_cat": Strategia("ORB CAT", "ORB CAT", TICKER_CAT, "azionario USA",
+                         SPREAD["azioni"], "15m", "usa"),
+    "orb_avgo": Strategia("ORB AVGO", "ORB AVGO", TICKER_AVGO, "azionario USA",
+                          SPREAD["azioni"], "15m", "usa"),
+    "pullback_sp500": Strategia("Ritracciamento S&amp;P500", "Ritracciamento S&amp;P500", TICKER_SP500,
+                                "azionario USA", SPREAD["indici"], "1d", "giornaliera"),
+    "pullback_avgo": Strategia("Ritracciamento AVGO", "Ritracciamento AVGO", TICKER_AVGO,
+                               "azionario USA", SPREAD["azioni"], "1d", "giornaliera"),
+    "pullback_nasdaq": Strategia("Ritracciamento Nasdaq 100", "Ritracciamento Nasdaq", TICKER_NASDAQ,
+                                 "azionario USA", SPREAD["indici"], "1d", "giornaliera"),
+}
+
+# Strategie in solo registro anche senza la variabile STRATEGIE_OMBRA.
+# Per spegnerle del tutto: STRATEGIE_SPENTE; per riceverne i segnali: toglierle da qui.
+OMBRA_PREDEFINITE = {"pullback_nasdaq"}      # dal 9/12/2026: unico candidato di backtest.py nuovi
+
+# Nome mostrato nei messaggi del ritracciamento (ENTRATA, MANTIENI, ESCI...)
+NOME_STRUMENTO = {"pullback_sp500": "S&P 500", "pullback_avgo": "Broadcom (AVGO)",
+                  "pullback_nasdaq": "Nasdaq 100"}
+
+
+def giornaliere():
+    """Chiavi del ritracciamento giornaliero."""
+    return [k for k, s in STRATEGIE.items() if s.chiusura == "giornaliera"]
