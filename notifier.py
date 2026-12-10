@@ -34,18 +34,12 @@ def _num(x: float) -> str:
 
 
 def _livelli(signal: dict):
-    """(entry, sl, tp1 | None, tp, is_long) dal segnale, o None se mancano dati."""
+    """(entry, sl, tp, is_long) dal segnale, o None se mancano dati."""
     try:
         entry, sl, tp = float(signal["entry"]), float(signal["sl"]), float(signal["tp"])
     except (KeyError, TypeError, ValueError):
         return None
-    tp1 = None
-    try:
-        if signal.get("tp1"):
-            tp1 = float(signal["tp1"])
-    except (TypeError, ValueError):
-        pass
-    return entry, sl, tp1, tp, signal.get("direzione") == "LONG"
+    return entry, sl, tp, signal.get("direzione") == "LONG"
 
 
 def _blocco_livelli(signal: dict) -> str:
@@ -53,12 +47,10 @@ def _blocco_livelli(signal: dict) -> str:
     lv = _livelli(signal)
     if lv is None:
         return ""
-    entry, sl, tp1, tp, _ = lv
+    entry, sl, tp, _ = lv
     righe = [f"▶️ ENTRA   {_num(entry):>10}",
-             f"🛑 STOP    {_num(sl):>10}  {sl - entry:+.2f}"]
-    if tp1 is not None:
-        righe.append(f"🎯 TP1     {_num(tp1):>10}  {tp1 - entry:+.2f}")
-    righe.append(f"✅ TARGET  {_num(tp):>10}  {tp - entry:+.2f}")
+             f"🛑 STOP    {_num(sl):>10}  {sl - entry:+.2f}",
+             f"✅ TARGET  {_num(tp):>10}  {tp - entry:+.2f}"]
     return "<pre>" + "\n".join(righe) + "</pre>\n"
 
 
@@ -72,7 +64,7 @@ def _blocco_slittamento(signal: dict) -> str:
         return ""
     if lv is None:
         return ""
-    entry, sl, tp1, tp, is_long = lv
+    entry, sl, tp, is_long = lv
     rischio = abs(entry - sl)
     if rischio == 0:
         return ""
@@ -95,10 +87,8 @@ def _blocco_slittamento(signal: dict) -> str:
     riga = (f"{icona} Ora <code>{_num(px)}</code> ({slip:+.2f}, {abs(perc):.0f}% del rischio {lato}): "
             f"slittamento {giudizio} · R:R ora 1:{rr_ora:.1f}\n")
     if perc > 10:                              # livelli ricalcolati solo se servono davvero
-        nuovi = [f"stop <code>{_num(px + sl - entry)}</code>"]
-        if tp1 is not None:
-            nuovi.append(f"TP1 <code>{_num(px + tp1 - entry)}</code>")
-        nuovi.append(f"target <code>{_num(px + tp - entry)}</code>")
+        nuovi = [f"stop <code>{_num(px + sl - entry)}</code>",
+                 f"target <code>{_num(px + tp - entry)}</code>"]
         riga += f"↪️ Entrando ora: {' · '.join(nuovi)}\n"
     return riga
 
@@ -106,7 +96,7 @@ def _blocco_slittamento(signal: dict) -> str:
 def _nota_breve(nota: str) -> str:
     """Toglie dalla nota della strategia ciò che il messaggio mostra già altrove."""
     parti = [p.strip() for p in (nota or "").split("|")]
-    tieni = [p for p in parti if p and not p.startswith(("TP1 ", "Chiudi entro"))]
+    tieni = [p for p in parti if p and not p.startswith("Chiudi entro")]
     return " · ".join(tieni)
 
 
@@ -128,14 +118,12 @@ def send_telegram(signal: dict) -> bool:
 
     # Riga di gestione sotto i livelli
     gestione = [f"R:R {signal['rr']}"] if signal.get("rr") else []
-    if signal.get("tp1"):
-        gestione.append("a TP1 stop a pareggio")
     gestione.append("swing, può restare aperto la notte" if swing
                     else f"chiudi entro le {signal.get('chiudi_entro', '21:45')}")
 
     avviso_oro = ""
     if signal.get("prezzi_future") and lv is not None:
-        entry, sl, _, tp, _ = lv
+        entry, sl, tp, _ = lv
         avviso_oro = (f"⚠️ <b>Oro: prezzi del future</b>, non di Revolut. Usa le distanze dal tuo "
                       f"ingresso: stop {sl - entry:+.2f} · target {tp - entry:+.2f}\n")
 

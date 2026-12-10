@@ -108,15 +108,15 @@ def test_messaggio_compatto(monkeypatch):
     testi = []
     monkeypatch.setattr(notifier, "_send", lambda t: testi.append(t) or True)
     notifier.send_telegram({"strategia": "🟢 ORB S&amp;P500", "asset": "S&amp;P 500", "timeframe": "15min",
-                            "direzione": "LONG", "entry": "100.00", "sl": "98.00", "tp": "105.00", "tp1": "103.00",
+                            "direzione": "LONG", "entry": "100.00", "sl": "98.00", "tp": "105.00",
                             "rr": "1:2.5", "chiudi_entro": "18:45", "prezzo_attuale": "100.60",
-                            "note": "Breakout OR high 99.50 | Sopra VWAP | TP1 103.00 → sposta SL a BE | Chiudi entro 18:45"})
+                            "note": "Breakout OR high 99.50 | Sopra VWAP | Chiudi entro 18:45"})
     t = testi[0]
     import re
-    assert re.search(r"🛑 STOP +98\.00  -2\.00", t) and re.search(r"🎯 TP1 +103\.00  \+3\.00", t)
+    assert re.search(r"🛑 STOP +98\.00  -2\.00", t) and "TP1" not in t and "pareggio" not in t
     assert re.search(r"✅ TARGET +105\.00  \+5\.00", t)
-    assert "chiudi entro le 18:45" in t and "a TP1 stop a pareggio" in t
-    assert "📝 Breakout OR high 99.50 · Sopra VWAP\n" in t                 # TP1 e chiusura non ripetuti
+    assert "R:R 1:2.5 · chiudi entro le 18:45" in t
+    assert "📝 Breakout OR high 99.50 · Sopra VWAP\n" in t                 # chiusura non ripetuta
     assert "🔴 Ora <code>100.60</code>" in t and "30% del rischio contro di te" in t   # 0,60/2 = 30%: forte
     assert "↪️ Entrando ora: stop <code>98.60</code>" in t
     notifier.send_telegram({"strategia": "🟡 VWAP REVERSAL ORO", "asset": "Oro (future COMEX GC)", "prezzi_future": True,

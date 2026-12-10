@@ -57,12 +57,11 @@ Altri documenti:
 S&P 500 · 15min · candela 16:15–16:30
 ▶️ ENTRA      7277.96
 🛑 STOP       7152.66  -125.30
-🎯 TP1        7465.91  +187.95
 ✅ TARGET     7591.21  +313.25
-R:R 1:2.5 · a TP1 stop a pareggio · chiudi entro le 21:45
+R:R 1:2.5 · chiudi entro le 21:45
 
 🟡 Ora 7295.00 (+17.04, 14% del rischio contro di te): slittamento moderato · R:R ora 1:2.1
-↪️ Entrando ora: stop 7169.70 · TP1 7482.95 · target 7608.25
+↪️ Entrando ora: stop 7169.70 · target 7608.25
 📝 Breakout OR high 7260.17 · Sopra VWAP
 Rischio max 1,5% · prezzi Yahoo: confronta con Revolut · 23/11 16:32
 ```
@@ -204,7 +203,7 @@ Partono anche su GitHub a ogni pull request: se compare la ❌ rossa, non unire 
   - Prezzi e spread del CFD sono diversi: confronta sempre con l'app.
   - Per l'oro il ritardo è di 10 minuti, quindi i controlli girano 12 minuti dopo la chiusura della candela.
   - Gli altri strumenti si controllano 2 minuti dopo; il ritardo reale è misurato nel resoconto.
-- **Posizioni solo teoriche.** Il bot non sa cosa hai aperto davvero e non ti avvisa del TP1 o della chiusura serale.
+- **Posizioni solo teoriche.** Il bot non sa cosa hai aperto davvero e non ti avvisa della chiusura serale.
 - **Calendario a mano.**
   - Festivi e notizie mancanti non vengono bloccati.
   - Senza date aggiornate, le strategie diverse dagli ORB su azioni possono leggere candele vecchie: ignora quei segnali.

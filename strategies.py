@@ -481,7 +481,6 @@ def _check_orb(ticker: str, nome: str, asset: str, *, inizio: time, fine, or_max
     risk = (entry - sl) * lato
     if risk <= 0 or (max_risk_pct is not None and risk / entry > max_risk_pct):
         return None
-    tp1 = entry + lato * 1.5 * risk
     tp2 = entry + lato * 2.5 * risk
     chiudi = ora_it(chiusura, now_et.date())
     extra = f"{nota_extra} | " if nota_extra else ""
@@ -496,9 +495,8 @@ def _check_orb(ticker: str, nome: str, asset: str, *, inizio: time, fine, or_max
         "rr": "1:2.5",
         "candela": candle_label(curr.name, 15),
         "candela_fine": chiusura_candela(curr.name, 15),
-        "tp1": fmt(tp1),
         "chiudi_entro": chiudi,
-        "note": f"{motivo} | TP1 {fmt(tp1)} → sposta SL a BE | {extra}Chiudi entro {chiudi}"
+        "note": f"{motivo} | {extra}Chiudi entro {chiudi}"
     }
 
 
