@@ -11,8 +11,8 @@ successive di Yahoo, come sarebbe finito, con le stesse regole del backtest:
 Il risultato è in R (multipli del rischio iniziale), al netto dello spread stimato.
 
 Il resoconto settimanale riporta, per strategia: segnali, vinti/persi, PF in R,
-R totale, slittamento medio al momento dell'invio e ritardo medio rispetto alla
-chiusura della candela.
+R totale, R atteso dal backtest sugli stessi trade chiusi (strategie_config.R_ATTESO),
+slittamento medio al momento dell'invio e ritardo medio rispetto alla chiusura della candela.
 
 ⚠️ Esito TEORICO: il bot non sa se hai aperto il CFD né a che prezzo.
 ⚠️ Non segue TP1 e break-even dell'ORB, né TP1 e trailing del London Sweep (come il backtest).
@@ -31,7 +31,7 @@ import pandas as pd
 import pytz
 
 import stato
-from strategie_config import STRATEGIE, FINANZIAMENTO_ANNUO, SPREAD
+from strategie_config import STRATEGIE, FINANZIAMENTO_ANNUO, SPREAD, R_ATTESO
 
 logger = logging.getLogger(__name__)
 
@@ -240,7 +240,7 @@ def _statistiche(recs: List[dict]) -> dict:
             "ritardo": sum(ritardi) / len(ritardi) if ritardi else None, "ombra": ombra}
 
 
-def _riga(nome: str, s: dict) -> str:
+def _riga(nome: str, s: dict, chiave: Optional[str] = None) -> str:
     if s["n"] == 0:
         return ""
     if s.get("ombra"):
@@ -249,6 +249,11 @@ def _riga(nome: str, s: dict) -> str:
     riga = (f"<b>{nome}</b>: {s['n']} segnali | ✅ {s['vinti']} ❌ {s['persi']}"
             + (f" ⏳ {s['aperti']}" if s["aperti"] else "")
             + f" | {_num(s['r_tot'], 2)}R | PF {pf}")
+    if chiave in R_ATTESO and s["chiusi"]:
+        r_trade, n_bt = R_ATTESO[chiave]
+        riga += f" | backtest {_num(r_trade * s['chiusi'], 2)}R"
+        if n_bt < 30:
+            riga += f" (su soli {n_bt} trade)"
     extra = []
     if s["slip"] is not None:
         extra.append(f"slittamento medio {s['slip']:.0f}% del rischio")
@@ -265,17 +270,19 @@ def riepilogo(giorni: int = 7, ora: Optional[datetime] = None) -> str:
     dal = ora - timedelta(days=giorni)
     settimana = [r for r in tutti if r["inviato"] >= dal]
     righe = [f"📒 <b>Resoconto segnali — ultimi {giorni} giorni</b>", "━━━━━━━━━━━━━━━━━━━━"]
-    corpo = [_riga(NOMI.get(k, k), _statistiche([r for r in settimana if r["strategia"] == k]))
+    corpo = [_riga(NOMI.get(k, k), _statistiche([r for r in settimana if r["strategia"] == k]), k)
              for k in NOMI]
     corpo = [c for c in corpo if c]
     righe += corpo or ["Nessun segnale questa settimana."]
     if tutti:
         inizio = min(r["inviato"] for r in tutti)
         righe += ["", f"📊 <b>Totale dal {inizio:%d/%m/%Y}</b>"]
-        tot = [_riga(NOMI.get(k, k), _statistiche([r for r in tutti if r["strategia"] == k]))
+        tot = [_riga(NOMI.get(k, k), _statistiche([r for r in tutti if r["strategia"] == k]), k)
                for k in NOMI]
         righe += [c for c in tot if c]
     righe += ["━━━━━━━━━━━━━━━━━━━━",
               "ℹ️ Esiti TEORICI con le regole del backtest (stop, target o chiusura forzata), "
-              "in R al netto dello spread. Con meno di ~30 segnali per strategia non trarre conclusioni."]
+              "in R al netto dello spread. «backtest» = quanto avrebbe reso in media lo stesso numero "
+              "di trade nel backtest: se il risultato reale resta molto sotto per settimane, la strategia "
+              "non si comporta come previsto. Con meno di ~30 segnali per strategia non trarre conclusioni."]
     return "\n".join(righe)

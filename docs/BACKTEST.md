@@ -8,6 +8,7 @@ python3 backtest.py trend         # ritracciamento nel trend, S&P500 giornaliero
 python3 backtest.py trend_azioni  # stessa idea su CAT e AVGO
 python3 backtest.py nuovi         # strategie del bot su altri CFD Revolut
 python3 verifica_backtest.py      # controlla che bot e backtest diano gli stessi segnali
+python3 backtest.py r_attesi      # R medio a trade per il resoconto del sabato (da copiare in strategie_config.R_ATTESO)
 COSTI_X=2 python3 backtest.py orb # stress test: spread moltiplicati per 2
 
 python3 backtest_sperimentale.py      # 4 strategie storiche, non nel bot (Surfista, Pendolo, Rompighiaccio, Barile Caldo)
@@ -109,4 +110,4 @@ Spread e tassi variano per orario e strumento: ricontrollali nell'app.
   - candele valutate 09:45–14:00 ET;
   - spread delle azioni.
 
-  Le varianti di `backtest_sperimentale.py` usano invece le 15:30 italiane. Nelle settimane con l'ora legale sfasata simulano quindi la candela sbagliata.
+  Anche le varianti di `backtest_sperimentale.py` e il Surfista usano l'orario di New York. Rompighiaccio usa gli ultimi 60 giorni, il massimo che Yahoo dà a 15 minuti; esce alla chiusura della candela dopo l'ingresso, quindi i suoi trade risultano tutti "Open".

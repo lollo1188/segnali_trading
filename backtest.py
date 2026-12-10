@@ -3,6 +3,7 @@ BACKTEST — Simulazione storica delle strategie
 Esegui con: python3 backtest.py bot      (VWAP Reversal, London Sweep, Kumo Oro e Nasdaq)
             python3 backtest.py orb      (ORB S&P500)
             python3 backtest.py azioni   (ORB su CAT e AVGO)
+            python3 backtest.py r_attesi (R medio a trade, per il resoconto del sabato)
             python3 backtest.py trend    (ritracciamento nel trend, S&P500 giornaliero)
             python3 backtest.py trend_azioni   (stessa idea su CAT e AVGO)
             python3 backtest.py nuovi    (strategie del bot su US 30, Russell, argento, platino, petrolio, Treasury)
@@ -84,7 +85,7 @@ def simulate(signals_df, cost_pct, label):
         pnl_eur = pnl_pts * size - costo
         capital += pnl_eur
         trades.append({"dir": "LONG" if d == 1 else "SHORT", "outcome": outcome,
-                       "pnl_eur": pnl_eur, "capital": capital})
+                       "pnl_eur": pnl_eur, "capital": capital, "r": pnl_eur / risk_eur})
 
     if not trades:
         return None
@@ -108,7 +109,7 @@ def simulate(signals_df, cost_pct, label):
 
     return {"label": label, "trades": len(df_t), "open": n_open,
             "win_rate": win_rate, "pf": pf, "max_dd": max_dd,
-            "return": ret, "final_cap": capital}
+            "return": ret, "final_cap": capital, "r_medio": df_t["r"].mean()}
 
 
 # ── ORB S&P500 — backtest parametrico ────────────────────────────────────────
@@ -388,7 +389,7 @@ def _metriche_trades(trades, label, costo_spread=None, finanz=None):
     if not trades:
         return None
     capital = CAPITAL
-    pnl_list, caps, giorni, stop_n, tempo_n = [], [], [], 0, 0
+    pnl_list, caps, giorni, r_list, stop_n, tempo_n = [], [], [], [], 0, 0
     for t in trades:
         dist = t["entry"] - t["stop"]
         if dist <= 0:
@@ -397,6 +398,7 @@ def _metriche_trades(trades, label, costo_spread=None, finanz=None):
         giorni_cal = max((t["exit_date"] - t["entry_date"]).days, 0)
         costo = size * t["entry"] * (costo_spread + finanz * giorni_cal / 365)
         pnl = (t["exit"] - t["entry"]) * size - costo
+        r_list.append(pnl / (capital * RISK_PCT))
         capital += pnl
         pnl_list.append(pnl); caps.append(capital); giorni.append(t["giorni"])
         stop_n += t["motivo"] == "stop"
@@ -413,7 +415,8 @@ def _metriche_trades(trades, label, costo_spread=None, finanz=None):
             "pf": gross_p / gross_l if gross_l > 0 else float("inf"),
             "max_dd": ((equity - peak) / peak * 100).min(),
             "return": (capital - CAPITAL) / CAPITAL * 100, "final_cap": capital,
-            "giorni_medi": sum(giorni) / len(giorni), "stop": int(stop_n)}
+            "giorni_medi": sum(giorni) / len(giorni), "stop": int(stop_n),
+            "r_medio": sum(r_list) / len(r_list)}
 
 
 def backtest_pullback(ticker, nome, start="1993-01-01", costo_spread=None, finanz=None):
@@ -778,6 +781,46 @@ def backtest_nuovi_strumenti():
     return esiti
 
 
+# ═════════════════════════════════════════════════════════════════════════════
+# R ATTESO A TRADE — per il confronto nel resoconto del sabato (registro.py)
+# Esegui con: python3 backtest.py r_attesi   e copia il risultato in
+# strategie_config.R_ATTESO. Risultato medio di un trade in R, al netto dei costi.
+# ═════════════════════════════════════════════════════════════════════════════
+def _r_pullback(ticker, start, costo_spread=None):
+    df = get_data(ticker, "max", "1d")
+    if df is None:
+        return None
+    if getattr(df.index, "tz", None) is not None:
+        df.index = df.index.tz_localize(None)
+    trades = _trades_pullback(df[df.index >= start], uscita_apertura_dopo=True)[0]
+    return _metriche_trades(trades, ticker, costo_spread=costo_spread)
+
+
+def r_attesi():
+    from datetime import date
+    calcoli = {
+        "vwap_gold": backtest_vwap_reversal_oro,
+        "london_sweep": backtest_london_sweep_oro,
+        "orb_sp500": backtest_orb_sp500,
+        "kumo_gold_4h": backtest_kumo_oro_4h,
+        "kumo_nasdaq": backtest_kumo_nasdaq_1h,
+        "orb_cat": lambda: backtest_orb_azione("CAT", "ORB CAT", max_risk_pct=0.03),
+        "orb_avgo": lambda: backtest_orb_azione("AVGO", "ORB AVGO", max_risk_pct=0.04),
+        "pullback_sp500": lambda: _r_pullback("^GSPC", "1993-01-01"),
+        "pullback_nasdaq": lambda: _r_pullback("^NDX", "1985-01-01"),
+        "pullback_avgo": lambda: _r_pullback("AVGO", "2010-01-01", COSTI_AZIONI["spread"]),
+    }
+    righe = []
+    for chiave, f in calcoli.items():
+        r = f()
+        if r is not None:
+            righe.append(f'    "{chiave}": ({r["r_medio"]:.2f}, {r["trades"]}),')
+    print(f"\n# python3 backtest.py r_attesi — {date.today():%d/%m/%Y}")
+    print("R_ATTESO = {   # strategia: (R medio a trade al netto dei costi, trade nel backtest)")
+    print("\n".join(righe))
+    print("}")
+
+
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 1 and sys.argv[1] == "orb":
@@ -805,5 +848,7 @@ if __name__ == "__main__":
             backtest_orb_azione("AVGO", "ORB AVGO", max_risk_pct=0.04),
         ]
         print_results([r for r in results if r is not None])
+    elif len(sys.argv) > 1 and sys.argv[1] == "r_attesi":
+        r_attesi()
     else:
         print(__doc__)
