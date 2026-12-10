@@ -57,12 +57,11 @@ Altri documenti:
 S&P 500 · 15min · candela 16:15–16:30
 ▶️ ENTRA      7277.96
 🛑 STOP       7152.66  -125.30
-🎯 TP1        7465.91  +187.95
 ✅ TARGET     7591.21  +313.25
-R:R 1:2.5 · a TP1 stop a pareggio · chiudi entro le 21:45
+R:R 1:2.5 · chiudi entro le 21:45
 
 🟡 Ora 7295.00 (+17.04, 14% del rischio contro di te): slittamento moderato · R:R ora 1:2.1
-↪️ Entrando ora: stop 7169.70 · TP1 7482.95 · target 7608.25
+↪️ Entrando ora: stop 7169.70 · target 7608.25
 📝 Breakout OR high 7260.17 · Sopra VWAP
 Rischio max 1,5% · prezzi Yahoo: confronta con Revolut · 23/11 16:32
 ```
@@ -98,7 +97,7 @@ La percentuale di rischio la decidi tu: il bot non conosce il tuo capitale. Rego
 |---|---|
 | Lun–ven 07:50 | **Buongiorno**: da quanto gira il bot, agenda del giorno (notizie, orari di Wall Street, utili), segnali di ieri con l'esito, posizioni teoriche aperte, errori. **Se non arriva, il bot è fermo**: controlla Railway |
 | Sabato 10:07 | **Resoconto**: per ogni strategia, segnali, vinti/persi, R totale, PF, R atteso dal backtest sugli stessi trade, slittamento e ritardo medio; ritardo dei dati Yahoo per strumento |
-| Quando serve | **Avvisi**: strategia in errore per 3 controlli di fila; Yahoo senza dati da 45 minuti o con dati fermi da 2 ore di mercato aperto; calendario notizie in scadenza entro 60 giorni. Arriva anche un messaggio quando il problema si risolve |
+| Quando serve | **Avvisi**: strategia in errore per 3 controlli di fila; Yahoo senza dati da 45 minuti o con dati fermi da 2 ore di mercato aperto; calendario notizie in scadenza entro 60 giorni; date degli utili diverse da Yahoo (controllo del lunedì alle 09:15). Arriva anche un messaggio quando il problema si risolve |
 | A ogni avvio | Strategie spente e in solo registro, stato della memoria |
 
 Se lo scheduler resta fermo per 20 minuti, il bot si riavvia da solo e il controllo di salute di Railway risponde `503`.
@@ -130,9 +129,9 @@ Il bot salta i controlli nei momenti a rischio, usando **date scritte a mano** i
   - NFP e CPI fino a dicembre 2027;
   - FOMC 2026–2027;
   - chiusure NYSE 2026–2027;
-  - utili di AVGO (10/12/2026), CAT (28/1/2027) e ANT (1/6/2027, da confermare).
+  - utili di AVGO (10/12/2026 e 4/3/2027), CAT (28/1 e 2/2/2027, finché la data non è confermata) e ANT (1/6/2027, da confermare).
 - **Da fare:**
-  - aggiornare gli utili a ogni trimestre;
+  - aggiornare gli utili a ogni trimestre: le date sono nel calendario di Revolut (dati EDI). Ogni lunedì il bot le confronta con Yahoo e avvisa se non coincidono;
   - aggiungere il 2028 (il bot avvisa 60 giorni prima della scadenza).
 - Non copre ISM, discorsi della Fed, PCE e le notizie impreviste.
 - Se manca una data, il bot non blocca nulla.
@@ -174,7 +173,8 @@ Railway riavvia il bot da solo quando cambi una variabile.
 |---|---|
 | `strategie_config.py` | **catalogo delle strategie**: strumento, nomi, gruppo, costi, regola di chiusura teorica; costi Revolut |
 | `strategies.py` | indicatori e funzioni dei segnali |
-| `main.py` | job e orari dei controlli, invio, pausa tra segnali, avvisi; `main()` avvia il bot |
+| `main.py` | job e orari dei controlli, invio, pausa tra segnali; `main()` avvia il bot |
+| `avvisi.py` | avvisi su Telegram: dati Yahoo assenti o fermi, ritardo dei dati, calendario in scadenza, date degli utili |
 | `notifier.py` · `news_filter.py` | messaggi Telegram · calendario notizie e orari di mercato |
 | `registro.py` · `stato.py` · `ritardi.py` · `buongiorno.py` | esiti teorici · memoria su file · ritardo dei dati · messaggio delle 07:50 |
 | `backtest.py` · `backtest_sperimentale.py` · `verifica_backtest.py` | backtest del bot · strategie non nel bot · confronto bot/backtest |
@@ -203,7 +203,7 @@ Partono anche su GitHub a ogni pull request: se compare la ❌ rossa, non unire 
   - Prezzi e spread del CFD sono diversi: confronta sempre con l'app.
   - Per l'oro il ritardo è di 10 minuti, quindi i controlli girano 12 minuti dopo la chiusura della candela.
   - Gli altri strumenti si controllano 2 minuti dopo; il ritardo reale è misurato nel resoconto.
-- **Posizioni solo teoriche.** Il bot non sa cosa hai aperto davvero e non ti avvisa del TP1 o della chiusura serale.
+- **Posizioni solo teoriche.** Il bot non sa cosa hai aperto davvero e non ti avvisa della chiusura serale.
 - **Calendario a mano.**
   - Festivi e notizie mancanti non vengono bloccati.
   - Senza date aggiornate, le strategie diverse dagli ORB su azioni possono leggere candele vecchie: ignora quei segnali.

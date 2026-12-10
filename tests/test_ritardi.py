@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 import pandas as pd
 import pytest
 
+import avvisi as avm
 import ritardi
 import strategies as st
 
@@ -51,8 +52,8 @@ def test_job_misura_solo_a_mercato_aperto(bot, monkeypatch):
     class R:
         @staticmethod
         def aggiungi(t, m, ora): misure.append(t)
-    monkeypatch.setitem(bot, "ritardi", R)
-    monkeypatch.setitem(bot, "misura_ritardo", lambda t, ora=None: 5.0)
+    monkeypatch.setattr(bot["AV"], "ritardi", R)
+    monkeypatch.setattr(avm, "misura_ritardo", lambda t, ora=None: 5.0)
     monkeypatch.setitem(bot, "tickers_in_uso", lambda: ["GC=F", "^GSPC"])
     # lunedì 30/11/2026 alle 05:50 italiane: oro aperto, Wall Street chiusa
     ora = ROME.localize(datetime(2026, 11, 30, 5, 50))
@@ -61,13 +62,13 @@ def test_job_misura_solo_a_mercato_aperto(bot, monkeypatch):
         @classmethod
         def now(cls, tz=None):
             return ora.astimezone(tz) if tz else ora
-    monkeypatch.setitem(bot, "datetime", Orologio)
-    bot["job_misura_ritardo"]()
+    monkeypatch.setattr(avm, "datetime", Orologio)
+    bot["AV"].job_misura_ritardo()
     assert misure == ["GC=F"]
     # sabato: tutto chiuso
     ora = ROME.localize(datetime(2026, 12, 5, 12, 0))
     misure.clear()
-    bot["job_misura_ritardo"]()
+    bot["AV"].job_misura_ritardo()
     assert misure == []
 
 

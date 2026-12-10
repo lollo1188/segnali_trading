@@ -15,7 +15,7 @@ R totale, R atteso dal backtest sugli stessi trade chiusi (strategie_config.R_AT
 slittamento medio al momento dell'invio e ritardo medio rispetto alla chiusura della candela.
 
 ⚠️ Esito TEORICO: il bot non sa se hai aperto il CFD né a che prezzo.
-⚠️ Non segue TP1 e break-even dell'ORB, né TP1 e trailing del London Sweep (come il backtest).
+⚠️ Non segue TP1 e trailing del London Sweep (come il backtest): solo stop, target o chiusura.
 ⚠️ Ritracciamento giornaliero inviato su Telegram escluso: ha già i suoi promemoria serali.
    In modalità solo registro invece entra qui, già chiuso, quando la posizione teorica
    finisce (registra_chiuso).

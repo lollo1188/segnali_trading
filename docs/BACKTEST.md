@@ -9,6 +9,7 @@ python3 backtest.py trend_azioni  # stessa idea su CAT e AVGO
 python3 backtest.py nuovi         # strategie del bot su altri CFD Revolut
 python3 verifica_backtest.py      # controlla che bot e backtest diano gli stessi segnali
 python3 backtest.py r_attesi      # R medio a trade per il resoconto del sabato (da copiare in strategie_config.R_ATTESO)
+python3 backtest.py tp1           # metà al TP1 e stop a pareggio (come nei messaggi) contro solo stop e target
 COSTI_X=2 python3 backtest.py orb # stress test: spread moltiplicati per 2
 
 python3 backtest_sperimentale.py      # 4 strategie storiche, non nel bot (Surfista, Pendolo, Rompighiaccio, Barile Caldo)
@@ -90,13 +91,25 @@ Al 10/12/2026 i segnali e i prezzi coincidono per tutte le strategie verificate:
 
 Spread e tassi variano per orario e strumento: ricontrollali nell'app.
 
+## TP1: conviene chiudere metà prima?
+
+`python3 backtest.py tp1` confronta, sugli stessi segnali, "solo stop e target" con "metà al TP1 (1,5R) e stop a pareggio sul resto". Al 10/12/2026, su circa 60 giorni:
+
+| Strategia | Solo stop e target | Con TP1 | Trade |
+|---|---|---|---|
+| ORB S&P500 | +0,17 R a trade | +0,18 R a trade | 60 |
+| ORB CAT | +0,04 R | +0,04 R | 41 |
+| ORB AVGO | +0,02 R | +0,01 R | 48 |
+| London Sweep (metà al target, trailing $4) | −0,12 R | +0,07 R | 7 |
+
+Per l'ORB la differenza è rumore: 38 trade su 60 si chiudono a fine giornata senza toccare né stop né target, quindi il TP1 entra in gioco di rado. Su Revolut take profit e stop loss chiudono tutta la posizione, e la metà al TP1 andrebbe chiusa a mano. Per questo dal 10/12/2026 i messaggi dell'ORB indicano solo stop e target. Il London Sweep mantiene la nota sul TP1 finché non ci sono abbastanza trade per decidere.
+
 ## Limiti
 
 - Yahoo dà solo circa 60 giorni di dati a 15 minuti: le strategie intraday si testano su poche decine di trade.
 - Nessun backtest include il filtro notizie.
 - Non sono simulati:
-  - il TP1 con break-even dell'ORB;
-  - il TP1 al 50% e il trailing del London Sweep;
+  - il TP1 al 50% e il trailing del London Sweep (solo nel confronto `backtest.py tp1`);
   - la commissione notturna nel Kumo, che esce comunque dopo circa 10 giorni.
 - Se nella stessa candela si toccano stop e target, conta lo stop.
 - **ORB BASE** (`backtest.py orb`) riproduce il bot:

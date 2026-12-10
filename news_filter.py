@@ -122,18 +122,23 @@ GIORNI_ORO_CHIUSI = {
 
 # Utili trimestrali: strategia -> giorni da saltare (giorno della REAZIONE del titolo).
 # Per risultati dopo la chiusura USA, inserisci il giorno SUCCESSIVO.
+# Fonti: calendario di Revolut (dati EDI) e, ogni lunedì, il controllo automatico con
+# Yahoo (main.job_utili), che avvisa su Telegram se le date non coincidono.
 UTILI = {
-    # Broadcom: risultati mercoledì 9/12/2026 dopo la chiusura -> reazione giovedì 10/12
-    "orb_avgo": [date(2026, 12, 10)],
-    # Caterpillar: risultati giovedì 28/1/2027 prima dell'apertura USA (data indicata da
-    # Revolut) -> reazione lo stesso giorno. Conferma su investors.caterpillar.com.
-    "orb_cat": [date(2027, 1, 28)],
+    # Broadcom: risultati dopo la chiusura -> reazione il giorno dopo.
+    #   mercoledì 9/12/2026 -> giovedì 10/12; mercoledì 3/3/2027 (Revolut/EDI, 10/12/2026) -> giovedì 4/3
+    "orb_avgo": [date(2026, 12, 10), date(2027, 3, 4)],
+    # Caterpillar: risultati prima dell'apertura USA -> reazione lo stesso giorno.
+    #   Revolut/EDI: giovedì 28/1/2027; Yahoo (10/12/2026): martedì 2/2/2027. Data non ancora
+    #   confermata da Caterpillar: bloccati entrambi. Togli quella sbagliata quando è ufficiale
+    #   (investors.caterpillar.com).
+    "orb_cat": [date(2027, 1, 28), date(2027, 2, 2)],
     # Anthropic PBC: conference call sui risultati il 1/6/2027 (data segnalata dall'utente il
     # 6/12/2026, non trovata in fonti ufficiali). Orario non noto: bloccati il 1/6 (risultati
     # prima dell'apertura) e il 2/6 (risultati dopo la chiusura). Confermare quando possibile.
     "orb_ant": [date(2027, 6, 1), date(2027, 6, 2)],
     # Ritracciamento giornaliero: si guarda il giorno in cui si ENTRA (apertura del giorno dopo il segnale).
-    "pullback_avgo": [date(2026, 12, 10)],
+    "pullback_avgo": [date(2026, 12, 10), date(2027, 3, 4)],
     "pullback_sp500": [],
 }
 
@@ -271,6 +276,34 @@ def agenda_del_giorno(d: date, strategie=None, nomi=None) -> List[str]:
         if d in UTILI.get(s, []):
             righe.append(f"📊 Risultati trimestrali: {nomi.get(s, s)} bloccata oggi")
     return righe
+
+
+def confronta_utili(ticker: str, data_yahoo: Optional[date], strategie: List[str],
+                    oggi: date) -> Optional[str]:
+    """Confronta la prossima data degli utili di Yahoo con i giorni bloccati in UTILI per le
+    strategie su quel titolo. Yahoo dà il giorno dei risultati: in UTILI c'è il giorno della
+    reazione, lo stesso (prima dell'apertura) o il successivo (dopo la chiusura).
+    Ritorna il testo dell'avviso, o None se tutto torna (o se Yahoo non ha una data)."""
+    if data_yahoo is None or data_yahoo < oggi:
+        return None
+    reazione = {data_yahoo, prossimo_giorno_usa(data_yahoo)}
+    # Solo i giorni futuri dello stesso trimestre (entro 45 giorni dalla data di Yahoo):
+    # il giorno di reazione dei risultati appena usciti, o quelli del trimestre dopo, non contano.
+    bloccati = sorted({d for s in strategie for d in UTILI.get(s, [])
+                       if d > oggi and abs((d - data_yahoo).days) <= 45})
+    if any(d in reazione for d in bloccati) and all(d in reazione for d in bloccati):
+        return None
+    testo = f"📅 <b>Utili {ticker}</b>: Yahoo indica i risultati il {data_yahoo:%d/%m/%Y}"
+    if bloccati:
+        testo += ", nel calendario del bot " + ("ci sono" if len(bloccati) > 1 else "c'è") + \
+            " " + ", ".join(f"{d:%d/%m/%Y}" for d in bloccati) + "."
+    else:
+        testo += ", ma nel calendario del bot non c'è nessun giorno bloccato."
+    testo += ("\nControlla la data sul calendario di Revolut o sul sito della società e aggiorna "
+              "<code>UTILI</code> in <code>news_filter.py</code> (giorno di reazione: lo stesso se i "
+              "risultati escono prima dell'apertura, il giorno dopo se escono dopo la chiusura). "
+              "Yahoo a volte mostra date stimate.")
+    return testo
 
 
 def fine_calendario() -> date:
