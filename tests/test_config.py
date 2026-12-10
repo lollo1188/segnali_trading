@@ -44,3 +44,21 @@ def test_r_atteso_solo_per_strategie_del_catalogo():
     from strategie_config import R_ATTESO, STRATEGIE
     assert set(R_ATTESO) <= set(STRATEGIE)
     assert all(isinstance(r, float) and n > 0 for r, n in R_ATTESO.values())
+
+
+def test_uscita_tp1():
+    """Metà al TP1 e pareggio (ORB), oppure trailing (London Sweep)."""
+    import pandas as pd
+    from backtest import _uscita_tp1
+
+    def candele(*hl):
+        return pd.DataFrame([{"High": h, "Low": lo, "Close": (h + lo) / 2} for h, lo in hl])
+    # LONG: entry 100, stop 98, TP1 103, target 105
+    assert _uscita_tp1(candele((101, 99), (105.5, 102)), 1, 100, 98, 105, 103) == 104      # TP1 + target
+    assert _uscita_tp1(candele((103.5, 101), (102, 99.5)), 1, 100, 98, 105, 103) == 101.5  # TP1 poi pareggio
+    assert _uscita_tp1(candele((102, 97)), 1, 100, 98, 105, 103) == 98                     # stop pieno
+    # SHORT simmetrico: entry 100, stop 102, TP1 97, target 95
+    assert _uscita_tp1(candele((99, 96.5), (100.5, 98)), -1, 100, 102, 95, 97) == 98.5
+    # trailing $4: TP1 a 103 (metà), massimo 110, poi scende a 106 -> resto a 106
+    r = _uscita_tp1(candele((103, 101), (110, 104), (109, 105.5)), 1, 100, 98, 103, 103, trailing=4.0)
+    assert r == 0.5 * 103 + 0.5 * 106

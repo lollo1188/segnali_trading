@@ -4,6 +4,7 @@ Esegui con: python3 backtest.py bot      (VWAP Reversal, London Sweep, Kumo Oro 
             python3 backtest.py orb      (ORB S&P500)
             python3 backtest.py azioni   (ORB su CAT e AVGO)
             python3 backtest.py r_attesi (R medio a trade, per il resoconto del sabato)
+            python3 backtest.py tp1      (metà al TP1 e stop a pareggio contro solo stop e target)
             python3 backtest.py trend    (ritracciamento nel trend, S&P500 giornaliero)
             python3 backtest.py trend_azioni   (stessa idea su CAT e AVGO)
             python3 backtest.py nuovi    (strategie del bot su US 30, Russell, argento, platino, petrolio, Treasury)
@@ -73,7 +74,11 @@ def simulate(signals_df, cost_pct, label):
             hit_tp = next_close <= tp
             hit_sl = next_close >= sl
 
-        if hit_tp:
+        if row.get("esatto") == True:  # noqa: E712 (bool di numpy o NaN se la colonna manca)
+            # uscita già calcolata (es. metà al TP1 e metà dopo): prezzo medio di uscita
+            pnl_pts = (next_close - entry) * d
+            outcome = "WIN" if pnl_pts > 0 else "LOSS"
+        elif hit_tp:
             pnl_pts = abs(tp - entry); outcome = "WIN"
         elif hit_sl:
             pnl_pts = -abs(entry - sl); outcome = "LOSS"
@@ -129,7 +134,8 @@ def _risultato(signals, costo, label, dividi=False):
 def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52, rsi_short=48,
                        ticker="^GSPC", costo=None, dividi=False, volume_da=None,
                        or_mult=2.5, max_risk_pct=None, permetti_short=True,
-                       primo_controllo=time(9, 45), ultimo_controllo=None, simbolo="🟢"):
+                       primo_controllo=time(9, 45), ultimo_controllo=None, simbolo="🟢",
+                       gestione="semplice"):
     """ORB S&P500 con le stesse regole e gli stessi orari del bot (strategies.check_orb_sp500):
      - opening range = candela delle 09:30 di New York (non 15:30 italiane: corretto nelle
        settimane con ora legale sfasata);
@@ -142,7 +148,8 @@ def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52
     TP1 e break-even non simulati.
     Parametri per le azioni (strategies._check_orb_azione): or_mult (OR massimo in ATR),
     max_risk_pct (stop massimo in % del prezzo), permetti_short, primo_controllo e
-    ultimo_controllo(giorno, chiusura) = finestra oraria ET dei controlli del bot."""
+    ultimo_controllo(giorno, chiusura) = finestra oraria ET dei controlli del bot.
+    gestione="tp1": metà chiusa al TP1 (1,5R) e stop a pareggio sul resto, come nei messaggi."""
     print(f"⏳ Backtest {label}...")
     df = get_data(ticker, "60d", "15m")
     if df is None:
@@ -233,7 +240,12 @@ def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52
                 continue
             dopo = day.iloc[k + 1:]
             dopo = dopo[dopo.index.tz_convert(ET_TZ).time < chiusura]
-            uscita = _forward_exit(dopo, sig["direction"], sig["sl"], sig["tp"])
+            if gestione == "tp1":
+                tp1 = entry + sig["direction"] * 1.5 * abs(entry - sig["sl"])
+                uscita = _uscita_tp1(dopo, sig["direction"], entry, sig["sl"], sig["tp"], tp1)
+                sig["esatto"] = True
+            else:
+                uscita = _forward_exit(dopo, sig["direction"], sig["sl"], sig["tp"])
             if uscita is None:
                 continue
             ultimo = (sig["direction"], ts)
@@ -258,6 +270,39 @@ def _forward_exit(future_df, direction, sl, tp):
             if fc["High"] >= sl: return sl
             if fc["Low"] <= tp: return tp
     return future_df.iloc[-1]["Close"]
+
+
+# ── Uscita con TP1 (come suggerito nei messaggi del bot) ─────────────────────
+def _uscita_tp1(future_df, direction, entry, sl, tp, tp1, trailing=None):
+    """Metà posizione chiusa al TP1, poi sulla metà rimasta:
+     - trailing None: stop spostato a pareggio (prezzo di entrata), target finale tp (ORB);
+     - trailing = N: stop a N punti dal prezzo migliore raggiunto, nessun target (London Sweep).
+    In ogni candela conta prima lo stop (prudente), poi TP1 e target. Il nuovo stop vale
+    dalla candela dopo. Senza stop né target: chiusura all'ultima candela.
+    Ritorna il prezzo MEDIO di uscita (None se non ci sono candele)."""
+    if len(future_df) == 0:
+        return None
+    d = direction
+    stop, resto, incassato, preso = sl, 1.0, 0.0, False
+    for _, c in future_df.iterrows():
+        favorevole = c["High"] if d == 1 else c["Low"]
+        contrario = c["Low"] if d == 1 else c["High"]
+        if (contrario - stop) * d <= 0:                       # stop (o pareggio/trailing) toccato
+            return incassato + resto * stop
+        if not preso and (favorevole - tp1) * d >= 0:          # TP1: chiude metà
+            incassato, resto, preso = 0.5 * tp1, 0.5, True
+            nuovo = entry if trailing is None else favorevole - d * trailing
+            stop = nuovo if (nuovo - stop) * d > 0 else stop
+            if trailing is None and (favorevole - tp) * d >= 0:
+                return incassato + resto * tp
+            continue
+        if preso and trailing is None and (favorevole - tp) * d >= 0:
+            return incassato + resto * tp
+        if preso and trailing is not None:
+            nuovo = favorevole - d * trailing
+            if (nuovo - stop) * d > 0:
+                stop = nuovo
+    return incassato + resto * future_df.iloc[-1]["Close"]
 
 
 # ── Output (CORRETTO) ─────────────────────────────────────────────────────────
@@ -289,11 +334,11 @@ def print_results(results):
 # Per CAT e AVGO: stesse regole dell'ORB S&P500 con i parametri di
 # strategies._check_orb_azione: OR fino a 3 × ATR, stop massimo in % del prezzo,
 # controlli 10:00–14:30 ET (candele 09:45–14:00), spread azioni.
-def backtest_orb_azione(ticker, label, max_risk_pct=0.05, permetti_short=True):
+def backtest_orb_azione(ticker, label, max_risk_pct=0.05, permetti_short=True, gestione="semplice"):
     from strategies import ULTIMI_INGRESSI_AZIONI_ET
     return backtest_orb_sp500(
         label, ticker=ticker, costo=COSTS["AZIONI"], or_mult=3.0, max_risk_pct=max_risk_pct,
-        permetti_short=permetti_short, primo_controllo=time(10, 0), simbolo="🏭",
+        permetti_short=permetti_short, primo_controllo=time(10, 0), simbolo="🏭", gestione=gestione,
         ultimo_controllo=lambda d, chiusura: min(ULTIMI_INGRESSI_AZIONI_ET, chiusura))
 
 
@@ -580,7 +625,9 @@ def backtest_vwap_reversal_oro(ticker="GC=F", label="🟡 VWAP REVERSAL ORO", co
     return _risultato(signals, COSTS["GOLD"] if costo is None else costo, label, dividi)
 
 
-def backtest_london_sweep_oro():
+def backtest_london_sweep_oro(gestione="semplice", label="🟡 LONDON SWEEP ORO"):
+    """gestione="tp1": metà chiusa al target (range asiatico) e trailing di $4 sul resto,
+    come nel messaggio del bot ("TP1=50% | Trailing $4 dopo TP1")."""
     print("⏳ Backtest LONDON SWEEP ORO (15min, ~60 giorni)...")
     df = get_data("GC=F", "60d", "15m")
     if df is None:
@@ -617,16 +664,21 @@ def backtest_london_sweep_oro():
             risk = entry - sl
             if risk <= 0 or risk > 15:
                 continue
-            uscita = _uscita_intraday(df, i, 1, sl, tp)
+            if gestione == "tp1":
+                dopo = df.iloc[i + 1:]
+                dopo = dopo[(dopo.index.date == ts.date()) & (dopo.index.time < time(21, 45))]
+                uscita = _uscita_tp1(dopo, 1, entry, sl, tp, tp1=tp, trailing=4.0)
+            else:
+                uscita = _uscita_intraday(df, i, 1, sl, tp)
             if uscita is None:
                 continue
             signals.append({"entry": entry, "sl": sl, "tp": tp, "direction": 1,
-                            "next_close": uscita, "ts": ts})
+                            "next_close": uscita, "ts": ts, "esatto": gestione == "tp1"})
             break      # pausa 12h: al massimo un segnale al giorno
     if not signals:
         print("  Nessun segnale")
         return None
-    return simulate(pd.DataFrame(signals), COSTS["GOLD"], "🟡 LONDON SWEEP ORO")
+    return simulate(pd.DataFrame(signals), COSTS["GOLD"], label)
 
 
 def _segnali_kumo(df, filtro_orario=None, pausa_ore=12, max_candele=60):
@@ -782,6 +834,34 @@ def backtest_nuovi_strumenti():
 
 
 # ═════════════════════════════════════════════════════════════════════════════
+# TP1 — conviene chiudere metà al TP1? Esegui con: python3 backtest.py tp1
+# Confronta, sugli stessi segnali, "solo stop e target" con la gestione dei messaggi:
+#  - ORB: metà al TP1 (1,5R), stop a pareggio sul resto, target 2,5R;
+#  - London Sweep: metà al target (range asiatico), trailing di $4 sul resto.
+# Ogni metà paga metà spread (costo totale uguale). Stessi dati, stesse regole di ingresso.
+# ═════════════════════════════════════════════════════════════════════════════
+def confronto_tp1():
+    coppie = [
+        ("ORB S&P500", lambda g: backtest_orb_sp500(f"ORB S&P500 {g}", gestione=g, dividi=True)),
+        ("ORB CAT", lambda g: backtest_orb_azione("CAT", f"ORB CAT {g}", max_risk_pct=0.03, gestione=g)),
+        ("ORB AVGO", lambda g: backtest_orb_azione("AVGO", f"ORB AVGO {g}", max_risk_pct=0.04, gestione=g)),
+        ("LONDON SWEEP", lambda g: backtest_london_sweep_oro(g, f"🟡 LONDON {g}")),
+    ]
+    risultati = []
+    for _, f in coppie:
+        for g in ("semplice", "tp1"):
+            r = f(g)
+            risultati += r if isinstance(r, list) else [r]
+    print_results([r for r in risultati if r is not None])
+    print("Righe 'semplice' = solo stop e target (come il backtest del bot). Righe 'tp1' = gestione")
+    print("suggerita nei messaggi. Per l'ORB S&P500 anche le due metà del periodo.")
+    print("R medio a trade:")
+    for r in risultati:
+        if r is not None:
+            print(f"  {r['label']:<28} {r['r_medio']:+.2f} R")
+
+
+# ═════════════════════════════════════════════════════════════════════════════
 # R ATTESO A TRADE — per il confronto nel resoconto del sabato (registro.py)
 # Esegui con: python3 backtest.py r_attesi   e copia il risultato in
 # strategie_config.R_ATTESO. Risultato medio di un trade in R, al netto dei costi.
@@ -848,6 +928,8 @@ if __name__ == "__main__":
             backtest_orb_azione("AVGO", "ORB AVGO", max_risk_pct=0.04),
         ]
         print_results([r for r in results if r is not None])
+    elif len(sys.argv) > 1 and sys.argv[1] == "tp1":
+        confronto_tp1()
     elif len(sys.argv) > 1 and sys.argv[1] == "r_attesi":
         r_attesi()
     else:
