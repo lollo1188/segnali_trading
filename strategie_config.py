@@ -76,6 +76,23 @@ STRATEGIE: Dict[str, Strategia] = {
 # Per spegnerle del tutto: STRATEGIE_SPENTE; per riceverne i segnali: toglierle da qui.
 OMBRA_PREDEFINITE = {"pullback_nasdaq"}      # dal 9/12/2026: unico candidato di backtest.py nuovi
 
+# Risultato atteso dal backtest, per il confronto nel resoconto del sabato (registro.py).
+# Per aggiornarlo: python3 backtest.py r_attesi  e incolla qui il risultato.
+# Le strategie intraday hanno solo ~60 giorni di dati: con pochi trade il valore è indicativo.
+# python3 backtest.py r_attesi — 10/12/2026
+R_ATTESO = {   # strategia: (R medio a trade al netto dei costi, trade nel backtest)
+    "vwap_gold": (0.82, 8),
+    "london_sweep": (-0.12, 7),
+    "orb_sp500": (0.16, 59),
+    "kumo_gold_4h": (-0.12, 10),
+    "kumo_nasdaq": (-1.04, 5),
+    "orb_cat": (0.01, 41),
+    "orb_avgo": (0.01, 49),
+    "pullback_sp500": (0.06, 506),
+    "pullback_nasdaq": (0.02, 609),
+    "pullback_avgo": (0.06, 262),
+}
+
 # Nome mostrato nei messaggi del ritracciamento (ENTRATA, MANTIENI, ESCI...)
 NOME_STRUMENTO = {"pullback_sp500": "S&P 500", "pullback_avgo": "Broadcom (AVGO)",
                   "pullback_nasdaq": "Nasdaq 100"}

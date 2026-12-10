@@ -3,6 +3,7 @@ BACKTEST — Simulazione storica delle strategie
 Esegui con: python3 backtest.py bot      (VWAP Reversal, London Sweep, Kumo Oro e Nasdaq)
             python3 backtest.py orb      (ORB S&P500)
             python3 backtest.py azioni   (ORB su CAT e AVGO)
+            python3 backtest.py r_attesi (R medio a trade, per il resoconto del sabato)
             python3 backtest.py trend    (ritracciamento nel trend, S&P500 giornaliero)
             python3 backtest.py trend_azioni   (stessa idea su CAT e AVGO)
             python3 backtest.py nuovi    (strategie del bot su US 30, Russell, argento, platino, petrolio, Treasury)
@@ -84,7 +85,7 @@ def simulate(signals_df, cost_pct, label):
         pnl_eur = pnl_pts * size - costo
         capital += pnl_eur
         trades.append({"dir": "LONG" if d == 1 else "SHORT", "outcome": outcome,
-                       "pnl_eur": pnl_eur, "capital": capital})
+                       "pnl_eur": pnl_eur, "capital": capital, "r": pnl_eur / risk_eur})
 
     if not trades:
         return None
@@ -108,7 +109,7 @@ def simulate(signals_df, cost_pct, label):
 
     return {"label": label, "trades": len(df_t), "open": n_open,
             "win_rate": win_rate, "pf": pf, "max_dd": max_dd,
-            "return": ret, "final_cap": capital}
+            "return": ret, "final_cap": capital, "r_medio": df_t["r"].mean()}
 
 
 # ── ORB S&P500 — backtest parametrico ────────────────────────────────────────
@@ -126,7 +127,9 @@ def _risultato(signals, costo, label, dividi=False):
 
 
 def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52, rsi_short=48,
-                       ticker="^GSPC", costo=None, dividi=False, volume_da=None):
+                       ticker="^GSPC", costo=None, dividi=False, volume_da=None,
+                       or_mult=2.5, max_risk_pct=None, permetti_short=True,
+                       primo_controllo=time(9, 45), ultimo_controllo=None, simbolo="🟢"):
     """ORB S&P500 con le stesse regole e gli stessi orari del bot (strategies.check_orb_sp500):
      - opening range = candela delle 09:30 di New York (non 15:30 italiane: corretto nelle
        settimane con ora legale sfasata);
@@ -136,7 +139,10 @@ def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52
      - pausa come main.should_send: stessa direzione non riproposta per 8 ore, quindi può
        esserci un LONG e uno SHORT nello stesso giorno;
      - uscita: stop o target, altrimenti chiusura alle 15:45 ET (ora indicata nel messaggio).
-    TP1 e break-even non simulati."""
+    TP1 e break-even non simulati.
+    Parametri per le azioni (strategies._check_orb_azione): or_mult (OR massimo in ATR),
+    max_risk_pct (stop massimo in % del prezzo), permetti_short, primo_controllo e
+    ultimo_controllo(giorno, chiusura) = finestra oraria ET dei controlli del bot."""
     print(f"⏳ Backtest {label}...")
     df = get_data(ticker, "60d", "15m")
     if df is None:
@@ -181,13 +187,19 @@ def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52
         except Exception:
             mezza = None
         chiusura = (pd.Timestamp.combine(d, mezza) - pd.Timedelta(minutes=15)).time() if mezza else time(15, 45)
-        ultima = (pd.Timestamp.combine(d, chiusura) - pd.Timedelta(minutes=30)).time()
+        # Il bot controlla ai :02/:17/:32/:47 e legge la candela chiusa (iniziata 17 minuti
+        # prima): valuta le candele il cui controllo cade nella sua finestra oraria.
+        # ORB S&P500: candele 09:30–15:15 ET (12:15 nelle mezze sedute); quella delle 09:30
+        # è l'opening range e non può dare segnale.
+        limite = ultimo_controllo(d, chiusura) if ultimo_controllo else chiusura
+        prima = (pd.Timestamp.combine(d, primo_controllo) - pd.Timedelta(minutes=17)).time()
+        ultima = (pd.Timestamp.combine(d, limite) - pd.Timedelta(minutes=17)).floor("15min").time()
         for k in range(len(day) - 1):                  # serve la candela dopo (in formazione)
-            if not (time(9, 45) <= t_et[k] <= ultima):
+            if not (prima <= t_et[k] <= ultima):
                 continue
             # il bot fa la media sulle candele di oggi disponibili, compresa quella in formazione
             atr_day = day["atr14"].iloc[:k + 2].mean()
-            if or_range > 2.5 * atr_day:
+            if or_range > or_mult * atr_day:
                 continue
             curr = day.iloc[k]
             pos = df.index.get_loc(day.index[k])
@@ -205,13 +217,15 @@ def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52
             if (entry > or_high + atr_buf * a and entry > curr["vwap"] and
                     curr["ema20"] > prev["ema20"] and curr["rsi14"] > rsi_long):
                 sl = max(or_low, entry - 2.0 * a)
-                if entry - sl > 0:
-                    sig = {"direction": 1, "entry": entry, "sl": sl, "tp": entry + 2.5 * (entry - sl)}
-            elif (entry < or_low - atr_buf * a and entry < curr["vwap"] and
+                sig = {"direction": 1, "entry": entry, "sl": sl, "tp": entry + 2.5 * (entry - sl)}
+            elif (permetti_short and entry < or_low - atr_buf * a and entry < curr["vwap"] and
                   curr["ema20"] < prev["ema20"] and curr["rsi14"] < rsi_short):
                 sl = min(or_high, entry + 2.0 * a)
-                if sl - entry > 0:
-                    sig = {"direction": -1, "entry": entry, "sl": sl, "tp": entry - 2.5 * (sl - entry)}
+                sig = {"direction": -1, "entry": entry, "sl": sl, "tp": entry - 2.5 * (sl - entry)}
+            if sig is not None:
+                risk = abs(entry - sig["sl"])
+                if risk <= 0 or (max_risk_pct is not None and risk / entry > max_risk_pct):
+                    sig = None
             if sig is None:
                 continue
             ts = day.index[k]
@@ -229,7 +243,7 @@ def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52
     if not signals:
         print(f"  Nessun segnale per {label}")
         return None
-    return _risultato(signals, COSTS["SP500"] if costo is None else costo, f"🟢 {label}", dividi)
+    return _risultato(signals, COSTS["SP500"] if costo is None else costo, f"{simbolo} {label}", dividi)
 
 
 # ── Helper: simula forward fino a fine sessione ───────────────────────────────
@@ -272,83 +286,15 @@ def print_results(results):
 
 
 # ── ORB su azioni singole (stessa logica del bot live) ───────────────────────
-# Per CAT e AVGO. Le condizioni replicano check_orb_azione() di strategies.py.
-# Differenze: un solo trade al giorno; nessun TP1/break-even; spread in % del valore
-# della posizione (KID azioni). ATR giornaliero calcolato solo sulle candele già
-# avvenute (nessun lookahead).
+# Per CAT e AVGO: stesse regole dell'ORB S&P500 con i parametri di
+# strategies._check_orb_azione: OR fino a 3 × ATR, stop massimo in % del prezzo,
+# controlli 10:00–14:30 ET (candele 09:45–14:00), spread azioni.
 def backtest_orb_azione(ticker, label, max_risk_pct=0.05, permetti_short=True):
-    print(f"⏳ Backtest {label}...")
-    df = get_data(ticker, "60d", "15m")
-    if df is None:
-        return None
-    if df.index.tz is None:
-        df.index = df.index.tz_localize("UTC")
-    df.index = df.index.tz_convert(ROME_TZ)
-
-    df["ema20"] = ema(df["Close"], 20)
-    df["rsi14"] = rsi(df["Close"], 14)
-    df["atr14"] = atr_calc(df, 14)
-    parts = []
-    for d, g in df.groupby(df.index.date):
-        tp_val = (g["High"] + g["Low"] + g["Close"]) / 3
-        parts.append((tp_val * g["Volume"]).cumsum() / g["Volume"].cumsum())
-    df["vwap"] = pd.concat(parts).reindex(df.index)
-    df = df.dropna()
-
-    signals = []
-    for d in sorted(set(df.index.date)):
-        day_df = df[df.index.date == d]
-        or_bar = day_df[day_df.index.time == time(15, 30)]
-        if len(or_bar) == 0:
-            continue
-        or_high = or_bar["High"].iloc[0]
-        or_low = or_bar["Low"].iloc[0]
-        or_range = or_high - or_low
-        session = day_df[day_df.index.time <= time(21, 45)]
-
-        # Candele valutabili: il bot le legge tra le 16:00 e le 20:30,
-        # cioè candele con inizio tra 15:45 e 20:15
-        for i in range(1, len(day_df)):
-            curr = day_df.iloc[i]
-            prev = day_df.iloc[i - 1]
-            t = curr.name.time()
-            if not (time(15, 45) <= t <= time(20, 15)):
-                continue
-
-            atr_day = day_df["atr14"].iloc[:i + 1].mean()   # solo dati già noti
-            if or_range > 3.0 * atr_day:
-                break
-            entry = curr["Close"]
-            a = curr["atr14"]
-            sig = None
-
-            if (entry > or_high + 0.1 * a and entry > curr["vwap"] and
-                    curr["ema20"] > prev["ema20"] and curr["rsi14"] > 52):
-                sl = max(or_low, entry - 2.0 * a)
-                risk = entry - sl
-                if risk > 0 and risk / entry <= max_risk_pct:
-                    sig = {"direction": 1, "entry": entry, "sl": sl, "tp": entry + 2.5 * risk}
-            elif (permetti_short and entry < or_low - 0.1 * a and entry < curr["vwap"] and
-                  curr["ema20"] < prev["ema20"] and curr["rsi14"] < 48):
-                sl = min(or_high, entry + 2.0 * a)
-                risk = sl - entry
-                if risk > 0 and risk / entry <= max_risk_pct:
-                    sig = {"direction": -1, "entry": entry, "sl": sl, "tp": entry - 2.5 * risk}
-
-            if sig is None:
-                continue
-            future = session[session.index > curr.name]
-            exit_p = _forward_exit(future, sig["direction"], sig["sl"], sig["tp"])
-            if exit_p is None:
-                continue
-            sig["next_close"] = exit_p
-            signals.append(sig)
-            break   # un solo trade al giorno
-
-    if not signals:
-        print(f"  Nessun segnale per {label}")
-        return None
-    return simulate(pd.DataFrame(signals), COSTS["AZIONI"], f"🏭 {label}")
+    from strategies import ULTIMI_INGRESSI_AZIONI_ET
+    return backtest_orb_sp500(
+        label, ticker=ticker, costo=COSTS["AZIONI"], or_mult=3.0, max_risk_pct=max_risk_pct,
+        permetti_short=permetti_short, primo_controllo=time(10, 0), simbolo="🏭",
+        ultimo_controllo=lambda d, chiusura: min(ULTIMI_INGRESSI_AZIONI_ET, chiusura))
 
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -443,7 +389,7 @@ def _metriche_trades(trades, label, costo_spread=None, finanz=None):
     if not trades:
         return None
     capital = CAPITAL
-    pnl_list, caps, giorni, stop_n, tempo_n = [], [], [], 0, 0
+    pnl_list, caps, giorni, r_list, stop_n, tempo_n = [], [], [], [], 0, 0
     for t in trades:
         dist = t["entry"] - t["stop"]
         if dist <= 0:
@@ -452,6 +398,7 @@ def _metriche_trades(trades, label, costo_spread=None, finanz=None):
         giorni_cal = max((t["exit_date"] - t["entry_date"]).days, 0)
         costo = size * t["entry"] * (costo_spread + finanz * giorni_cal / 365)
         pnl = (t["exit"] - t["entry"]) * size - costo
+        r_list.append(pnl / (capital * RISK_PCT))
         capital += pnl
         pnl_list.append(pnl); caps.append(capital); giorni.append(t["giorni"])
         stop_n += t["motivo"] == "stop"
@@ -468,7 +415,8 @@ def _metriche_trades(trades, label, costo_spread=None, finanz=None):
             "pf": gross_p / gross_l if gross_l > 0 else float("inf"),
             "max_dd": ((equity - peak) / peak * 100).min(),
             "return": (capital - CAPITAL) / CAPITAL * 100, "final_cap": capital,
-            "giorni_medi": sum(giorni) / len(giorni), "stop": int(stop_n)}
+            "giorni_medi": sum(giorni) / len(giorni), "stop": int(stop_n),
+            "r_medio": sum(r_list) / len(r_list)}
 
 
 def backtest_pullback(ticker, nome, start="1993-01-01", costo_spread=None, finanz=None):
@@ -833,6 +781,46 @@ def backtest_nuovi_strumenti():
     return esiti
 
 
+# ═════════════════════════════════════════════════════════════════════════════
+# R ATTESO A TRADE — per il confronto nel resoconto del sabato (registro.py)
+# Esegui con: python3 backtest.py r_attesi   e copia il risultato in
+# strategie_config.R_ATTESO. Risultato medio di un trade in R, al netto dei costi.
+# ═════════════════════════════════════════════════════════════════════════════
+def _r_pullback(ticker, start, costo_spread=None):
+    df = get_data(ticker, "max", "1d")
+    if df is None:
+        return None
+    if getattr(df.index, "tz", None) is not None:
+        df.index = df.index.tz_localize(None)
+    trades = _trades_pullback(df[df.index >= start], uscita_apertura_dopo=True)[0]
+    return _metriche_trades(trades, ticker, costo_spread=costo_spread)
+
+
+def r_attesi():
+    from datetime import date
+    calcoli = {
+        "vwap_gold": backtest_vwap_reversal_oro,
+        "london_sweep": backtest_london_sweep_oro,
+        "orb_sp500": backtest_orb_sp500,
+        "kumo_gold_4h": backtest_kumo_oro_4h,
+        "kumo_nasdaq": backtest_kumo_nasdaq_1h,
+        "orb_cat": lambda: backtest_orb_azione("CAT", "ORB CAT", max_risk_pct=0.03),
+        "orb_avgo": lambda: backtest_orb_azione("AVGO", "ORB AVGO", max_risk_pct=0.04),
+        "pullback_sp500": lambda: _r_pullback("^GSPC", "1993-01-01"),
+        "pullback_nasdaq": lambda: _r_pullback("^NDX", "1985-01-01"),
+        "pullback_avgo": lambda: _r_pullback("AVGO", "2010-01-01", COSTI_AZIONI["spread"]),
+    }
+    righe = []
+    for chiave, f in calcoli.items():
+        r = f()
+        if r is not None:
+            righe.append(f'    "{chiave}": ({r["r_medio"]:.2f}, {r["trades"]}),')
+    print(f"\n# python3 backtest.py r_attesi — {date.today():%d/%m/%Y}")
+    print("R_ATTESO = {   # strategia: (R medio a trade al netto dei costi, trade nel backtest)")
+    print("\n".join(righe))
+    print("}")
+
+
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 1 and sys.argv[1] == "orb":
@@ -860,5 +848,7 @@ if __name__ == "__main__":
             backtest_orb_azione("AVGO", "ORB AVGO", max_risk_pct=0.04),
         ]
         print_results([r for r in results if r is not None])
+    elif len(sys.argv) > 1 and sys.argv[1] == "r_attesi":
+        r_attesi()
     else:
         print(__doc__)

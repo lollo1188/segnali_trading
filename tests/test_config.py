@@ -38,3 +38,9 @@ def test_backtest_usa_indicatori_e_costi_del_bot():
     assert b.COSTS["GOLD"] == cfg.STRATEGIE["vwap_gold"].spread
     assert b.COSTS["SP500"] == cfg.STRATEGIE["orb_sp500"].spread
     assert b.FINANZIAMENTO_ANNUO == cfg.FINANZIAMENTO_ANNUO
+
+
+def test_r_atteso_solo_per_strategie_del_catalogo():
+    from strategie_config import R_ATTESO, STRATEGIE
+    assert set(R_ATTESO) <= set(STRATEGIE)
+    assert all(isinstance(r, float) and n > 0 for r, n in R_ATTESO.values())

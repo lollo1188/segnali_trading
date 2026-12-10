@@ -6,9 +6,8 @@ Esegui con: python3 backtest_sperimentale.py          (4 strategie storiche)
 
 Strategie storiche: Surfista (S&P500 1H), Pendolo (oro 1H), Rompighiaccio (Nasdaq 15m),
 Barile Caldo (WTI 4H). Varianti ORB: Liquidity Grab, Initial Balance, Gap Fill, Regime.
-⚠️ Le varianti usano ancora l'orario italiano (opening range delle 15:30): nelle settimane
-con ora legale USA/Europa sfasata simulano la candela sbagliata. Rompighiaccio chiede un
-anno di dati a 15 minuti, che Yahoo non dà più (massimo 60 giorni): non produce risultati.
+Le varianti ORB usano l'orario di New York (opening range 09:30 ET, uscita 15:45 ET), come
+il bot. Rompighiaccio usa gli ultimi 60 giorni (il massimo che Yahoo dà a 15 minuti).
 Simulatore, costi e indicatori sono quelli di backtest.py.
 """
 from datetime import time
@@ -66,8 +65,8 @@ def backtest_surfista():
     signals = []
     for i in range(1, len(df) - 1):
         row, prev, nxt = df.iloc[i], df.iloc[i-1], df.iloc[i+1]
-        h = row.name.tz_convert(ROME_TZ).hour
-        if not (15 <= h <= 21): continue
+        h = row.name.tz_convert(ET_TZ).hour       # candele orarie 09:30–15:30 di New York
+        if not (9 <= h <= 15): continue
         cu = prev["ema9"] <= prev["ema21"] and row["ema9"] > row["ema21"]
         cd = prev["ema9"] >= prev["ema21"] and row["ema9"] < row["ema21"]
         if cu and row["rsi"] > 50:
@@ -108,7 +107,7 @@ def backtest_pendolo():
 
 def backtest_rompighiaccio():
     print("⏳ Backtest ROMPIGHIACCIO (Nasdaq 15min)...")
-    df = get_data("^NDX", "1y", "15m")
+    df = get_data("^NDX", "60d", "15m")     # Yahoo dà al massimo 60 giorni a 15 minuti
     if df is None: return None
     if df.index.tz is None: df.index = df.index.tz_localize("UTC")
     df.index = df.index.tz_convert(ET_TZ)
@@ -178,7 +177,7 @@ def backtest_liquidity_grab():
     if df is None: return None
     if df.index.tz is None:
         df.index = df.index.tz_localize("UTC")
-    df.index = df.index.tz_convert(ROME_TZ)
+    df.index = df.index.tz_convert(ET_TZ)
 
     df["atr14"] = atr_calc(df, 14)
     parts = []
@@ -191,7 +190,7 @@ def backtest_liquidity_grab():
     signals = []
     for d in sorted(set(df.index.date)):
         day_df = df[df.index.date == d]
-        or_bar = day_df[day_df.index.time == time(15, 30)]
+        or_bar = day_df[day_df.index.time == time(9, 30)]
         if len(or_bar) == 0: continue
 
         or_high = or_bar["High"].iloc[0]
@@ -199,10 +198,10 @@ def backtest_liquidity_grab():
         or_range = or_high - or_low
         if or_range < 2.0: continue  # OR troppo stretto = rumore di mercato
 
-        # Finestra caccia liquidità: 15:30-17:30 (prime 2h di sessione USA)
-        window = day_df[(day_df.index.time >= time(15, 30)) &
-                        (day_df.index.time <= time(17, 30))]
-        session_end = day_df[day_df.index.time <= time(21, 45)]
+        # Finestra caccia liquidità: 09:30-11:30 ET (prime 2h di sessione USA)
+        window = day_df[(day_df.index.time >= time(9, 30)) &
+                        (day_df.index.time <= time(11, 30))]
+        session_end = day_df[day_df.index.time <= time(15, 45)]
 
         traded = False
         for i in range(1, len(window) - 1):
@@ -260,7 +259,7 @@ def backtest_liquidity_grab():
 
 # ── STRATEGIA INNOVATIVA 2: INITIAL BALANCE BREAKOUT ─────────────────────────
 # Concetto: il range della prima ORA (Initial Balance, termine pro) è il
-# livello più usato dai trader istituzionali. Breakout dopo 16:30 = segnale vero.
+# livello più usato dai trader istituzionali. Breakout dopo le 10:30 ET = segnale vero.
 # Differenza dall'ORB: 4 candele da 15min invece di 1 → livello più robusto.
 # ─────────────────────────────────────────────────────────────────────────────
 def backtest_initial_balance():
@@ -269,7 +268,7 @@ def backtest_initial_balance():
     if df is None: return None
     if df.index.tz is None:
         df.index = df.index.tz_localize("UTC")
-    df.index = df.index.tz_convert(ROME_TZ)
+    df.index = df.index.tz_convert(ET_TZ)
 
     df["ema20"] = ema(df["Close"], 20)
     df["rsi14"] = rsi(df["Close"], 14)
@@ -285,9 +284,9 @@ def backtest_initial_balance():
     for d in sorted(set(df.index.date)):
         day_df = df[df.index.date == d]
 
-        # Initial Balance = 15:30-16:30 CET (4 candele da 15min)
-        ib = day_df[(day_df.index.time >= time(15, 30)) &
-                    (day_df.index.time < time(16, 30))]
+        # Initial Balance = 09:30-10:30 ET (4 candele da 15min)
+        ib = day_df[(day_df.index.time >= time(9, 30)) &
+                    (day_df.index.time < time(10, 30))]
         if len(ib) < 4: continue
 
         ib_high = ib["High"].max()
@@ -300,10 +299,10 @@ def backtest_initial_balance():
         # IB troppo stretto = consolidamento debole = skip
         if ib_range < 0.5 * atr_day: continue
 
-        # Finestra operativa: dopo l'IB, fino a 21:45
-        window = day_df[(day_df.index.time >= time(16, 30)) &
-                        (day_df.index.time <= time(21, 45))]
-        session_end = day_df[day_df.index.time <= time(21, 45)]
+        # Finestra operativa: dopo l'IB, fino alle 15:45 ET
+        window = day_df[(day_df.index.time >= time(10, 30)) &
+                        (day_df.index.time <= time(15, 45))]
+        session_end = day_df[day_df.index.time <= time(15, 45)]
 
         traded = False
         for i in range(len(window) - 1):
@@ -364,7 +363,7 @@ def backtest_gap_fill():
     if df is None: return None
     if df.index.tz is None:
         df.index = df.index.tz_localize("UTC")
-    df.index = df.index.tz_convert(ROME_TZ)
+    df.index = df.index.tz_convert(ET_TZ)
 
     df["atr14"] = atr_calc(df, 14)
     df = df.dropna()
@@ -377,13 +376,13 @@ def backtest_gap_fill():
         day_df = df[df.index.date == d]
         prev_df = df[df.index.date == prev_day]
 
-        # Chiusura del giorno precedente (ultima candela entro 22:00)
-        prev_sess = prev_df[prev_df.index.time <= time(22, 0)]
+        # Chiusura del giorno precedente (ultima candela entro le 16:00 ET)
+        prev_sess = prev_df[prev_df.index.time <= time(16, 0)]
         if len(prev_sess) == 0: continue
         prev_close = prev_sess.iloc[-1]["Close"]
 
-        # Apertura US di oggi (candela 15:30)
-        open_bar = day_df[day_df.index.time == time(15, 30)]
+        # Apertura US di oggi (candela 09:30 ET)
+        open_bar = day_df[day_df.index.time == time(9, 30)]
         if len(open_bar) == 0: continue
         today_open = open_bar["Open"].iloc[0]
         a = open_bar["atr14"].iloc[0]
@@ -396,12 +395,12 @@ def backtest_gap_fill():
         # Gap troppo grande: oltre 1.5% = evento macro, non fare fill
         if gap_pct > 1.5: continue
 
-        session_end = day_df[day_df.index.time <= time(21, 45)]
+        session_end = day_df[day_df.index.time <= time(15, 45)]
 
         # GAP UP → fill verso il basso → SHORT
         if gap > 0:
-            # Aspetta conferma: candela di 15:45 chiude sotto il low di apertura
-            confirm_bar = day_df[day_df.index.time == time(15, 45)]
+            # Aspetta conferma: candela delle 09:45 ET chiude sotto il low di apertura
+            confirm_bar = day_df[day_df.index.time == time(9, 45)]
             if len(confirm_bar) == 0: continue
             if confirm_bar.iloc[0]["Close"] >= open_bar.iloc[0]["Low"]: continue
 
@@ -420,7 +419,7 @@ def backtest_gap_fill():
 
         # GAP DOWN → fill verso l'alto → LONG
         else:
-            confirm_bar = day_df[day_df.index.time == time(15, 45)]
+            confirm_bar = day_df[day_df.index.time == time(9, 45)]
             if len(confirm_bar) == 0: continue
             if confirm_bar.iloc[0]["Close"] <= open_bar.iloc[0]["High"]: continue
 
@@ -461,7 +460,7 @@ def backtest_orb_regime():
 
     if df_15m.index.tz is None:
         df_15m.index = df_15m.index.tz_localize("UTC")
-    df_15m.index = df_15m.index.tz_convert(ROME_TZ)
+    df_15m.index = df_15m.index.tz_convert(ET_TZ)
 
     df_15m["ema20"] = ema(df_15m["Close"], 20)
     df_15m["rsi14"] = rsi(df_15m["Close"], 14)
@@ -504,7 +503,7 @@ def backtest_orb_regime():
             continue  # VIX alto o dati insufficienti
 
         day_df = df_15m[df_15m.index.date == d]
-        or_bar = day_df[day_df.index.time == time(15, 30)]
+        or_bar = day_df[day_df.index.time == time(9, 30)]
         if len(or_bar) == 0:
             continue
 
@@ -515,9 +514,9 @@ def backtest_orb_regime():
         if or_range > 2.5 * atr_day:
             continue
 
-        window = day_df[(day_df.index.time >= time(15, 45)) &
-                        (day_df.index.time <= time(21, 45))]
-        session_end = day_df[day_df.index.time <= time(21, 45)]
+        window = day_df[(day_df.index.time >= time(9, 45)) &
+                        (day_df.index.time <= time(15, 45))]
+        session_end = day_df[day_df.index.time <= time(15, 45)]
 
         traded = False
         for i in range(len(window) - 1):
