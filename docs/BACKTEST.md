@@ -56,7 +56,9 @@ Passa solo il **Ritracciamento Nasdaq 100**. Non passano:
 
 ## Bot e backtest coincidono
 
-`python3 verifica_backtest.py` riesegue le funzioni del bot su ogni controllo storico e le confronta con il backtest. Usa gli stessi orari dello scheduler, gli stessi dati che Yahoo dava in quel momento e le stesse pause tra segnali. Al 10/12/2026 i segnali e i prezzi coincidono per tutte le strategie verificate:
+`python3 verifica_backtest.py` riesegue le funzioni del bot su ogni controllo storico e le confronta con il backtest. Usa gli stessi orari dello scheduler, gli stessi dati che Yahoo dava in quel momento e le stesse pause tra segnali. Il controllo gira da solo ogni sabato su GitHub (scheda Actions, "Verifica bot e backtest"): se qualcosa non coincide fallisce e GitHub ti manda una mail. Si può anche lanciare a mano con "Run workflow".
+
+Al 10/12/2026 i segnali e i prezzi coincidono per tutte le strategie verificate:
 
 | Strategia | Segnali uguali |
 |---|---|

@@ -9,6 +9,8 @@ riesegue le funzioni VERE del bot (strategies.py) su ogni controllo storico:
  - con la stessa pausa tra segnali di main.should_send.
 Poi confronta i segnali con quelli di `backtest.py bot`, `orb`, `azioni` e `trend`. Se coincidono, il backtest
 misura esattamente ciò che fa il bot. Richiede rete verso Yahoo Finance (~5 minuti).
+Esce con codice 1 se qualcosa non coincide (lo usa il controllo settimanale su GitHub,
+.github/workflows/verifica.yml).
 Filtro notizie non applicato (né qui né nel backtest).
 """
 import os, sys, time as T
@@ -21,8 +23,17 @@ import strategies as st, backtest as bt
 ROME, ET = st.ROME_TZ, st.ET_TZ
 
 
+PROBLEMI = []      # strategie in cui bot e backtest non coincidono
+
+
 def scarica(ticker, period, interval):
-    df = yf.Ticker(ticker).history(period=period, interval=interval, auto_adjust=True)
+    for tentativo in range(3):                    # Yahoo a volte non risponde: riprova
+        df = yf.Ticker(ticker).history(period=period, interval=interval, auto_adjust=True)
+        if len(df):
+            break
+        T.sleep(30)
+    else:
+        raise RuntimeError(f"Nessun dato da Yahoo per {ticker} {period} {interval}")
     if df.index.tz is None:
         df.index = df.index.tz_localize("UTC")
     df.index = df.index.tz_convert(ROME)
@@ -104,6 +115,8 @@ def confronta(nome, live, back, dal=None):
     diff_prezzo = [k for k in comuni if abs(L[k] - B[k]) > 0.01 * max(1, abs(B[k])) / 100]
     print(f"\n== {nome}: bot {len(L)} segnali | backtest {len(B)} | in comune {len(comuni)}"
           f" | prezzi diversi {len(diff_prezzo)}")
+    if set(L) != set(B) or diff_prezzo:
+        PROBLEMI.append(nome)
     for k in sorted(set(L) - set(B)):
         print(f"   solo BOT      {k[0]:%d/%m/%Y %H:%M} {k[1]:5} entry {L[k]:.2f}")
     for k in sorted(set(B) - set(L)):
@@ -134,6 +147,8 @@ Lk = {(d, round(e, 2)): now for _, d, e, now in live}
 Bk = {(d, e): ts for ts, d, e in back}
 comuni = set(Lk) & set(Bk)
 print(f"\n== KUMO RIDER ORO 4H: bot {len(Lk)} | backtest {len(Bk)} | in comune {len(comuni)}")
+if set(Lk) != set(Bk):
+    PROBLEMI.append("KUMO RIDER ORO 4H")
 for k in sorted(set(Lk) ^ set(Bk)):
     print("   diverso:", k, "solo bot" if k in Lk else "solo backtest")
 for k in sorted(comuni, key=lambda k: Bk[k]):
@@ -209,8 +224,15 @@ for t in trades:
 LB, BB = set(eventi_bot), set(eventi_bt)
 print(f"\n== RITRACCIAMENTO S&P500 (dal {primo:%d/%m/%Y}): eventi bot {len(LB)} | backtest {len(BB)}"
       f" | in comune {len(LB & BB)}")
+if LB != BB:
+    PROBLEMI.append("RITRACCIAMENTO S&P500")
 for e in sorted(LB - BB, key=lambda x: x[1]):
     print(f"   solo BOT      {e[1]:%d/%m/%Y} {e[0]}")
 for e in sorted(BB - LB, key=lambda x: x[1]):
     print(f"   solo BACKTEST {e[1]:%d/%m/%Y} {e[0]}")
 print(f"   ({T.time()-t0:.0f}s)")
+
+if PROBLEMI:
+    print(f"\n❌ Bot e backtest NON coincidono per: {', '.join(PROBLEMI)}")
+    sys.exit(1)
+print("\n✅ Bot e backtest coincidono per tutte le strategie verificate")

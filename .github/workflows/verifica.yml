@@ -1,0 +1,37 @@
+name: Verifica bot e backtest
+
+# Ogni sabato (mercati chiusi) riesegue le funzioni del bot sugli ultimi dati di Yahoo
+# e le confronta con il backtest (verifica_backtest.py). Se un segnale non coincide,
+# il controllo fallisce e GitHub manda una mail.
+# Si può lanciare a mano: scheda Actions → "Verifica bot e backtest" → Run workflow.
+
+on:
+  schedule:
+    - cron: "17 7 * * 6"      # sabato 07:17 UTC (08:17 o 09:17 italiane)
+  workflow_dispatch:
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version   # 3.11, come su Railway
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Installa le dipendenze (versioni bloccate)
+        run: pip install -r requirements.txt
+      - name: Confronto bot ↔ backtest (dati Yahoo, ~5 minuti)
+        run: |
+          set -o pipefail
+          python -u verifica_backtest.py 2>&1 | tee verifica.txt
+      - name: Riepilogo
+        if: always()
+        run: |
+          {
+            echo '```'
+            grep -E "^== |solo BOT|solo BACKTEST|prezzo diverso|diverso:|❌|✅|Error" verifica.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
