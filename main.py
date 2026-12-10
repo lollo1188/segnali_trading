@@ -63,7 +63,7 @@ from strategies import (
 )
 from notifier import send_telegram, send_startup_message, send_pullback, send_testo
 from news_filter import (is_news_window, prossimo_sblocco, motivo_blocco, fine_calendario,
-                         minuti_di_mercato, mercato_aperto, agenda_del_giorno)
+                         confronta_utili, minuti_di_mercato, mercato_aperto, agenda_del_giorno)
 from strategie_config import STRATEGIE, OMBRA_PREDEFINITE, NOME_STRUMENTO, giornaliere
 
 # Facoltativi: senza, il bot manda comunque i segnali (memoria, registro, ritardi, buongiorno).
@@ -553,6 +553,38 @@ def job_calendario():
         logger.error(f"[calendario] Errore: {type(e).__name__}: {e}")
 
 
+def data_utili_yahoo(ticker):
+    """Prossima data dei risultati trimestrali secondo Yahoo (None se non la dà)."""
+    import yfinance as yf
+    date_utili = (yf.Ticker(ticker).calendar or {}).get("Earnings Date") or []
+    return min(date_utili) if date_utili else None
+
+
+def job_utili():
+    """Ogni lunedì: confronta le date degli utili in news_filter.UTILI con Yahoo, per i titoli
+    delle strategie non spente. Avvisa una volta per ogni differenza (di nuovo solo se cambia)."""
+    oggi = datetime.now(ROME_TZ).date()
+    per_titolo = {}
+    for nome in NOMI_STRATEGIE:
+        t = SIGNAL_TICKER.get(nome)
+        if nome in STRATEGIE_SPENTE or not t or t.startswith("^") or t.endswith("=F"):
+            continue                                  # indici e future: niente utili
+        per_titolo.setdefault(t, []).append(nome)
+    gia = avvisi.setdefault("utili", {})
+    for ticker, nomi in sorted(per_titolo.items()):
+        try:
+            testo = confronta_utili(ticker, data_utili_yahoo(ticker), nomi, oggi)
+        except Exception as e:
+            logger.warning(f"[utili] {ticker}: {type(e).__name__}: {e}")
+            continue
+        if testo is None:
+            gia.pop(ticker, None)
+        elif gia.get(ticker) != testo and send_testo(testo):
+            gia[ticker] = testo
+        logger.info(f"[utili] {ticker}: " + ("ok" if testo is None else "date diverse da Yahoo"))
+    salva_stato()
+
+
 def job_battito():
     global ULTIMO_BATTITO
     ULTIMO_BATTITO = datetime.now(ROME_TZ)
@@ -666,6 +698,7 @@ def crea_scheduler():
     sch.add_job(job_salute_dati, "cron", minute="10,40", id="salute_dati")
     sch.add_job(job_misura_ritardo, "cron", minute="20,50", id="misura_ritardo")
     sch.add_job(job_calendario, "cron", hour=9, minute=5, id="calendario")
+    sch.add_job(job_utili, "cron", day_of_week="mon", hour=9, minute=15, id="utili")
     sch.add_job(job_buongiorno, "cron", day_of_week="mon-fri", hour=7, minute=50, id="buongiorno")
     sch.add_job(job_battito, "interval", minutes=5, id="battito", next_run_time=datetime.now(ROME_TZ))
     return sch

@@ -98,7 +98,7 @@ La percentuale di rischio la decidi tu: il bot non conosce il tuo capitale. Rego
 |---|---|
 | Lun–ven 07:50 | **Buongiorno**: da quanto gira il bot, agenda del giorno (notizie, orari di Wall Street, utili), segnali di ieri con l'esito, posizioni teoriche aperte, errori. **Se non arriva, il bot è fermo**: controlla Railway |
 | Sabato 10:07 | **Resoconto**: per ogni strategia, segnali, vinti/persi, R totale, PF, R atteso dal backtest sugli stessi trade, slittamento e ritardo medio; ritardo dei dati Yahoo per strumento |
-| Quando serve | **Avvisi**: strategia in errore per 3 controlli di fila; Yahoo senza dati da 45 minuti o con dati fermi da 2 ore di mercato aperto; calendario notizie in scadenza entro 60 giorni. Arriva anche un messaggio quando il problema si risolve |
+| Quando serve | **Avvisi**: strategia in errore per 3 controlli di fila; Yahoo senza dati da 45 minuti o con dati fermi da 2 ore di mercato aperto; calendario notizie in scadenza entro 60 giorni; date degli utili diverse da Yahoo (controllo del lunedì alle 09:15). Arriva anche un messaggio quando il problema si risolve |
 | A ogni avvio | Strategie spente e in solo registro, stato della memoria |
 
 Se lo scheduler resta fermo per 20 minuti, il bot si riavvia da solo e il controllo di salute di Railway risponde `503`.
@@ -130,9 +130,9 @@ Il bot salta i controlli nei momenti a rischio, usando **date scritte a mano** i
   - NFP e CPI fino a dicembre 2027;
   - FOMC 2026–2027;
   - chiusure NYSE 2026–2027;
-  - utili di AVGO (10/12/2026), CAT (28/1/2027) e ANT (1/6/2027, da confermare).
+  - utili di AVGO (10/12/2026 e 4/3/2027), CAT (28/1 e 2/2/2027, finché la data non è confermata) e ANT (1/6/2027, da confermare).
 - **Da fare:**
-  - aggiornare gli utili a ogni trimestre;
+  - aggiornare gli utili a ogni trimestre: le date sono nel calendario di Revolut (dati EDI). Ogni lunedì il bot le confronta con Yahoo e avvisa se non coincidono;
   - aggiungere il 2028 (il bot avvisa 60 giorni prima della scadenza).
 - Non copre ISM, discorsi della Fed, PCE e le notizie impreviste.
 - Se manca una data, il bot non blocca nulla.

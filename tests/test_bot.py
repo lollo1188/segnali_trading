@@ -289,3 +289,38 @@ def test_ritracciamento_nasdaq_solo_registro(bot, monkeypatch, tmp_path):
     assert rec["ombra"] and rec["esito"] == "USCITA"
     assert 0.45 < rec["r"] < 0.5          # +0,5R meno spread e 2 giorni di finanziamento
     assert "Ritracciamento Nasdaq 100 👻" in registro.riepilogo(7, rec["chiuso"])
+
+
+def test_utili_confronto_con_yahoo(bot, inviati, monkeypatch):
+    """Avviso una volta sola per differenza; nessun avviso se Yahoo coincide."""
+    bot["avvisi"].clear()
+    oggi = datetime.now(bot["ROME_TZ"]).date()
+    yahoo = {}
+    monkeypatch.setitem(bot, "data_utili_yahoo", lambda t: yahoo.get(t))
+    monkeypatch.setitem(bot, "STRATEGIE_SPENTE", {"orb_ant", "pullback_avgo"})
+    ok = oggi + timedelta(days=29)
+    while ok.weekday() >= 4:                       # risultati lun-gio, reazione il giorno dopo
+        ok -= timedelta(days=1)
+    monkeypatch.setitem(bot["confronta_utili"].__globals__, "UTILI", {
+        "orb_avgo": [ok + timedelta(days=1)], "orb_cat": []})
+    yahoo.update({"AVGO": ok, "CAT": oggi + timedelta(days=50)})
+    bot["job_utili"](); bot["job_utili"]()
+    assert len(inviati) == 1 and "Utili CAT" in inviati[0] and "nessun giorno bloccato" in inviati[0]
+    yahoo["CAT"] = None                            # Yahoo senza data: nessun avviso
+    bot["job_utili"]()
+    assert len(inviati) == 1
+
+
+def test_confronta_utili():
+    from datetime import date
+    import news_filter as nf
+    oggi = date(2026, 12, 10)
+    # Caterpillar: bloccati 28/1 e 2/2, Yahoo dice 2/2 -> il 28/1 non torna
+    t = nf.confronta_utili("CAT", date(2027, 2, 2), ["orb_cat"], oggi)
+    assert t and "28/01/2027" in t and "02/02/2027" in t
+    # Broadcom: risultati 3/3 dopo la chiusura, bloccato il 4/3 -> tutto ok
+    # (il 10/12 di oggi è il trimestre appena chiuso e non conta)
+    assert nf.confronta_utili("AVGO", date(2027, 3, 3), ["orb_avgo", "pullback_avgo"], oggi) is None
+    # data passata o assente: nessun avviso
+    assert nf.confronta_utili("AVGO", date(2026, 12, 9), ["orb_avgo"], oggi) is None
+    assert nf.confronta_utili("AVGO", None, ["orb_avgo"], oggi) is None
