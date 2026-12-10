@@ -5,6 +5,9 @@ from datetime import datetime, timedelta
 
 import pytest
 
+import avvisi as avm
+import news_filter as nf
+
 
 @pytest.fixture
 def inviati(bot, monkeypatch):
@@ -25,23 +28,23 @@ def test_errori_di_fila_e_ripristino(bot, inviati):
 
 
 def test_dati_yahoo_assenti(bot, inviati):
-    S = bot["SALUTE_DATI"]
+    S = avm.SALUTE_DATI
     S.clear()
     S["GC=F"] = {"fallimenti": 5, "ultimo_ok": datetime.now(bot["ROME_TZ"]) - timedelta(hours=2), "errore": "timeout"}
-    bot["job_salute_dati"](); bot["job_salute_dati"]()
+    bot["AV"].job_salute_dati(); bot["AV"].job_salute_dati()
     S["GC=F"]["fallimenti"] = 0
-    bot["job_salute_dati"]()
+    bot["AV"].job_salute_dati()
     assert len(inviati) == 2 and "non disponibili" in inviati[0] and "di nuovo disponibili" in inviati[1]
 
 
 def test_calendario_in_scadenza(bot, inviati, monkeypatch):
     oggi = datetime.now(bot["ROME_TZ"]).date()
-    bot["avvisi"].clear()
-    monkeypatch.setitem(bot, "fine_calendario", lambda: oggi + timedelta(days=200))
-    bot["job_calendario"]()
+    bot["AV"].memoria.clear()
+    monkeypatch.setattr(avm, "fine_calendario", lambda: oggi + timedelta(days=200))
+    bot["AV"].job_calendario()
     assert inviati == []
-    monkeypatch.setitem(bot, "fine_calendario", lambda: oggi + timedelta(days=30))
-    bot["job_calendario"](); bot["job_calendario"]()            # una sola volta a settimana
+    monkeypatch.setattr(avm, "fine_calendario", lambda: oggi + timedelta(days=30))
+    bot["AV"].job_calendario(); bot["AV"].job_calendario()            # una sola volta a settimana
     assert len(inviati) == 1 and "tra 30 giorni" in inviati[0]
 
 
@@ -125,8 +128,8 @@ def test_messaggio_compatto(monkeypatch):
 
 
 def _fermo(bot, ticker, ultima, ora):
-    bot["SALUTE_DATI"].clear()
-    bot["SALUTE_DATI"][ticker] = {"fallimenti": 0, "ultimo_ok": ora - timedelta(minutes=5),
+    avm.SALUTE_DATI.clear()
+    avm.SALUTE_DATI[ticker] = {"fallimenti": 0, "ultimo_ok": ora - timedelta(minutes=5),
                                   "errore": "", "ultima_candela": ultima}
 
 
@@ -140,13 +143,13 @@ def test_dati_fermi_e_ripresa(bot, inviati, monkeypatch):
         @classmethod
         def now(cls, tz=None):
             return ora.astimezone(tz) if tz else ora
-    monkeypatch.setitem(bot, "datetime", Orologio)
-    bot["ticker_fermi"].clear()
+    monkeypatch.setattr(avm, "datetime", Orologio)
+    bot["AV"].ticker_fermi.clear()
     _fermo(bot, "GC=F", ultima, ora)
-    bot["job_salute_dati"](); bot["job_salute_dati"]()           # un solo avviso
+    bot["AV"].job_salute_dati(); bot["AV"].job_salute_dati()           # un solo avviso
     assert len(inviati) == 1 and "Dati fermi" in inviati[0] and "giovedì 26/11 alle 06:00" in inviati[0]
-    bot["SALUTE_DATI"]["GC=F"]["ultima_candela"] = ora - timedelta(minutes=10)
-    bot["job_salute_dati"]()
+    avm.SALUTE_DATI["GC=F"]["ultima_candela"] = ora - timedelta(minutes=10)
+    bot["AV"].job_salute_dati()
     assert "di nuovo aggiornati" in inviati[-1] and len(inviati) == 2
 
 
@@ -161,10 +164,10 @@ def test_nessun_falso_allarme_nel_weekend(bot, inviati, monkeypatch):
         @classmethod
         def now(cls, tz=None):
             return ora.astimezone(tz) if tz else ora
-    monkeypatch.setitem(bot, "datetime", Orologio)
-    bot["ticker_fermi"].clear()
+    monkeypatch.setattr(avm, "datetime", Orologio)
+    bot["AV"].ticker_fermi.clear()
     _fermo(bot, "GC=F", ultima, ora)
-    bot["job_salute_dati"]()
+    bot["AV"].job_salute_dati()
     assert inviati == []
 
 
@@ -172,11 +175,11 @@ def test_nessun_avviso_per_strumenti_non_scaricati(bot, inviati):
     """Strategia spenta o fuori orario: il ticker non viene scaricato da tempo → nessun avviso."""
     R = bot["ROME_TZ"]
     ora = datetime.now(R)
-    bot["ticker_fermi"].clear()
-    bot["SALUTE_DATI"].clear()
-    bot["SALUTE_DATI"]["^GSPC"] = {"fallimenti": 0, "ultimo_ok": ora - timedelta(hours=20),
+    bot["AV"].ticker_fermi.clear()
+    avm.SALUTE_DATI.clear()
+    avm.SALUTE_DATI["^GSPC"] = {"fallimenti": 0, "ultimo_ok": ora - timedelta(hours=20),
                                    "errore": "", "ultima_candela": ora - timedelta(days=3)}
-    bot["job_salute_dati"]()
+    bot["AV"].job_salute_dati()
     assert inviati == []
 
 
@@ -228,10 +231,10 @@ def test_nessun_falso_allarme_dopo_la_mezza_seduta(bot, inviati, monkeypatch, or
         @classmethod
         def now(cls, tz=None):
             return ora.astimezone(tz) if tz else ora
-    monkeypatch.setitem(bot, "datetime", Orologio)
-    bot["ticker_fermi"].clear()
+    monkeypatch.setattr(avm, "datetime", Orologio)
+    bot["AV"].ticker_fermi.clear()
     _fermo(bot, "GC=F", ultima, ora)
-    bot["job_salute_dati"]()
+    bot["AV"].job_salute_dati()
     assert inviati == []
 
 
@@ -242,20 +245,20 @@ def test_avvisi_dati_non_ripetuti_dopo_un_riavvio(monkeypatch, tmp_path):
     monkeypatch.setenv("STATO_PATH", str(tmp_path / "stato.json"))
     stato.salva({}, {}, {}, {"dati_fermi": ["GC=F"], "dati_assenti": ["CAT"], "calendario": date(2026, 11, 1)})
     ns = __import__("conftest").carica_main("main_riavvio")
-    assert ns["ticker_fermi"] == {"GC=F"} and ns["ticker_in_errore"] == {"CAT"}
+    assert ns["AV"].ticker_fermi == {"GC=F"} and ns["AV"].ticker_in_errore == {"CAT"}
     inviati = []
     ns["send_testo"] = lambda t: inviati.append(t) or True
     R = ns["ROME_TZ"]
     ora = datetime.now(R)
-    ns["SALUTE_DATI"].clear()
-    ns["SALUTE_DATI"]["GC=F"] = {"fallimenti": 0, "ultimo_ok": ora, "errore": "",
+    avm.SALUTE_DATI.clear()
+    avm.SALUTE_DATI["GC=F"] = {"fallimenti": 0, "ultimo_ok": ora, "errore": "",
                                  "ultima_candela": ora - timedelta(days=10)}
-    ns["minuti_di_mercato"] = lambda *a, **k: 999          # ancora fermo
-    ns["job_salute_dati"]()
+    monkeypatch.setattr(avm, "minuti_di_mercato", lambda *a, **k: 999)   # ancora fermo
+    ns["AV"].job_salute_dati()
     assert inviati == []                                    # già avvisato prima del riavvio
-    ns["SALUTE_DATI"]["GC=F"]["ultima_candela"] = ora
-    ns["minuti_di_mercato"] = lambda *a, **k: 0             # ripartito
-    ns["job_salute_dati"]()
+    avm.SALUTE_DATI["GC=F"]["ultima_candela"] = ora
+    monkeypatch.setattr(avm, "minuti_di_mercato", lambda *a, **k: 0)     # ripartito
+    ns["AV"].job_salute_dati()
     assert len(inviati) == 1 and "di nuovo aggiornati" in inviati[0]
     assert stato.carica()["avvisi"]["dati_fermi"] == []
 
@@ -293,27 +296,26 @@ def test_ritracciamento_nasdaq_solo_registro(bot, monkeypatch, tmp_path):
 
 def test_utili_confronto_con_yahoo(bot, inviati, monkeypatch):
     """Avviso una volta sola per differenza; nessun avviso se Yahoo coincide."""
-    bot["avvisi"].clear()
+    bot["AV"].memoria.clear()
     oggi = datetime.now(bot["ROME_TZ"]).date()
     yahoo = {}
-    monkeypatch.setitem(bot, "data_utili_yahoo", lambda t: yahoo.get(t))
+    monkeypatch.setattr(avm, "data_utili_yahoo", lambda t: yahoo.get(t))
     monkeypatch.setitem(bot, "STRATEGIE_SPENTE", {"orb_ant", "pullback_avgo"})
     ok = oggi + timedelta(days=29)
     while ok.weekday() >= 4:                       # risultati lun-gio, reazione il giorno dopo
         ok -= timedelta(days=1)
-    monkeypatch.setitem(bot["confronta_utili"].__globals__, "UTILI", {
+    monkeypatch.setattr(nf, "UTILI", {
         "orb_avgo": [ok + timedelta(days=1)], "orb_cat": []})
     yahoo.update({"AVGO": ok, "CAT": oggi + timedelta(days=50)})
-    bot["job_utili"](); bot["job_utili"]()
+    bot["AV"].job_utili(); bot["AV"].job_utili()
     assert len(inviati) == 1 and "Utili CAT" in inviati[0] and "nessun giorno bloccato" in inviati[0]
     yahoo["CAT"] = None                            # Yahoo senza data: nessun avviso
-    bot["job_utili"]()
+    bot["AV"].job_utili()
     assert len(inviati) == 1
 
 
 def test_confronta_utili():
     from datetime import date
-    import news_filter as nf
     oggi = date(2026, 12, 10)
     # Caterpillar: bloccati 28/1 e 2/2, Yahoo dice 2/2 -> il 28/1 non torna
     t = nf.confronta_utili("CAT", date(2027, 2, 2), ["orb_cat"], oggi)

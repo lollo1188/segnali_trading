@@ -58,12 +58,12 @@ from strategies import (
     check_vwap_reversal_gold, check_london_sweep_gold,
     check_orb_sp500, check_kumo_gold_4h, check_kumo_nasdaq_1h,
     check_orb_ant, check_orb_cat, check_orb_avgo, analizza_pullback,
-    get_last_price, get_data, fmt, in_orario_et, ET_TZ, chiusura_intraday_et, misura_ritardo,
-    ultimi_ingressi_azioni_et, SALUTE_DATI,
+    get_last_price, get_data, fmt, in_orario_et, ET_TZ, chiusura_intraday_et,
+    ultimi_ingressi_azioni_et,
 )
 from notifier import send_telegram, send_startup_message, send_pullback, send_testo
-from news_filter import (is_news_window, prossimo_sblocco, motivo_blocco, fine_calendario,
-                         confronta_utili, minuti_di_mercato, mercato_aperto, agenda_del_giorno)
+from news_filter import is_news_window, prossimo_sblocco, motivo_blocco, agenda_del_giorno
+from avvisi import Avvisi
 from strategie_config import STRATEGIE, OMBRA_PREDEFINITE, NOME_STRUMENTO, giornaliere
 
 # Facoltativi: senza, il bot manda comunque i segnali (memoria, registro, ritardi, buongiorno).
@@ -103,12 +103,12 @@ except Exception as e:
 # ── Logica bot ────────────────────────────────────────────────────────────────
 # Memoria del bot: caricata dal file di stato e salvata a ogni modifica.
 last_signals: dict = _STATO["last_signals"]
-avvisi: dict = _STATO.get("avvisi", {})       # quando sono stati inviati gli avvisi periodici
+memoria_avvisi: dict = _STATO.get("avvisi", {})   # avvisi già inviati (avvisi.py)
 
 
 def salva_stato():
     if stato is not None:
-        stato.salva(last_signals, posizioni_pb, ultimo_pb, avvisi)
+        stato.salva(last_signals, posizioni_pb, ultimo_pb, memoria_avvisi)
 
 # Dati di ogni strategia (strumento, nome, gruppo): strategie_config.py
 SIGNAL_TICKER = {k: s.ticker for k, s in STRATEGIE.items()}   # prezzo attuale (slittamento)
@@ -428,161 +428,28 @@ def job_resoconto():
         logger.error(f"[registro] Errore resoconto: {type(e).__name__}: {e}")
 
 
-# ── Avvisi: dati Yahoo, calendario, battito ───────────────────────────────────
-DATI_FALLITI_DI_FILA = 3
-DATI_SILENZIO_MIN = 45
-ticker_in_errore: set = set(avvisi.get("dati_assenti") or [])
-
-
-# Dati fermi: Yahoo risponde ma l'ultima candela non avanza. Avviso se, dalla chiusura
-# dell'ultima candela ricevuta, il mercato è rimasto aperto per più di DATI_FERMI_MIN minuti.
-DATI_FERMI_MIN = 120
-# Avvisi già inviati e non ancora rientrati: salvati nel file di stato, così un riavvio
-# o un deploy non li rimanda.
-ticker_fermi: set = set(avvisi.get("dati_fermi") or [])
-
-
-def _ricorda_avvisi_dati():
-    avvisi["dati_fermi"] = sorted(ticker_fermi)
-    avvisi["dati_assenti"] = sorted(ticker_in_errore)
-    salva_stato()
-
-
-def tipo_mercato(ticker):
-    """'future' per i future CME (oro: GC=F), 'usa' per indici e azioni USA."""
-    return "future" if ticker.endswith("=F") else "usa"
-
-
-def _descrivi_ora(t):
-    oggi = datetime.now(ROME_TZ).date()
-    giorni = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
-    t = t.astimezone(ROME_TZ)
-    quando = "oggi" if t.date() == oggi else f"{giorni[t.weekday()]} {t:%d/%m}"
-    return f"{quando} alle {t:%H:%M}"
-
-
-def job_salute_dati():
-    """Avvisa se un ticker non scarica dati da un po', o se i dati sono fermi a mercato
-    aperto (e quando tornano a posto)."""
-    now = datetime.now(ROME_TZ)
-    for ticker, s in list(SALUTE_DATI.items()):
-        # ── dati fermi: solo se il ticker è stato scaricato di recente (strategia attiva)
-        ultima = s.get("ultima_candela")
-        recente = s.get("ultimo_ok") is not None and now - s["ultimo_ok"] < timedelta(minutes=45)
-        if ultima is not None and recente:
-            aperto_min = minuti_di_mercato(tipo_mercato(ticker), ultima, now)
-            ore = (now - ultima).total_seconds() / 3600
-            if aperto_min > DATI_FERMI_MIN and ticker not in ticker_fermi:
-                ticker_fermi.add(ticker)
-                _ricorda_avvisi_dati()
-                send_testo(f"⏸ <b>Dati fermi</b> per <code>{ticker}</code>: ultima candela chiusa "
-                           f"{_descrivi_ora(ultima)} ({ore:.0f} ore fa), anche se il mercato dovrebbe "
-                           f"essere aperto.\nYahoo risponde ma non aggiorna: le strategie su questo "
-                           f"strumento non possono dare segnali. Può essere un orario festivo che il bot "
-                           f"non conosce o un problema di Yahoo.")
-            elif aperto_min <= DATI_FERMI_MIN and ticker in ticker_fermi:
-                ticker_fermi.discard(ticker)
-                _ricorda_avvisi_dati()
-                send_testo(f"✅ Dati di nuovo aggiornati per <code>{ticker}</code>")
-        # ── download falliti
-        fermo = s["fallimenti"] >= DATI_FALLITI_DI_FILA and (
-            s["ultimo_ok"] is None or now - s["ultimo_ok"] > timedelta(minutes=DATI_SILENZIO_MIN))
-        if fermo and ticker not in ticker_in_errore:
-            ticker_in_errore.add(ticker)
-            _ricorda_avvisi_dati()
-            quando = f"dalle {s['ultimo_ok']:%H:%M}" if s["ultimo_ok"] else "dall'avvio"
-            send_testo(f"🚨 <b>Dati Yahoo non disponibili</b> per <code>{ticker}</code> {quando} "
-                       f"({s['fallimenti']} tentativi falliti).\nUltimo errore: <code>{s['errore']}</code>\n"
-                       f"Le strategie su questo strumento non possono dare segnali.")
-        elif s["fallimenti"] == 0 and ticker in ticker_in_errore:
-            ticker_in_errore.discard(ticker)
-            _ricorda_avvisi_dati()
-            send_testo(f"✅ Dati Yahoo di nuovo disponibili per <code>{ticker}</code>")
-
-
-# ── Ritardo dei dati Yahoo (misurato, nel resoconto del sabato) ──────────────
+# ── Avvisi (avvisi.py): dati Yahoo assenti o fermi, ritardo, calendario, utili ──
 def tickers_in_uso():
     """Strumenti delle strategie attive o in solo registro (non quelle spente)."""
     return sorted({SIGNAL_TICKER[n] for n in NOMI_STRATEGIE
                    if n not in STRATEGIE_SPENTE and SIGNAL_TICKER.get(n)})
 
 
-def job_misura_ritardo():
-    """Ogni 30 minuti: per ogni strumento a mercato aperto (da almeno 20 minuti, per non
-    misurare la riapertura) registra il ritardo dell'ultima candela da 1 minuto."""
-    if ritardi is None:
-        return
-    now = datetime.now(ROME_TZ)
-    for ticker in tickers_in_uso():
-        tipo = tipo_mercato(ticker)
-        if not (mercato_aperto(tipo, now) and mercato_aperto(tipo, now - timedelta(minutes=20))):
-            continue
-        try:
-            minuti = misura_ritardo(ticker, now)
-            if minuti is not None:
-                ritardi.aggiungi(ticker, minuti, now)
-                logger.info(f"[ritardo] {ticker}: {minuti:.1f} min")
-        except Exception as e:
-            logger.warning(f"[ritardo] {ticker}: {type(e).__name__}: {e}")
-
-
-GIORNI_AVVISO_CALENDARIO = 60
-
-
-def job_calendario():
-    """Avvisa (al massimo una volta a settimana) quando il calendario notizie sta finendo."""
-    try:
-        fine = fine_calendario()
-        if fine is None:
-            return
-        oggi = datetime.now(ROME_TZ).date()
-        giorni = (fine - oggi).days
-        if giorni > GIORNI_AVVISO_CALENDARIO:
-            return
-        ultimo = avvisi.get("calendario")
-        if ultimo is not None and (oggi - ultimo).days < 7:
-            return
-        testo = (f"📅 <b>Calendario notizie in scadenza</b>: copre fino al {fine:%d/%m/%Y} "
-                 + (f"(tra {giorni} giorni)." if giorni >= 0 else f"(scaduto da {-giorni} giorni!)."))
-        testo += ("\nAggiungi NFP, CPI, FOMC e chiusure di Wall Street in <code>news_filter.py</code>: "
-                  "dopo quella data il filtro non blocca più le notizie.")
-        if send_testo(testo):
-            avvisi["calendario"] = oggi
-            salva_stato()
-    except Exception as e:
-        logger.error(f"[calendario] Errore: {type(e).__name__}: {e}")
-
-
-def data_utili_yahoo(ticker):
-    """Prossima data dei risultati trimestrali secondo Yahoo (None se non la dà)."""
-    import yfinance as yf
-    date_utili = (yf.Ticker(ticker).calendar or {}).get("Earnings Date") or []
-    return min(date_utili) if date_utili else None
-
-
-def job_utili():
-    """Ogni lunedì: confronta le date degli utili in news_filter.UTILI con Yahoo, per i titoli
-    delle strategie non spente. Avvisa una volta per ogni differenza (di nuovo solo se cambia)."""
-    oggi = datetime.now(ROME_TZ).date()
+def titoli_con_utili():
+    """{ticker: [strategie]} per le azioni delle strategie non spente (indici e future esclusi)."""
     per_titolo = {}
     for nome in NOMI_STRATEGIE:
         t = SIGNAL_TICKER.get(nome)
         if nome in STRATEGIE_SPENTE or not t or t.startswith("^") or t.endswith("=F"):
-            continue                                  # indici e future: niente utili
-        per_titolo.setdefault(t, []).append(nome)
-    gia = avvisi.setdefault("utili", {})
-    for ticker, nomi in sorted(per_titolo.items()):
-        try:
-            testo = confronta_utili(ticker, data_utili_yahoo(ticker), nomi, oggi)
-        except Exception as e:
-            logger.warning(f"[utili] {ticker}: {type(e).__name__}: {e}")
             continue
-        if testo is None:
-            gia.pop(ticker, None)
-        elif gia.get(ticker) != testo and send_testo(testo):
-            gia[ticker] = testo
-        logger.info(f"[utili] {ticker}: " + ("ok" if testo is None else "date diverse da Yahoo"))
-    salva_stato()
+        per_titolo.setdefault(t, []).append(nome)
+    return per_titolo
+
+
+# Le funzioni passate come lambda si leggono al momento della chiamata (i test le sostituiscono).
+AV = Avvisi(memoria_avvisi, invia=lambda t: send_testo(t), salva=lambda: salva_stato(),
+            tickers_in_uso=lambda: tickers_in_uso(), titoli_con_utili=lambda: titoli_con_utili(),
+            ritardi=ritardi)
 
 
 def job_battito():
@@ -595,9 +462,7 @@ def job_battito():
 def problemi_in_corso():
     """Righe dei problemi ancora aperti (strategie in errore, dati assenti o fermi)."""
     righe = [f"🚨 {NOME_BREVE.get(n, n)}: controlli in errore" for n in sorted(job_in_errore)]
-    righe += [f"🚨 Dati Yahoo non disponibili: <code>{t}</code>" for t in sorted(ticker_in_errore)]
-    righe += [f"⏸ Dati fermi: <code>{t}</code>" for t in sorted(ticker_fermi)]
-    return righe
+    return righe + AV.problemi_dati()
 
 
 def posizioni_aperte_righe(ora):
@@ -695,10 +560,10 @@ def crea_scheduler():
     # Registro, resoconto e avvisi
     sch.add_job(job_valuta_registro, "cron", minute="8,38", id="registro_valuta")
     sch.add_job(job_resoconto, "cron", day_of_week="sat", hour=10, minute=7, id="resoconto")
-    sch.add_job(job_salute_dati, "cron", minute="10,40", id="salute_dati")
-    sch.add_job(job_misura_ritardo, "cron", minute="20,50", id="misura_ritardo")
-    sch.add_job(job_calendario, "cron", hour=9, minute=5, id="calendario")
-    sch.add_job(job_utili, "cron", day_of_week="mon", hour=9, minute=15, id="utili")
+    sch.add_job(AV.job_salute_dati, "cron", minute="10,40", id="salute_dati")
+    sch.add_job(AV.job_misura_ritardo, "cron", minute="20,50", id="misura_ritardo")
+    sch.add_job(AV.job_calendario, "cron", hour=9, minute=5, id="calendario")
+    sch.add_job(AV.job_utili, "cron", day_of_week="mon", hour=9, minute=15, id="utili")
     sch.add_job(job_buongiorno, "cron", day_of_week="mon-fri", hour=7, minute=50, id="buongiorno")
     sch.add_job(job_battito, "interval", minutes=5, id="battito", next_run_time=datetime.now(ROME_TZ))
     return sch
@@ -738,7 +603,7 @@ def main():
             logger.error("Messaggio avvio NON inviato (vedi errore Telegram sopra)")
     except Exception as e:
         logger.error(f"Errore startup message: {e}")
-    job_calendario()          # avviso subito se il calendario è già in scadenza
+    AV.job_calendario()       # avviso subito se il calendario è già in scadenza
 
     logger.info("Bot in ascolto...")
     while True:
