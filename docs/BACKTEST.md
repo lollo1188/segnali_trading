@@ -56,15 +56,17 @@ Passa solo il **Ritracciamento Nasdaq 100**. Non passano:
 
 ## Bot e backtest coincidono
 
-`python3 verifica_backtest.py` riesegue le funzioni del bot su ogni controllo storico e le confronta con il backtest. Usa gli stessi orari dello scheduler, gli stessi dati che Yahoo dava in quel momento e le stesse pause tra segnali. Al 27/11/2026 i segnali e i prezzi coincidono per tutte e sei le strategie accese:
+`python3 verifica_backtest.py` riesegue le funzioni del bot su ogni controllo storico e le confronta con il backtest. Usa gli stessi orari dello scheduler, gli stessi dati che Yahoo dava in quel momento e le stesse pause tra segnali. Al 10/12/2026 i segnali e i prezzi coincidono per tutte le strategie verificate:
 
 | Strategia | Segnali uguali |
 |---|---|
-| VWAP Reversal | 10/10 |
-| London Sweep | 8/8 |
+| VWAP Reversal | 8/8 |
+| London Sweep | 7/7 |
 | Kumo Oro | 10/10 |
 | Kumo Nasdaq | 5/5 |
-| ORB S&P500 | 57/57 |
+| ORB S&P500 | 58/58 |
+| ORB CAT (solo registro) | 40/40 |
+| ORB AVGO (solo registro) | 48/48 |
 | Ritracciamento S&P500 | 152/152 eventi in 4 anni |
 
 ## Costi usati
@@ -99,5 +101,10 @@ Spread e tassi variano per orario e strumento: ricontrollali nell'app.
   - candele valutate 09:45–15:15 ET;
   - al massimo un LONG e uno SHORT al giorno;
   - chiusura alle 15:45 ET.
+- **ORB azioni** (`backtest.py azioni`) usa lo stesso codice dell'ORB BASE con i parametri del bot per le azioni:
+  - OR fino a 3 × ATR;
+  - stop massimo 3% (CAT) e 4% (AVGO);
+  - candele valutate 09:45–14:00 ET;
+  - spread delle azioni.
 
-  Le varianti di `backtest_sperimentale.py` e il backtest `azioni` usano invece le 15:30 italiane. Nelle settimane con l'ora legale sfasata simulano quindi la candela sbagliata.
+  Le varianti di `backtest_sperimentale.py` usano invece le 15:30 italiane. Nelle settimane con l'ora legale sfasata simulano quindi la candela sbagliata.

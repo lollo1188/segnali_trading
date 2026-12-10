@@ -1,14 +1,14 @@
 """
 VERIFICA BOT ↔ BACKTEST — python3 verifica_backtest.py
 
-Per le strategie 1, 2, 3, 4, 5 e 9 (VWAP Reversal, London Sweep, ORB S&P500, Kumo Oro 4H,
-Kumo Nasdaq 1H, Ritracciamento S&P500)
+Per VWAP Reversal, London Sweep, ORB S&P500, ORB CAT e AVGO, Kumo Oro 4H, Kumo Nasdaq 1H
+e Ritracciamento S&P500
 riesegue le funzioni VERE del bot (strategies.py) su ogni controllo storico:
  - agli stessi orari dello scheduler di main.py;
  - con i dati che Yahoo avrebbe restituito in quel momento (candela in formazione inclusa);
  - con la stessa pausa tra segnali di main.should_send.
-Poi confronta i segnali con quelli di `backtest.py bot`, `orb` e `trend`. Se coincidono, il backtest
-misura esattamente ciò che fa il bot. Richiede rete verso Yahoo Finance (~2 minuti).
+Poi confronta i segnali con quelli di `backtest.py bot`, `orb`, `azioni` e `trend`. Se coincidono, il backtest
+misura esattamente ciò che fa il bot. Richiede rete verso Yahoo Finance (~5 minuti).
 Filtro notizie non applicato (né qui né nel backtest).
 """
 import os, sys, time as T
@@ -156,6 +156,20 @@ live = replay("orb_sp500", st.check_orb_sp500, s15, orari_ogni(s15, 15, 2), 8,
 confronta("ORB S&P500", live, backtest_segnali(bt.backtest_orb_sp500, "^GSPC", "60d", "15m"),
           dal=s15.index[60])          # dal 3° giorno di dati
 print(f"   ({T.time()-t0:.0f}s)")
+
+# 5b) ORB su azioni (CAT, AVGO): ai :02, :17, :32, :47 tra 10:00 e 14:30 di New York
+for chiave, ticker, fn, rischio, short in (
+        ("orb_cat", "CAT", st.check_orb_cat, 0.03, st.CAT_ABILITA_SHORT),
+        ("orb_avgo", "AVGO", st.check_orb_avgo, 0.04, st.AVGO_ABILITA_SHORT)):
+    a15 = dati(ticker, "60d", "15m")
+    live = replay(chiave, fn, a15, orari_ogni(a15, 15, 2), 8,
+                  finestra_job=lambda n: time(10, 0) <= n.astimezone(ET).time() <= st.ultimi_ingressi_azioni_et(
+                      n.astimezone(ET).date()),
+                  max_righe=140)
+    confronta(f"ORB {ticker}", live, backtest_segnali(
+        lambda: bt.backtest_orb_azione(ticker, f"ORB {ticker}", max_risk_pct=rischio, permetti_short=short),
+        ticker, "60d", "15m"), dal=a15.index[60])
+    print(f"   ({T.time()-t0:.0f}s)")
 
 # 6) Ritracciamento S&P500: ogni sera alle 16:10 di New York con dati giornalieri "2y".
 #    Confronto ingressi ed eventi di uscita con backtest._trades_pullback (uscita all'apertura dopo).

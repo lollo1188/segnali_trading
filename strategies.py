@@ -404,8 +404,15 @@ def check_london_sweep_gold() -> Optional[dict]:
 # Intraday — OR = prima candela 09:30 ET (15:30 italiane), ingressi 09:45-15:45 ET
 # ══════════════════════════════════════════════════════════════════════════════
 
-def check_orb_sp500() -> Optional[dict]:
-    df = get_data(TICKER_SP500, period="5d", interval="15m")
+def _check_orb(ticker: str, nome: str, asset: str, *, inizio: time, fine, or_max_atr: float,
+               short_ok: bool = True, max_risk_pct: Optional[float] = None,
+               solo_dati_freschi: bool = False, nota_extra: str = "") -> Optional[dict]:
+    """ORB 15 min comune a indice e azioni. OR = prima candela 09:30 ET.
+    inizio/fine: finestra (ora di New York) in cui cercare ingressi; `fine(giorno)` ritorna l'ora.
+    or_max_atr: salta il giorno se l'OR è più ampio di N × ATR medio del giorno.
+    max_risk_pct: stop massimo in % del prezzo (None = nessun limite).
+    solo_dati_freschi: la candela deve essere di oggi e chiusa da meno di 25 minuti."""
+    df = get_data(ticker, period="5d", interval="15m")
     if df is None or len(df) < 40:
         return None
 
@@ -416,14 +423,27 @@ def check_orb_sp500() -> Optional[dict]:
     # VWAP giornaliero (giorno di borsa USA)
     df["vwap"] = _vwap_giornaliero_et(df)
     df = df.dropna()
+    if len(df) < 3:
+        return None
 
     now_et = adesso_et()
     chiusura = chiusura_intraday_et(now_et.date())        # 15:45 ET, 12:45 nelle mezze sedute
-    if not in_orario_et(time(9, 45), chiusura, now_et):
+    if not in_orario_et(inizio, fine(now_et.date()), now_et):
         return None
 
-    idx_et = df.index.tz_convert(ET_TZ)
-    today_df = df[idx_et.date == now_et.date()]
+    # Usa [-2] = ultima candela chiusa, [-1] è ancora in formazione
+    curr = df.iloc[-2]
+    prev = df.iloc[-3]
+
+    # Dati freschi: la candela deve essere di oggi e chiusa da poco.
+    # Evita segnali su dati vecchi (festivi, mezze sedute, ritardi di Yahoo).
+    if solo_dati_freschi:
+        fine_candela = curr.name + pd.Timedelta(minutes=15)
+        if (curr.name.tz_convert(ET_TZ).date() != now_et.date()
+                or (now_et - fine_candela) > pd.Timedelta(minutes=25)):
+            return None
+
+    today_df = df[df.index.tz_convert(ET_TZ).date == now_et.date()]
 
     # Opening Range: prima candela 09:30 ET
     or_bar = today_df[today_df.index.tz_convert(ET_TZ).time == APERTURA_USA_ET]
@@ -432,75 +452,59 @@ def check_orb_sp500() -> Optional[dict]:
 
     or_high = or_bar["High"].iloc[0]
     or_low = or_bar["Low"].iloc[0]
-    or_range = or_high - or_low
 
     # Salta se OR troppo ampio
-    atr_day = today_df["atr14"].mean()
-    if or_range > 2.5 * atr_day:
+    if or_high - or_low > or_max_atr * today_df["atr14"].mean():
         return None
 
-    # Usa [-2] = ultima candela chiusa, [-1] è ancora in formazione
-    curr = df.iloc[-2]
-    prev = df.iloc[-3]
     entry = curr["Close"]
     a = curr["atr14"]
-    chiudi = ora_it(chiusura, now_et.date())
 
     # LONG: breakout sopra OR high + sopra VWAP + EMA20 crescente + RSI > 52
     if (entry > or_high + 0.1 * a and
             entry > curr["vwap"] and
             curr["ema20"] > prev["ema20"] and
             curr["rsi14"] > 52):
-        sl = max(or_low, entry - 2.0 * a)
-        risk = entry - sl
-        if risk <= 0:
-            return None
-        tp1 = entry + 1.5 * risk
-        tp2 = entry + 2.5 * risk
-        return {
-            "strategia": "🟢 ORB S&P500",
-            "asset": "S&P 500",
-            "timeframe": "15min",
-            "direzione": "LONG",
-            "entry": fmt(entry),
-            "sl": fmt(sl),
-            "tp": fmt(tp2),
-            "rr": "1:2.5",
-            "candela": candle_label(curr.name, 15),
-            "candela_fine": chiusura_candela(curr.name, 15),
-            "tp1": fmt(tp1),
-            "chiudi_entro": chiudi,
-            "note": f"Breakout OR high {fmt(or_high)} | Sopra VWAP | TP1 {fmt(tp1)} → sposta SL a BE | Chiudi entro {chiudi}"
-        }
-
+        lato, sl = 1, max(or_low, entry - 2.0 * a)
+        motivo = f"Breakout OR high {fmt(or_high)} | Sopra VWAP"
     # SHORT: breakout sotto OR low + sotto VWAP + EMA20 decrescente + RSI < 48
-    if (entry < or_low - 0.1 * a and
+    elif (short_ok and
+            entry < or_low - 0.1 * a and
             entry < curr["vwap"] and
             curr["ema20"] < prev["ema20"] and
             curr["rsi14"] < 48):
-        sl = min(or_high, entry + 2.0 * a)
-        risk = sl - entry
-        if risk <= 0:
-            return None
-        tp1 = entry - 1.5 * risk
-        tp2 = entry - 2.5 * risk
-        return {
-            "strategia": "🔴 ORB S&P500",
-            "asset": "S&P 500",
-            "timeframe": "15min",
-            "direzione": "SHORT",
-            "entry": fmt(entry),
-            "sl": fmt(sl),
-            "tp": fmt(tp2),
-            "rr": "1:2.5",
-            "candela": candle_label(curr.name, 15),
-            "candela_fine": chiusura_candela(curr.name, 15),
-            "tp1": fmt(tp1),
-            "chiudi_entro": chiudi,
-            "note": f"Breakout sotto OR low {fmt(or_low)} | Sotto VWAP | TP1 {fmt(tp1)} → sposta SL a BE | Chiudi entro {chiudi}"
-        }
+        lato, sl = -1, min(or_high, entry + 2.0 * a)
+        motivo = f"Breakout sotto OR low {fmt(or_low)} | Sotto VWAP"
+    else:
+        return None
 
-    return None
+    risk = (entry - sl) * lato
+    if risk <= 0 or (max_risk_pct is not None and risk / entry > max_risk_pct):
+        return None
+    tp1 = entry + lato * 1.5 * risk
+    tp2 = entry + lato * 2.5 * risk
+    chiudi = ora_it(chiusura, now_et.date())
+    extra = f"{nota_extra} | " if nota_extra else ""
+    return {
+        "strategia": f"{'🟢' if lato > 0 else '🔴'} {nome}",
+        "asset": asset,
+        "timeframe": "15min",
+        "direzione": "LONG" if lato > 0 else "SHORT",
+        "entry": fmt(entry),
+        "sl": fmt(sl),
+        "tp": fmt(tp2),
+        "rr": "1:2.5",
+        "candela": candle_label(curr.name, 15),
+        "candela_fine": chiusura_candela(curr.name, 15),
+        "tp1": fmt(tp1),
+        "chiudi_entro": chiudi,
+        "note": f"{motivo} | TP1 {fmt(tp1)} → sposta SL a BE | {extra}Chiudi entro {chiudi}"
+    }
+
+
+def check_orb_sp500() -> Optional[dict]:
+    return _check_orb(TICKER_SP500, "ORB S&P500", "S&P 500",
+                      inizio=time(9, 45), fine=chiusura_intraday_et, or_max_atr=2.5)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -707,114 +711,9 @@ AVGO_ABILITA_SHORT = os.environ.get("AVGO_ABILITA_SHORT", "1") == "1"
 
 def _check_orb_azione(ticker: str, nome: str, asset: str, short_ok: bool,
                       max_risk_pct: float, nota_extra: str) -> Optional[dict]:
-    df = get_data(ticker, period="5d", interval="15m")
-    if df is None or len(df) < 40:
-        return None
-
-    df["atr14"] = atr(df, 14)
-    df["rsi14"] = rsi(df["Close"], 14)
-    df["ema20"] = ema(df["Close"], 20)
-
-    # VWAP giornaliero (giorno di borsa USA)
-    df["vwap"] = _vwap_giornaliero_et(df)
-    df = df.dropna()
-    if len(df) < 3:
-        return None
-
-    now_et = adesso_et()
-    chiusura = chiusura_intraday_et(now_et.date())
-    if not in_orario_et(time(10, 0), ultimi_ingressi_azioni_et(now_et.date()), now_et):
-        return None
-
-    # Usa [-2] = ultima candela chiusa, [-1] è ancora in formazione
-    curr = df.iloc[-2]
-    prev = df.iloc[-3]
-
-    # Dati freschi: la candela deve essere di oggi e chiusa da poco.
-    # Evita segnali su dati vecchi (festivi, mezze sedute, ritardi di Yahoo).
-    fine_candela = curr.name + pd.Timedelta(minutes=15)
-    if (curr.name.tz_convert(ET_TZ).date() != now_et.date()
-            or (now_et - fine_candela) > pd.Timedelta(minutes=25)):
-        return None
-
-    today_df = df[df.index.tz_convert(ET_TZ).date == now_et.date()]
-
-    # Opening Range: prima candela 09:30 ET
-    or_bar = today_df[today_df.index.tz_convert(ET_TZ).time == APERTURA_USA_ET]
-    if len(or_bar) == 0:
-        return None
-
-    or_high = or_bar["High"].iloc[0]
-    or_low = or_bar["Low"].iloc[0]
-    or_range = or_high - or_low
-
-    # Salta se OR troppo ampio
-    atr_day = today_df["atr14"].mean()
-    if or_range > 3.0 * atr_day:
-        return None
-
-    entry = curr["Close"]
-    a = curr["atr14"]
-    chiudi = ora_it(chiusura, now_et.date())
-
-    # LONG: breakout sopra OR high + sopra VWAP + EMA20 crescente + RSI > 52
-    if (entry > or_high + 0.1 * a and
-            entry > curr["vwap"] and
-            curr["ema20"] > prev["ema20"] and
-            curr["rsi14"] > 52):
-        sl = max(or_low, entry - 2.0 * a)
-        risk = entry - sl
-        if risk <= 0 or risk / entry > max_risk_pct:
-            return None
-        tp1 = entry + 1.5 * risk
-        tp2 = entry + 2.5 * risk
-        return {
-            "strategia": f"🟢 {nome}",
-            "asset": asset,
-            "timeframe": "15min",
-            "direzione": "LONG",
-            "entry": fmt(entry),
-            "sl": fmt(sl),
-            "tp": fmt(tp2),
-            "rr": "1:2.5",
-            "candela": candle_label(curr.name, 15),
-            "candela_fine": chiusura_candela(curr.name, 15),
-            "tp1": fmt(tp1),
-            "chiudi_entro": chiudi,
-            "note": f"Breakout OR high {fmt(or_high)} | Sopra VWAP | TP1 {fmt(tp1)} → sposta SL a BE | "
-                    f"{nota_extra} | Chiudi entro {chiudi}"
-        }
-
-    # SHORT (se abilitato): breakout sotto OR low + sotto VWAP + EMA20 decrescente + RSI < 48
-    if (short_ok and
-            entry < or_low - 0.1 * a and
-            entry < curr["vwap"] and
-            curr["ema20"] < prev["ema20"] and
-            curr["rsi14"] < 48):
-        sl = min(or_high, entry + 2.0 * a)
-        risk = sl - entry
-        if risk <= 0 or risk / entry > max_risk_pct:
-            return None
-        tp1 = entry - 1.5 * risk
-        tp2 = entry - 2.5 * risk
-        return {
-            "strategia": f"🔴 {nome}",
-            "asset": asset,
-            "timeframe": "15min",
-            "direzione": "SHORT",
-            "entry": fmt(entry),
-            "sl": fmt(sl),
-            "tp": fmt(tp2),
-            "rr": "1:2.5",
-            "candela": candle_label(curr.name, 15),
-            "candela_fine": chiusura_candela(curr.name, 15),
-            "tp1": fmt(tp1),
-            "chiudi_entro": chiudi,
-            "note": f"Breakout sotto OR low {fmt(or_low)} | Sotto VWAP | TP1 {fmt(tp1)} → sposta SL a BE | "
-                    f"{nota_extra} | Chiudi entro {chiudi}"
-        }
-
-    return None
+    return _check_orb(ticker, nome, asset, inizio=time(10, 0), fine=ultimi_ingressi_azioni_et,
+                      or_max_atr=3.0, short_ok=short_ok, max_risk_pct=max_risk_pct,
+                      solo_dati_freschi=True, nota_extra=nota_extra)
 
 
 def check_orb_ant() -> Optional[dict]:

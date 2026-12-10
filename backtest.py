@@ -126,7 +126,9 @@ def _risultato(signals, costo, label, dividi=False):
 
 
 def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52, rsi_short=48,
-                       ticker="^GSPC", costo=None, dividi=False, volume_da=None):
+                       ticker="^GSPC", costo=None, dividi=False, volume_da=None,
+                       or_mult=2.5, max_risk_pct=None, permetti_short=True,
+                       primo_controllo=time(9, 45), ultimo_controllo=None, simbolo="🟢"):
     """ORB S&P500 con le stesse regole e gli stessi orari del bot (strategies.check_orb_sp500):
      - opening range = candela delle 09:30 di New York (non 15:30 italiane: corretto nelle
        settimane con ora legale sfasata);
@@ -136,7 +138,10 @@ def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52
      - pausa come main.should_send: stessa direzione non riproposta per 8 ore, quindi può
        esserci un LONG e uno SHORT nello stesso giorno;
      - uscita: stop o target, altrimenti chiusura alle 15:45 ET (ora indicata nel messaggio).
-    TP1 e break-even non simulati."""
+    TP1 e break-even non simulati.
+    Parametri per le azioni (strategies._check_orb_azione): or_mult (OR massimo in ATR),
+    max_risk_pct (stop massimo in % del prezzo), permetti_short, primo_controllo e
+    ultimo_controllo(giorno, chiusura) = finestra oraria ET dei controlli del bot."""
     print(f"⏳ Backtest {label}...")
     df = get_data(ticker, "60d", "15m")
     if df is None:
@@ -181,13 +186,19 @@ def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52
         except Exception:
             mezza = None
         chiusura = (pd.Timestamp.combine(d, mezza) - pd.Timedelta(minutes=15)).time() if mezza else time(15, 45)
-        ultima = (pd.Timestamp.combine(d, chiusura) - pd.Timedelta(minutes=30)).time()
+        # Il bot controlla ai :02/:17/:32/:47 e legge la candela chiusa (iniziata 17 minuti
+        # prima): valuta le candele il cui controllo cade nella sua finestra oraria.
+        # ORB S&P500: candele 09:30–15:15 ET (12:15 nelle mezze sedute); quella delle 09:30
+        # è l'opening range e non può dare segnale.
+        limite = ultimo_controllo(d, chiusura) if ultimo_controllo else chiusura
+        prima = (pd.Timestamp.combine(d, primo_controllo) - pd.Timedelta(minutes=17)).time()
+        ultima = (pd.Timestamp.combine(d, limite) - pd.Timedelta(minutes=17)).floor("15min").time()
         for k in range(len(day) - 1):                  # serve la candela dopo (in formazione)
-            if not (time(9, 45) <= t_et[k] <= ultima):
+            if not (prima <= t_et[k] <= ultima):
                 continue
             # il bot fa la media sulle candele di oggi disponibili, compresa quella in formazione
             atr_day = day["atr14"].iloc[:k + 2].mean()
-            if or_range > 2.5 * atr_day:
+            if or_range > or_mult * atr_day:
                 continue
             curr = day.iloc[k]
             pos = df.index.get_loc(day.index[k])
@@ -205,13 +216,15 @@ def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52
             if (entry > or_high + atr_buf * a and entry > curr["vwap"] and
                     curr["ema20"] > prev["ema20"] and curr["rsi14"] > rsi_long):
                 sl = max(or_low, entry - 2.0 * a)
-                if entry - sl > 0:
-                    sig = {"direction": 1, "entry": entry, "sl": sl, "tp": entry + 2.5 * (entry - sl)}
-            elif (entry < or_low - atr_buf * a and entry < curr["vwap"] and
+                sig = {"direction": 1, "entry": entry, "sl": sl, "tp": entry + 2.5 * (entry - sl)}
+            elif (permetti_short and entry < or_low - atr_buf * a and entry < curr["vwap"] and
                   curr["ema20"] < prev["ema20"] and curr["rsi14"] < rsi_short):
                 sl = min(or_high, entry + 2.0 * a)
-                if sl - entry > 0:
-                    sig = {"direction": -1, "entry": entry, "sl": sl, "tp": entry - 2.5 * (sl - entry)}
+                sig = {"direction": -1, "entry": entry, "sl": sl, "tp": entry - 2.5 * (sl - entry)}
+            if sig is not None:
+                risk = abs(entry - sig["sl"])
+                if risk <= 0 or (max_risk_pct is not None and risk / entry > max_risk_pct):
+                    sig = None
             if sig is None:
                 continue
             ts = day.index[k]
@@ -229,7 +242,7 @@ def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52
     if not signals:
         print(f"  Nessun segnale per {label}")
         return None
-    return _risultato(signals, COSTS["SP500"] if costo is None else costo, f"🟢 {label}", dividi)
+    return _risultato(signals, COSTS["SP500"] if costo is None else costo, f"{simbolo} {label}", dividi)
 
 
 # ── Helper: simula forward fino a fine sessione ───────────────────────────────
@@ -272,83 +285,15 @@ def print_results(results):
 
 
 # ── ORB su azioni singole (stessa logica del bot live) ───────────────────────
-# Per CAT e AVGO. Le condizioni replicano check_orb_azione() di strategies.py.
-# Differenze: un solo trade al giorno; nessun TP1/break-even; spread in % del valore
-# della posizione (KID azioni). ATR giornaliero calcolato solo sulle candele già
-# avvenute (nessun lookahead).
+# Per CAT e AVGO: stesse regole dell'ORB S&P500 con i parametri di
+# strategies._check_orb_azione: OR fino a 3 × ATR, stop massimo in % del prezzo,
+# controlli 10:00–14:30 ET (candele 09:45–14:00), spread azioni.
 def backtest_orb_azione(ticker, label, max_risk_pct=0.05, permetti_short=True):
-    print(f"⏳ Backtest {label}...")
-    df = get_data(ticker, "60d", "15m")
-    if df is None:
-        return None
-    if df.index.tz is None:
-        df.index = df.index.tz_localize("UTC")
-    df.index = df.index.tz_convert(ROME_TZ)
-
-    df["ema20"] = ema(df["Close"], 20)
-    df["rsi14"] = rsi(df["Close"], 14)
-    df["atr14"] = atr_calc(df, 14)
-    parts = []
-    for d, g in df.groupby(df.index.date):
-        tp_val = (g["High"] + g["Low"] + g["Close"]) / 3
-        parts.append((tp_val * g["Volume"]).cumsum() / g["Volume"].cumsum())
-    df["vwap"] = pd.concat(parts).reindex(df.index)
-    df = df.dropna()
-
-    signals = []
-    for d in sorted(set(df.index.date)):
-        day_df = df[df.index.date == d]
-        or_bar = day_df[day_df.index.time == time(15, 30)]
-        if len(or_bar) == 0:
-            continue
-        or_high = or_bar["High"].iloc[0]
-        or_low = or_bar["Low"].iloc[0]
-        or_range = or_high - or_low
-        session = day_df[day_df.index.time <= time(21, 45)]
-
-        # Candele valutabili: il bot le legge tra le 16:00 e le 20:30,
-        # cioè candele con inizio tra 15:45 e 20:15
-        for i in range(1, len(day_df)):
-            curr = day_df.iloc[i]
-            prev = day_df.iloc[i - 1]
-            t = curr.name.time()
-            if not (time(15, 45) <= t <= time(20, 15)):
-                continue
-
-            atr_day = day_df["atr14"].iloc[:i + 1].mean()   # solo dati già noti
-            if or_range > 3.0 * atr_day:
-                break
-            entry = curr["Close"]
-            a = curr["atr14"]
-            sig = None
-
-            if (entry > or_high + 0.1 * a and entry > curr["vwap"] and
-                    curr["ema20"] > prev["ema20"] and curr["rsi14"] > 52):
-                sl = max(or_low, entry - 2.0 * a)
-                risk = entry - sl
-                if risk > 0 and risk / entry <= max_risk_pct:
-                    sig = {"direction": 1, "entry": entry, "sl": sl, "tp": entry + 2.5 * risk}
-            elif (permetti_short and entry < or_low - 0.1 * a and entry < curr["vwap"] and
-                  curr["ema20"] < prev["ema20"] and curr["rsi14"] < 48):
-                sl = min(or_high, entry + 2.0 * a)
-                risk = sl - entry
-                if risk > 0 and risk / entry <= max_risk_pct:
-                    sig = {"direction": -1, "entry": entry, "sl": sl, "tp": entry - 2.5 * risk}
-
-            if sig is None:
-                continue
-            future = session[session.index > curr.name]
-            exit_p = _forward_exit(future, sig["direction"], sig["sl"], sig["tp"])
-            if exit_p is None:
-                continue
-            sig["next_close"] = exit_p
-            signals.append(sig)
-            break   # un solo trade al giorno
-
-    if not signals:
-        print(f"  Nessun segnale per {label}")
-        return None
-    return simulate(pd.DataFrame(signals), COSTS["AZIONI"], f"🏭 {label}")
+    from strategies import ULTIMI_INGRESSI_AZIONI_ET
+    return backtest_orb_sp500(
+        label, ticker=ticker, costo=COSTS["AZIONI"], or_mult=3.0, max_risk_pct=max_risk_pct,
+        permetti_short=permetti_short, primo_controllo=time(10, 0), simbolo="🏭",
+        ultimo_controllo=lambda d, chiusura: min(ULTIMI_INGRESSI_AZIONI_ET, chiusura))
 
 
 # ═════════════════════════════════════════════════════════════════════════════

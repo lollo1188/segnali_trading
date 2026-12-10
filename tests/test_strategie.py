@@ -68,7 +68,7 @@ def test_finestre_new_york():
 def test_tutti_i_segnali_hanno_la_chiusura_della_candela():
     import inspect
     codice = inspect.getsource(st)
-    assert codice.count('"candela": candle_label') == codice.count('"candela_fine": chiusura_candela') == 11
+    assert codice.count('"candela": candle_label') == codice.count('"candela_fine": chiusura_candela') == 8
 
 
 def test_kumo_valuta_l_ultima_candela_chiusa():
