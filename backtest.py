@@ -663,7 +663,7 @@ def backtest_vwap_reversal_oro(ticker="GC=F", label="🟡 VWAP REVERSAL ORO", co
 
 def backtest_london_sweep_oro(gestione="semplice", label="🟡 LONDON SWEEP ORO"):
     """gestione="tp1": metà chiusa al target (range asiatico) e trailing di $4 sul resto,
-    come nel messaggio del bot ("TP1=50% | Trailing $4 dopo TP1")."""
+    usata solo nel confronto "python3 backtest.py tp1" (i messaggi indicano solo stop e target)."""
     print("⏳ Backtest LONDON SWEEP ORO (15min, ~60 giorni)...")
     df = get_data("GC=F", "60d", "15m")
     if df is None:

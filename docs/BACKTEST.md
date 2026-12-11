@@ -103,7 +103,7 @@ Spread e tassi variano per orario e strumento: ricontrollali nell'app.
 | ORB AVGO | +0,02 R | +0,01 R | 48 |
 | London Sweep (metà al target, trailing $4) | −0,12 R | +0,07 R | 7 |
 
-Per l'ORB la differenza è rumore: 38 trade su 60 si chiudono a fine giornata senza toccare né stop né target, quindi il TP1 entra in gioco di rado. Su Revolut take profit e stop loss chiudono tutta la posizione, e la metà al TP1 andrebbe chiusa a mano. Per questo dal 10/12/2026 i messaggi dell'ORB indicano solo stop e target. Il London Sweep mantiene la nota sul TP1 finché non ci sono abbastanza trade per decidere.
+Per l'ORB la differenza è rumore: 38 trade su 60 si chiudono a fine giornata senza toccare né stop né target, quindi il TP1 entra in gioco di rado. Su Revolut take profit e stop loss chiudono tutta la posizione, e la metà al TP1 andrebbe chiusa a mano. Per questo dal 10/12/2026 i messaggi dell'ORB indicano solo stop e target, e dall'11/12/2026 anche quelli del London Sweep: su 7 trade la differenza è rumore, e chiudere metà e spostare lo stop mobile andrebbe fatto a mano.
 
 ## Ordine limite o a mercato?
 
