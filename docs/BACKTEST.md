@@ -69,6 +69,17 @@ Una strategia provata su una o due azioni scelte perché conosciute (AVGO, CAT) 
 
 - **ORB:** sulle azioni in generale perde un po' dopo i costi. Il pareggio di CAT e AVGO è in linea: oscillazioni casuali attorno allo zero.
 - **Ritracciamento:** un vantaggio c'è ed è stabile nel tempo, ma è troppo piccolo (+0,01R a trade, contro +0,06R sull'indice S&P 500). Ed è sovrastimato: l'elenco contiene solo le società quotate oggi, quelle fallite mancano. Il +0,06R di AVGO è tra i risultati migliori del gruppo, scelto col senno di poi.
+- **Due strategie dagli studi** (`python3 backtest_azioni.py studi`), regole fissate prima dei risultati:
+
+  | Strategia | Trade | PF | R medio a trade | PF prima / dal 2016 | Esito |
+  |---|---|---|---|---|---|
+  | Deriva dopo gli utili (±5% con volume triplo, 20 giorni, long e short) | 58.242 | 1,00 | 0,00 | 0,99 / 1,01 | non passa |
+  | — solo long | 31.051 | 1,22 | +0,07 | | |
+  | — solo short | 27.191 | 0,75 | −0,09 | | |
+  | Massimi a 52 settimane (long, 20 giorni) | 60.286 | 1,15 | +0,06 | 1,21 / 1,08 | non passa |
+  | **Riferimento: acquisto in date qualsiasi** (stesso stop, 20 giorni, stessi costi) | 486.710 | 1,14 | **+0,055** | 1,14 / 1,14 | |
+
+  Il riferimento spiega quasi tutto: comprare un'azione dell'elenco in un giorno qualsiasi e tenerla 20 giorni rende già +0,055R, per la salita del mercato e perché l'elenco contiene solo le società sopravvissute. I massimi a 52 settimane fanno +0,005R in più (e dal 2016 peggio del caso), la deriva dopo gli utili circa +0,02R sui long e circa −0,03R sugli short. **Nessuna delle strategie provate sulle azioni batte l'acquisto a caso.**
 - Dati: Yahoo ha alcune candele sbagliate e prezzi aggiustati quasi a zero nei dati vecchi; esclusi i trade con |R| > 20 o ingresso sotto 1 $ (131 su 808.000).
 
 ## Bot e backtest coincidono

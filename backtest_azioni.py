@@ -45,6 +45,8 @@ stessi 5 criteri, stesse azioni liquide, metà prima e dal 2016, solo dati giorn
     uscita alla chiusura del 20° giorno, stop a 3×ATR(14). Nello studio si tiene 6 mesi:
     con la commissione notturna dei CFD (≈6,8% l'anno) qui 20 giorni; 60 giorni solo come
     informazione.
+Riferimento (aggiunto dopo i primi risultati): acquisto in date qualsiasi con le stesse
+regole; i long valgono qualcosa solo se fanno meglio di questo.
 Una posizione per titolo alla volta. Costi: spread azioni a ingresso+uscita e commissione
 notturna sui long; sugli short nessun costo né ricavo notturno (su Revolut ricevono circa
 tasso base − 3%, quasi zero). La distorsione di sopravvivenza favorisce i long e
@@ -265,19 +267,33 @@ def trade_massimi_52(ticker, d, giorni=20):
     return _trade_eventi(ticker, d, [(pos[k], 1) for k in d.index[primo]], giorni)
 
 
+def trade_a_caso(ticker, d, giorni=20):
+    """Riferimento: acquisto in date qualsiasi (ogni `giorni` sedute), stesse regole di uscita."""
+    if d is None:
+        return []
+    return _trade_eventi(ticker, d, [(i, 1) for i in range(260, len(d) - 1, giorni)], giorni)
+
+
 def studi():
     tutti = titoli()
     liquidi = [t for t in tutti if liquidita(_leggi(t, "15m")) >= LIQUIDITA_MIN]
-    deriva, massimi, massimi60 = [], [], []
+    deriva, massimi, massimi60, caso = [], [], [], []
     for i, t in enumerate(liquidi):
         d = _giornaliero(_leggi(t, "1d"))
         deriva += trade_deriva_utili(t, d)
         massimi += trade_massimi_52(t, d)
         massimi60 += trade_massimi_52(t, d, giorni=60)
+        caso += trade_a_caso(t, d)
         if (i + 1) % 250 == 0:
             print(f"  {i + 1}/{len(liquidi)} azioni analizzate", file=sys.stderr)
     print(f"Azioni liquide: {len(liquidi)}. Criteri fissati prima dei risultati (intestazione del file).")
     deriva, massimi, massimi60 = pd.DataFrame(deriva), pd.DataFrame(massimi), pd.DataFrame(massimi60)
+    caso = pd.DataFrame(caso)
+    print("\nRIFERIMENTO: acquisto in date qualsiasi, stesso stop, 20 giorni, stessi costi.")
+    print("Un long vale qualcosa solo se fa meglio di questo (salita del mercato e sopravvivenza).")
+    info(caso, "acquisto a caso")
+    if not caso.empty:
+        info(caso[caso["data"] >= TAGLIO_PULLBACK], "acquisto a caso dal 2016")
     giudizio(deriva, TAGLIO_PULLBACK, "A. DERIVA DOPO GLI UTILI (long e short, 20 giorni)")
     if not deriva.empty:
         info(deriva[deriva["dir"] == 1], "solo long")
