@@ -52,10 +52,18 @@ notturna sui long; sugli short nessun costo né ricavo notturno (su Revolut rice
 tasso base − 3%, quasi zero). La distorsione di sopravvivenza favorisce i long e
 sfavorisce gli short.
 
+ETF (aggiunti l'11/12/2026, regole fissate prima dei risultati): stesse strategie, criteri
+e riferimento, sui CFD su ETF dell'elenco, con lo spread delle azioni. Esclusi a priori gli
+ETF a leva o inversi (2X, 3X, Bull, Bear, Ultra...: su più giorni si discostano dall'indice
+che seguono) e quelli quasi fermi, con ATR mediano sotto lo 0,5% del prezzo nell'ultimo
+anno (monetari, obbligazionari brevi: lo spread supera il movimento). Molti ETF seguono lo
+stesso indice (es. S&P 500): i loro trade non sono indipendenti, quindi il numero di trade e
+la quota di ETF positivi sopravvalutano la solidità del risultato.
+
 Uso:
-  python3 backtest_azioni.py scarica      # scarica i dati in cache_azioni/ (ripetibile)
-  python3 backtest_azioni.py              # ORB e ritracciamento
-  python3 backtest_azioni.py studi        # deriva dopo gli utili e massimi a 52 settimane
+  python3 backtest_azioni.py [etf] scarica   # scarica i dati in cache_azioni/ (ripetibile)
+  python3 backtest_azioni.py [etf]           # ORB e ritracciamento
+  python3 backtest_azioni.py [etf] studi     # deriva dopo gli utili e massimi a 52 settimane
 """
 import os
 import pickle
@@ -77,12 +85,37 @@ GAP_UTILI = 0.04
 R_MAX_PLAUSIBILE = 20
 PREZZO_MIN = 1.0
 TAGLIO_PULLBACK = pd.Timestamp("2016-01-01")
+CATEGORIA = "Azioni"                 # oppure "ETF" (python3 backtest_azioni.py etf ...)
+LEVA = r"(?i)(?:\b[1-9](?:\.[0-9])?x\b|\bultra|leverag|inverse|\bbull\b|\bbear\b|\bshort\b)"
+ATR_MIN_ETF = 0.005
 
 
 def titoli():
     d = pd.read_csv("data/cfd_revolut.csv")
-    d = d[(d["categoria"] == "Azioni") & (d["yahoo_ok"] == "sì")]
+    d = d[(d["categoria"] == CATEGORIA) & (d["yahoo_ok"] == "sì")]
+    if CATEGORIA == "ETF":
+        nomi = d["nome"].fillna("") + " " + d["nome_yahoo"].fillna("")
+        d = d[~nomi.str.contains(LEVA, regex=True)]
     return sorted(set(d["ticker_yahoo"].dropna()))
+
+
+def _fermo(ticker):
+    """ETF quasi fermo: ATR mediano dell'ultimo anno sotto ATR_MIN_ETF del prezzo."""
+    if CATEGORIA != "ETF":
+        return False
+    d = _leggi(ticker, "1d")
+    if d is None or len(d) < 30:
+        return True
+    a = (bt.atr_calc(d, 14) / d["Close"]).tail(252)
+    return not a.median() >= ATR_MIN_ETF
+
+
+def _liquidi(tutti, liq):
+    return {t for t in tutti if liq[t] >= LIQUIDITA_MIN and not _fermo(t)}
+
+
+def _csv(nome):
+    return os.path.join(CARTELLA, f"trade_{'' if CATEGORIA == 'Azioni' else 'etf_'}{nome}.csv")
 
 
 def _file(ticker, tipo):
@@ -276,7 +309,7 @@ def trade_a_caso(ticker, d, giorni=20):
 
 def studi():
     tutti = titoli()
-    liquidi = [t for t in tutti if liquidita(_leggi(t, "15m")) >= LIQUIDITA_MIN]
+    liquidi = sorted(_liquidi(tutti, {t: liquidita(_leggi(t, "15m")) for t in tutti}))
     deriva, massimi, massimi60, caso = [], [], [], []
     for i, t in enumerate(liquidi):
         d = _giornaliero(_leggi(t, "1d"))
@@ -286,7 +319,7 @@ def studi():
         caso += trade_a_caso(t, d)
         if (i + 1) % 250 == 0:
             print(f"  {i + 1}/{len(liquidi)} azioni analizzate", file=sys.stderr)
-    print(f"Azioni liquide: {len(liquidi)}. Criteri fissati prima dei risultati (intestazione del file).")
+    print(f"{CATEGORIA} liquidi: {len(liquidi)}. Criteri fissati prima dei risultati (intestazione del file).")
     deriva, massimi, massimi60 = pd.DataFrame(deriva), pd.DataFrame(massimi), pd.DataFrame(massimi60)
     caso = pd.DataFrame(caso)
     print("\nRIFERIMENTO: acquisto in date qualsiasi, stesso stop, 20 giorni, stessi costi.")
@@ -305,7 +338,7 @@ def studi():
         info(massimi[massimi["data"] >= TAGLIO_PULLBACK], "dal 2016")
     for nome, df in (("deriva", deriva), ("massimi", massimi)):
         if not df.empty:
-            df.to_csv(os.path.join(CARTELLA, f"trade_{nome}.csv"), index=False)
+            df.to_csv(_csv(nome), index=False)
 
 
 def pf(r):
@@ -352,9 +385,9 @@ def analizza():
         pull += trade_pullback(t, _leggi(t, "1d"))
         if (i + 1) % 250 == 0:
             print(f"  {i + 1}/{len(tutti)} azioni analizzate", file=sys.stderr)
-    liquidi = {t for t, v in liq.items() if v >= LIQUIDITA_MIN}
+    liquidi = _liquidi(tutti, liq)
     orb, pull = pd.DataFrame(orb), pd.DataFrame(pull)
-    print(f"Azioni nell'elenco: {len(tutti)} · con dati a 15 minuti: {sum(v > 0 for v in liq.values())}"
+    print(f"{CATEGORIA} nell'elenco: {len(tutti)} · con dati a 15 minuti: {sum(v > 0 for v in liq.values())}"
           f" · liquide (≥ {LIQUIDITA_MIN / 1e6:.0f} M$ al giorno): {len(liquidi)}")
     print("Criteri fissati prima dei risultati: vedi l'intestazione di questo file.")
 
@@ -372,10 +405,13 @@ def analizza():
         info(recenti, "liquide, solo dal 2016")
     for nome, df in (("orb", orb), ("pullback", pull)):
         if not df.empty:
-            df.to_csv(os.path.join(CARTELLA, f"trade_{nome}.csv"), index=False)
+            df.to_csv(_csv(nome), index=False)
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "etf":
+        CATEGORIA = "ETF"
+        sys.argv.pop(1)
     if len(sys.argv) > 1 and sys.argv[1] == "scarica":
         scarica()
     elif len(sys.argv) > 1 and sys.argv[1] == "studi":
