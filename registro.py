@@ -15,7 +15,10 @@ R totale, R atteso dal backtest sugli stessi trade chiusi (strategie_config.R_AT
 slittamento medio al momento dell'invio e ritardo medio rispetto alla chiusura della candela.
 
 ⚠️ Esito TEORICO: il bot non sa se hai aperto il CFD né a che prezzo.
-⚠️ Non segue TP1 e trailing del London Sweep (come il backtest): solo stop, target o chiusura.
+⚠️ Solo stop, target o chiusura, come il backtest e come dicono i messaggi.
+⚠️ Ordine limite (VWAP Oro): conta solo se il prezzo torna all'ingresso entro la validità
+   dell'ordine, sulle candele iniziate dopo l'invio. Se prima tocca il target, o se scade,
+   il segnale è NON ESEGUITO (nessun R). Stesse regole di "python3 backtest.py limite".
 ⚠️ Ritracciamento giornaliero inviato su Telegram escluso: ha già i suoi promemoria serali.
    In modalità solo registro invece entra qui, già chiuso, quando la posizione teorica
    finisce (registra_chiuso).
@@ -109,6 +112,9 @@ def registra(name: str, ticker: str, signal: dict, inviato: Optional[datetime] =
             "scadenza": _scadenza(name, fine),
             "esito": None, "uscita": None, "r": None, "chiuso": None,
         }
+        if signal.get("ordine") == "limite":
+            rec["ordine"] = "limite"
+            rec["limite_fine"] = inviato + timedelta(minutes=signal.get("limite_minuti", 60))
         if ombra:
             rec["ombra"] = True
         with _lock:
@@ -166,9 +172,17 @@ def _valuta_uno(rec: dict, df: pd.DataFrame, ora: datetime) -> bool:
     if rischio <= 0:
         rec.update(esito="NON VALIDO", chiuso=ora)
         return True
-    barre = df[(df.index >= rec["candela_fine"]) & (df.index < rec["scadenza"])]
-    # solo candele già chiuse
     passo = pd.Timedelta(_candele(rec["strategia"]).replace("m", "min"))
+    inizio = rec["candela_fine"]
+    if rec.get("ordine") == "limite":
+        esito = _esegui_limite(rec, df, ora, passo, d)
+        if esito is not None:
+            return esito
+        inizio = rec["eseguito"] + passo                 # il target conta dalla candela dopo
+        entry = rec["entry"]
+        rischio = abs(entry - sl) or rischio
+    barre = df[(df.index >= inizio) & (df.index < rec["scadenza"])]
+    # solo candele già chiuse
     barre = barre[barre.index + passo <= ora]
     uscita, esito = None, None
     for ts, b in barre.iterrows():
@@ -181,6 +195,8 @@ def _valuta_uno(rec: dict, df: pd.DataFrame, ora: datetime) -> bool:
     if esito is None:
         if ora < rec["scadenza"] + passo:
             return False                                 # ancora aperta
+        if len(barre) == 0 and rec.get("eseguito") is not None and rec["eseguito"] in df.index:
+            barre = df.loc[[rec["eseguito"]]]            # eseguito nell'ultima candela utile
         if len(barre) == 0:
             rec.update(esito="NESSUN DATO", chiuso=ora)
             return True
@@ -189,6 +205,37 @@ def _valuta_uno(rec: dict, df: pd.DataFrame, ora: datetime) -> bool:
     rec.update(esito=esito, uscita=float(uscita), chiuso=ora,
                r=round((uscita - entry) * d / rischio - costo_r, 3))
     return True
+
+
+def _esegui_limite(rec: dict, df: pd.DataFrame, ora: datetime, passo, d: int) -> Optional[bool]:
+    """Ordine limite all'ingresso del segnale. None = eseguito (rec["eseguito"], rec["entry"]
+    aggiornati): la valutazione prosegue con stop e target. True = chiuso ora (non eseguito
+    o stop nella candela dell'esecuzione), False = ancora in attesa."""
+    if rec.get("eseguito") is not None:
+        return None
+    entry, sl, tp = rec["entry"], rec["sl"], rec["tp"]
+    finestra = df[(df.index >= rec["inviato"]) & (df.index < rec["limite_fine"])]
+    finestra = finestra[finestra.index + passo <= ora]
+    for ts, c in finestra.iterrows():
+        contrario = c["Low"] if d == 1 else c["High"]
+        favorevole = c["High"] if d == 1 else c["Low"]
+        if (contrario - entry) * d <= 0:
+            px = float(c["Open"]) if (c["Open"] - entry) * d < 0 else entry   # apertura oltre: meglio
+            rec.update(eseguito=ts.to_pydatetime(), entry=px)
+            if (contrario - sl) * d <= 0:                # stop nella candela dell'esecuzione
+                rischio = abs(px - sl)
+                costo_r = _spread(rec["strategia"]) * px / rischio if rischio else 0.0
+                rec.update(esito="STOP", uscita=float(sl), chiuso=ora,
+                           r=round((sl - px) * d / rischio - costo_r, 3) if rischio else None)
+                return True
+            return None
+        if (favorevole - tp) * d >= 0:                   # target raggiunto senza di te
+            rec.update(esito="NON ESEGUITO", chiuso=ora)
+            return True
+    if ora >= rec["limite_fine"] + passo:                # ordine scaduto
+        rec.update(esito="NON ESEGUITO", chiuso=ora)
+        return True
+    return False
 
 
 def valuta(scarica: Callable[[str, str, str], Optional[pd.DataFrame]],
@@ -235,6 +282,7 @@ def _statistiche(recs: List[dict]) -> dict:
                if not r.get("giornaliero")]
     ombra = bool(recs) and all(r.get("ombra") for r in recs)
     return {"n": len(recs), "chiusi": len(chiusi), "aperti": sum(1 for r in recs if r.get("esito") is None),
+            "non_eseguiti": sum(1 for r in recs if r.get("esito") == "NON ESEGUITO"),
             "vinti": len(vinti), "persi": len(persi), "r_tot": sum(vinti) + sum(persi), "pf": pf,
             "slip": sum(slip) / len(slip) if slip else None,
             "ritardo": sum(ritardi) / len(ritardi) if ritardi else None, "ombra": ombra}
@@ -248,6 +296,7 @@ def _riga(nome: str, s: dict, chiave: Optional[str] = None) -> str:
     pf = "—" if s["pf"] is None else ("∞" if s["pf"] == float("inf") else f"{s['pf']:.2f}".replace(".", ","))
     riga = (f"<b>{nome}</b>: {s['n']} segnali | ✅ {s['vinti']} ❌ {s['persi']}"
             + (f" ⏳ {s['aperti']}" if s["aperti"] else "")
+            + (f" ⏭ {s['non_eseguiti']} non eseguiti" if s.get("non_eseguiti") else "")
             + f" | {_num(s['r_tot'], 2)}R | PF {pf}")
     if chiave in R_ATTESO and s["chiusi"]:
         r_trade, n_bt = R_ATTESO[chiave]

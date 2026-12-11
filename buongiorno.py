@@ -25,7 +25,8 @@ import pytz
 ROME_TZ = pytz.timezone("Europe/Rome")
 GIORNI = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
 ESITI = {"TARGET": "🎯 target", "STOP": "🛑 stop", "CHIUSURA": "⏹ chiusura a fine periodo",
-         "NESSUN DATO": "❔ nessun dato", "NON VALIDO": "❔ non valido"}
+         "NESSUN DATO": "❔ nessun dato", "NON VALIDO": "❔ non valido",
+         "NON ESEGUITO": "⏭ ordine limite non eseguito"}
 
 
 class ContaErrori(logging.Handler):
@@ -73,7 +74,8 @@ def _riga_segnale(r: dict, nomi: Dict[str, str]) -> str:
     nome = nomi.get(r["strategia"], r["strategia"])
     quando = r["inviato"]
     if r.get("esito") is None:
-        esito = "⏳ ancora aperta"
+        esito = ("⏳ ordine limite in attesa" if r.get("ordine") == "limite" and r.get("eseguito") is None
+                 else "⏳ ancora aperta")
     else:
         esito = ESITI.get(r["esito"], r["esito"])
         if r.get("r") is not None:

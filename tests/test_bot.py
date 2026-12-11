@@ -377,3 +377,19 @@ def test_confronta_utili():
     # data passata o assente: nessun avviso
     assert nf.confronta_utili("AVGO", date(2026, 12, 9), ["orb_avgo"], oggi) is None
     assert nf.confronta_utili("AVGO", None, ["orb_avgo"], oggi) is None
+
+
+def test_messaggio_di_avvio_dal_catalogo(monkeypatch):
+    """Elenco generato da strategie_config: niente spente o solo registro tra le attive."""
+    import notifier
+    from strategie_config import STRATEGIE
+    testi = []
+    monkeypatch.setattr(notifier, "_send", lambda t: testi.append(t) or True)
+    notifier.send_startup_message(["orb_ant", "pullback_avgo"], "", ["orb_cat"])
+    t = testi[0]
+    attive, resto = t.split("👻")
+    assert f"<b>Strategie attive ({len(STRATEGIE) - 3}):</b>" in attive
+    assert "• VWAP Reversal Oro · 15min · ordine limite · backtest +0,82R a trade su 8 (pochi)" in attive
+    assert "Anthropic" not in attive and "ORB CAT" not in attive and "Ritracciamento AVGO" not in attive
+    assert "Solo registro</b> (nessun segnale, solo nel resoconto): ORB CAT" in resto
+    assert "⏸ <b>Spente:</b> ORB Anthropic PBC, Ritracciamento AVGO" in resto

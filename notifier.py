@@ -5,6 +5,8 @@ from datetime import timedelta
 from datetime import datetime, time
 import pytz
 
+from strategie_config import STRATEGIE, R_ATTESO
+
 logger       = logging.getLogger(__name__)
 ROME_TZ      = pytz.timezone("Europe/Rome")
 ET_TZ        = pytz.timezone("America/New_York")
@@ -280,32 +282,39 @@ def send_pullback(m: dict) -> bool:
     return _send(msg)
 
 
-def send_startup_message(spente=None, nota_stato="", ombra=None):
-    now = datetime.now(ROME_TZ).strftime("%d/%m/%Y %H:%M")
-    riga_spente = f"⏸ <b>Spente:</b> {', '.join(spente)}\n" if spente else ""
-    riga_spente += (f"👻 <b>Solo registro</b> (nessun segnale, solo nel resoconto): {', '.join(ombra)}\n"
-                    if ombra else "")
-    riga_stato = f"{nota_stato}\n" if nota_stato else ""
-    msg = (
-        f"🤖 <b>Trading Bot — Avviato</b>\n"
-        f"━━━━━━━━━━━━━━━━━━━━\n"
-        f"<b>Strategie attive:</b>\n"
-        f"1️⃣ VWAP Reversal Oro 15min (backtest: non dimostrata)\n"
-        f"2️⃣ London Sweep Oro 08-10 (backtest: in perdita)\n"
-        f"3️⃣ ORB S&amp;P500 15min (backtest: positivo ma su 60 giorni)\n"
-        f"4️⃣ Kumo Rider Oro 4H swing (backtest: in perdita)\n"
-        f"5️⃣ Kumo Rider Nasdaq 1H swing (backtest: in perdita)\n"
-        f"6️⃣ ORB Anthropic PBC (ANT) 15min (sperimentale, senza backtest)\n"
-        f"7️⃣ ORB Caterpillar CAT 15min (non validata)\n"
-        f"8️⃣ ORB Broadcom AVGO 15min (non validata)\n"
-        f"9️⃣ Ritracciamento S&amp;P500 giornaliero (solo long, demo)\n"
-        f"🔟 Ritracciamento Broadcom AVGO giornaliero (solo long, demo)\n"
-        f"{riga_spente}"
-        f"{riga_stato}"
-        f"━━━━━━━━━━━━━━━━━━━━\n"
-        f"⚠️ Max 1.5% per trade | Max 4% totale\n"
-        f"📅 Controlla ForexFactory ogni mattina\n"
-        f"🕐 {now}"
-    )
-    return _send(msg)
+def _riga_strategia(chiave: str) -> str:
+    st = STRATEGIE[chiave]
+    riga = f"• {st.nome}" + (f" · {st.descrizione}" if st.descrizione else "")
+    if chiave in R_ATTESO:
+        r, n = R_ATTESO[chiave]
+        riga += f" · backtest {r:+.2f}R a trade su {n}".replace(".", ",").replace("-", "−")
+        if n < 30:
+            riga += " (pochi)"
+    else:
+        riga += " · senza backtest"
+    return riga
 
+
+def send_startup_message(spente=None, nota_stato="", ombra=None):
+    """Elenco generato da strategie_config: attive con il risultato atteso dal backtest
+    (R medio a trade al netto dei costi), poi solo registro e spente."""
+    now = datetime.now(ROME_TZ).strftime("%d/%m/%Y %H:%M")
+    spente, ombra = set(spente or []), set(ombra or [])
+    attive = [k for k in STRATEGIE if k not in spente and k not in ombra]
+    def nomi(chiavi):                      # nell'ordine del catalogo; chiavi ignote in coda
+        return ", ".join([STRATEGIE[k].nome for k in STRATEGIE if k in chiavi]
+                         + sorted(k for k in chiavi if k not in STRATEGIE))
+    righe = ["🤖 <b>Trading Bot — Avviato</b>", "━━━━━━━━━━━━━━━━━━━━",
+             f"<b>Strategie attive ({len(attive)}):</b>"]
+    righe += [_riga_strategia(k) for k in attive] or ["nessuna"]
+    if ombra:
+        righe.append(f"👻 <b>Solo registro</b> (nessun segnale, solo nel resoconto): {nomi(ombra)}")
+    if spente:
+        righe.append(f"⏸ <b>Spente:</b> {nomi(spente)}")
+    if nota_stato:
+        righe.append(nota_stato)
+    righe += ["━━━━━━━━━━━━━━━━━━━━",
+              "ℹ️ Backtest: R medio a trade al netto dei costi; «pochi» = meno di 30 trade, solo indicativo",
+              "⚠️ Max 1.5% per trade | Max 4% totale",
+              f"🕐 {now}"]
+    return _send("\n".join(righe))

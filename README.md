@@ -98,9 +98,9 @@ La percentuale di rischio la decidi tu: il bot non conosce il tuo capitale. Rego
 | Quando | Messaggio |
 |---|---|
 | Lun–ven 07:50 | **Buongiorno**: da quanto gira il bot, agenda del giorno (notizie, orari di Wall Street, utili), segnali di ieri con l'esito, posizioni teoriche aperte, errori. **Se non arriva, il bot è fermo**: controlla Railway |
-| Sabato 10:07 | **Resoconto**: per ogni strategia, segnali, vinti/persi, R totale, PF, R atteso dal backtest sugli stessi trade, slittamento e ritardo medio; ritardo dei dati Yahoo per strumento |
+| Sabato 10:07 | **Resoconto**: per ogni strategia, segnali, vinti/persi, R totale, PF, R atteso dal backtest sugli stessi trade, ordini limite non eseguiti (VWAP Oro), slittamento e ritardo medio; ritardo dei dati Yahoo per strumento |
 | Quando serve | **Avvisi**: strategia in errore per 3 controlli di fila; Yahoo senza dati da 45 minuti o con dati fermi da 2 ore di mercato aperto; calendario notizie in scadenza entro 60 giorni; date degli utili diverse da Yahoo (controllo del lunedì alle 09:15). Arriva anche un messaggio quando il problema si risolve |
-| A ogni avvio | Strategie spente e in solo registro, stato della memoria |
+| A ogni avvio | Strategie attive con il risultato atteso dal backtest, spente e in solo registro, stato della memoria |
 
 Se lo scheduler resta fermo per 20 minuti, il bot si riavvia da solo e il controllo di salute di Railway risponde `503`.
 
