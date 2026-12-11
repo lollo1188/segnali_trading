@@ -99,7 +99,8 @@ def test_messaggio_mostra_il_rischio(bot, monkeypatch):
     notifier.send_telegram(sig)
     assert "Già aperti" in testi[0]
     assert "🔴 <b>SHORT</b>" not in testi[0] and "🟢 <b>LONG</b> · <b>ORB S&amp;P500</b>" in testi[0]
-    assert "🛑 STOP" in testi[0] and "✅ TARGET" in testi[0] and "<pre>" in testi[0]
+    assert "🛑 <b>STOP</b>  <code>-1.00</code> → <code>99.00</code>" in testi[0]
+    assert "✅ <b>TARGET</b>  <code>+2.50</code> → <code>102.50</code>" in testi[0]
 
 
 def test_messaggio_compatto(monkeypatch):
@@ -112,9 +113,9 @@ def test_messaggio_compatto(monkeypatch):
                             "rr": "1:2.5", "chiudi_entro": "18:45", "prezzo_attuale": "100.60",
                             "note": "Breakout OR high 99.50 | Sopra VWAP | Chiudi entro 18:45"})
     t = testi[0]
-    import re
-    assert re.search(r"🛑 STOP +98\.00  -2\.00", t) and "TP1" not in t and "pareggio" not in t
-    assert re.search(r"✅ TARGET +105\.00  \+5\.00", t)
+    assert "▶️ <b>ENTRA</b>  <code>100.00</code>" in t and "TP1" not in t and "pareggio" not in t
+    assert "🛑 <b>STOP</b>  <code>-2.00</code> → <code>98.00</code>" in t
+    assert "✅ <b>TARGET</b>  <code>+5.00</code> → <code>105.00</code>" in t
     assert "R:R 1:2.5 · chiudi entro le 18:45" in t
     assert "📝 Breakout OR high 99.50 · Sopra VWAP\n" in t                 # chiusura non ripetuta
     assert "🔴 Ora <code>100.60</code>" in t and "30% del rischio contro di te" in t   # 0,60/2 = 30%: forte
@@ -123,8 +124,51 @@ def test_messaggio_compatto(monkeypatch):
                             "timeframe": "15min", "direzione": "SHORT", "entry": "3650.00", "sl": "3661.60",
                             "tp": "3628.80", "rr": "~1.8:1", "prezzo_attuale": "3700.00", "note": ""})
     t = testi[1]
-    assert "🔴 <b>SHORT</b>" in t and "Usa le distanze dal tuo ingresso: stop +11.60 · target -21.20" in t
+    assert "🔴 <b>SHORT</b>" in t and "usa le <b>distanze</b>" in t
+    assert "🛑 <b>STOP</b>  <code>+11.60</code>" in t and "✅ <b>TARGET</b>  <code>-21.20</code>" in t
     assert "⛔ <b>NON ENTRARE</b>" in t and "📝" not in t
+
+
+def _vwap(direzione, entry, sl, tp, ora):
+    return {"strategia": "🟡 VWAP REVERSAL ORO", "asset": "Oro (future COMEX GC)", "prezzi_future": True,
+            "ordine": "limite", "timeframe": "15min", "direzione": direzione, "entry": entry, "sl": sl,
+            "tp": tp, "rr": "~1.8:1", "prezzo_attuale": ora, "note": ""}
+
+
+def test_vwap_oro_ordine_limite(monkeypatch):
+    """VWAP Oro: ordine limite valido 1 ora invece dell'entrata a mercato."""
+    import notifier
+    testi = []
+    monkeypatch.setattr(notifier, "_send", lambda t: testi.append(t) or True)
+    notifier.send_telegram(_vwap("LONG", "3650.00", "3638.40", "3671.20", "3653.50"))
+    t = testi[-1]
+    assert "📌 <b>Ordine LIMITE</b>" in t and "compra <code>3.50</code> sotto il prezzo che vedi ora" in t
+    assert "valido fino alle <b>" in t and "annullalo" in t
+    assert "<b>stop</b> <code>-11.60</code> · <b>target</b> <code>+21.20</code>" in t
+    assert "Entrando ora" not in t and "slittamento" not in t
+    notifier.send_telegram(_vwap("SHORT", "3650.00", "3661.60", "3628.80", "3655.00"))
+    assert "entra a mercato" in testi[-1] and "Ordine LIMITE" not in testi[-1]
+    notifier.send_telegram(_vwap("SHORT", "3650.00", "3661.60", "3628.80", "3645.00"))
+    assert "vendi <code>5.00</code> sopra" in testi[-1]
+    notifier.send_telegram(_vwap("LONG", "3650.00", "3638.40", "3671.20", "3672.00"))
+    assert "⛔ <b>NON ENTRARE</b>" in testi[-1] and "Ordine LIMITE" not in testi[-1]
+
+
+def test_html_rifiutato_si_invia_senza_formattazione(monkeypatch):
+    import notifier
+
+    class R:
+        def __init__(self, code, text=""):
+            self.status_code, self.text = code, text
+    inviati = []
+
+    def post(url, json, timeout):
+        inviati.append(json)
+        return R(400, "Bad Request: can't parse entities") if "parse_mode" in json else R(200)
+    monkeypatch.setattr(notifier, "TOKEN", "x"); monkeypatch.setattr(notifier, "CHAT_ID", "1")
+    monkeypatch.setattr(notifier.requests, "post", post)
+    assert notifier._send("<b>STOP</b> <code>-2.00</code> S&amp;P")
+    assert inviati[-1]["text"] == "STOP -2.00 S&P" and "parse_mode" not in inviati[-1]
 
 
 def _fermo(bot, ticker, ultima, ora):

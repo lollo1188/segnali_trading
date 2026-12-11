@@ -284,6 +284,7 @@ def check_vwap_reversal_gold() -> Optional[dict]:
             return None
         return {
             "strategia": "🟡 VWAP REVERSAL ORO",
+            "ordine": "limite",
             "asset": "Oro (future COMEX GC)",
             "prezzi_future": True,
             "timeframe": "15min",
@@ -306,6 +307,7 @@ def check_vwap_reversal_gold() -> Optional[dict]:
             return None
         return {
             "strategia": "🔴 VWAP REVERSAL ORO",
+            "ordine": "limite",
             "asset": "Oro (future COMEX GC)",
             "prezzi_future": True,
             "timeframe": "15min",

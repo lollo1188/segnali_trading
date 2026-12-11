@@ -1,6 +1,7 @@
 """NOTIFIER — Invio messaggi Telegram"""
 
-import os, logging, requests
+import os, re, html, logging, requests
+from datetime import timedelta
 from datetime import datetime, time
 import pytz
 
@@ -11,12 +12,21 @@ TOKEN        = os.environ.get("TELEGRAM_TOKEN", "")
 CHAT_ID      = os.environ.get("CHAT_ID", "")
 API          = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
 
+def _solo_testo(text: str) -> str:
+    """Il messaggio senza formattazione HTML (per il secondo tentativo)."""
+    return html.unescape(re.sub(r"<[^>]+>", "", text))
+
+
 def _send(text: str) -> bool:
     if not TOKEN or not CHAT_ID:
         logger.error("TELEGRAM_TOKEN o CHAT_ID mancanti")
         return False
     try:
         r = requests.post(API, json={"chat_id": CHAT_ID, "text": text, "parse_mode": "HTML"}, timeout=10)
+        if r.status_code == 400 and "entities" in r.text:
+            # formattazione rifiutata da Telegram: meglio un messaggio semplice che nessun messaggio
+            logger.error(f"Telegram ha rifiutato l'HTML ({r.text[:200]}): invio senza formattazione")
+            r = requests.post(API, json={"chat_id": CHAT_ID, "text": _solo_testo(text)}, timeout=10)
         if r.status_code != 200:
             logger.error(f"Telegram HTTP {r.status_code}: {r.text[:300]}")
             return False
@@ -33,6 +43,16 @@ def _num(x: float) -> str:
     return f"{x:.2f}"
 
 
+def _px(x: float) -> str:
+    """Prezzo in evidenza: monospazio colorato nell'app, si copia con un tocco."""
+    return f"<code>{x:.2f}</code>"
+
+
+def _dist(x: float) -> str:
+    """Distanza dall'ingresso, col segno, in evidenza come i prezzi."""
+    return f"<code>{x:+.2f}</code>"
+
+
 def _livelli(signal: dict):
     """(entry, sl, tp, is_long) dal segnale, o None se mancano dati."""
     try:
@@ -43,26 +63,34 @@ def _livelli(signal: dict):
 
 
 def _blocco_livelli(signal: dict) -> str:
-    """Riquadro con entrata, stop e target ben allineati: livello e distanza dall'entrata."""
+    """Entrata, poi stop e target: prima la distanza dall'ingresso (vale anche coi prezzi di
+    Revolut), poi il livello. Etichette in grassetto, numeri in evidenza."""
     lv = _livelli(signal)
     if lv is None:
         return ""
     entry, sl, tp, _ = lv
-    righe = [f"▶️ ENTRA   {_num(entry):>10}",
-             f"🛑 STOP    {_num(sl):>10}  {sl - entry:+.2f}",
-             f"✅ TARGET  {_num(tp):>10}  {tp - entry:+.2f}"]
-    return "<pre>" + "\n".join(righe) + "</pre>\n"
+    return (f"▶️ <b>ENTRA</b>  {_px(entry)}\n"
+            f"🛑 <b>STOP</b>  {_dist(sl - entry)} → {_px(sl)}\n"
+            f"✅ <b>TARGET</b>  {_dist(tp - entry)} → {_px(tp)}\n")
+
+
+def _scaduto(px: float, sl: float, tp: float, is_long: bool) -> bool:
+    return (px <= sl or px >= tp) if is_long else (px >= sl or px <= tp)
+
+
+def _prezzo_attuale(signal: dict):
+    try:
+        return float(signal["prezzo_attuale"])
+    except (KeyError, TypeError, ValueError):
+        return None
 
 
 def _blocco_slittamento(signal: dict) -> str:
     """Prezzo al momento dell'invio rispetto all'entrata, in una o due righe.
     Serve 'prezzo_attuale' nel segnale; se manca, il blocco viene omesso."""
     lv = _livelli(signal)
-    try:
-        px = float(signal["prezzo_attuale"])
-    except (KeyError, TypeError, ValueError):
-        return ""
-    if lv is None:
+    px = _prezzo_attuale(signal)
+    if lv is None or px is None:
         return ""
     entry, sl, tp, is_long = lv
     rischio = abs(entry - sl)
@@ -71,11 +99,11 @@ def _blocco_slittamento(signal: dict) -> str:
     slip = px - entry                          # + = prezzo salito
     adverso = slip if is_long else -slip       # + = entrata peggiore di quella del segnale
     perc = adverso / rischio * 100             # slittamento in % del rischio
-    scaduto = (px <= sl or px >= tp) if is_long else (px >= sl or px <= tp)
+    scaduto = _scaduto(px, sl, tp, is_long)
     rischio_ora = abs(px - sl)
     rr_ora = abs(tp - px) / rischio_ora if rischio_ora > 0 else 0.0
     if scaduto or rr_ora < 1.0:
-        return (f"⛔ <b>NON ENTRARE</b>: prezzo ora <code>{_num(px)}</code>, "
+        return (f"⛔ <b>NON ENTRARE</b>: prezzo ora {_px(px)}, "
                 + ("stop o target già superati" if scaduto else f"R:R entrando ora 1:{rr_ora:.1f}") + "\n")
     if perc > 25:
         icona, giudizio = "🔴", "forte, meglio aspettare"
@@ -84,13 +112,38 @@ def _blocco_slittamento(signal: dict) -> str:
     else:
         icona, giudizio = "🟢", "trascurabile"
     lato = "contro di te" if adverso > 0 else "a tuo favore"
-    riga = (f"{icona} Ora <code>{_num(px)}</code> ({slip:+.2f}, {abs(perc):.0f}% del rischio {lato}): "
+    riga = (f"{icona} Ora {_px(px)} ({slip:+.2f}, {abs(perc):.0f}% del rischio {lato}): "
             f"slittamento {giudizio} · R:R ora 1:{rr_ora:.1f}\n")
     if perc > 10:                              # livelli ricalcolati solo se servono davvero
-        nuovi = [f"stop <code>{_num(px + sl - entry)}</code>",
-                 f"target <code>{_num(px + tp - entry)}</code>"]
-        riga += f"↪️ Entrando ora: {' · '.join(nuovi)}\n"
+        riga += f"↪️ Entrando ora: stop {_px(px + sl - entry)} · target {_px(px + tp - entry)}\n"
     return riga
+
+
+def _blocco_limite(signal: dict, adesso: datetime) -> str:
+    """Ordine limite al prezzo del segnale invece dell'entrata a mercato (VWAP Oro: nel
+    backtest a mercato si perde il vantaggio). Revolut accetta stop e target solo dopo
+    l'esecuzione, quindi si danno come distanze dal prezzo eseguito."""
+    lv = _livelli(signal)
+    if lv is None:
+        return ""
+    entry, sl, tp, is_long = lv
+    px = _prezzo_attuale(signal)
+    if px is not None and _scaduto(px, sl, tp, is_long):
+        return f"⛔ <b>NON ENTRARE</b>: prezzo ora {_px(px)}, stop o target già superati\n"
+    verbo, lato = ("compra", "sotto") if is_long else ("vendi", "sopra")
+    dopo = (f"Appena eseguito imposta, dal prezzo di esecuzione: "
+            f"<b>stop</b> {_dist(sl - entry)} · <b>target</b> {_dist(tp - entry)}\n")
+    if px is not None:
+        scarto = (px - entry) if is_long else (entry - px)   # quanto il prezzo si è allontanato
+        if scarto <= 0:
+            return (f"🟢 Ora {_px(px)}: prezzo pari o migliore dell'ingresso, <b>entra a mercato</b>\n"
+                    + dopo)
+        quanto = f"{_px(scarto)} {lato} il prezzo che vedi ora su Revolut"
+    else:
+        quanto = "al prezzo dell'ingresso"
+    valido = (adesso + timedelta(minutes=signal.get("limite_minuti", 60))).strftime("%H:%M")
+    return (f"📌 <b>Ordine LIMITE</b>, non a mercato: {verbo} {quanto}, "
+            f"valido fino alle <b>{valido}</b>. Se non viene eseguito, annullalo\n" + dopo)
 
 
 def _nota_breve(nota: str) -> str:
@@ -101,7 +154,8 @@ def _nota_breve(nota: str) -> str:
 
 
 def send_telegram(signal: dict) -> bool:
-    now = datetime.now(ROME_TZ).strftime("%d/%m %H:%M")
+    adesso = datetime.now(ROME_TZ)
+    now = adesso.strftime("%d/%m %H:%M")
     lv = _livelli(signal)
     is_long = signal.get("direzione") == "LONG"
     tf = signal.get("timeframe", "")
@@ -123,9 +177,8 @@ def send_telegram(signal: dict) -> bool:
 
     avviso_oro = ""
     if signal.get("prezzi_future") and lv is not None:
-        entry, sl, tp, _ = lv
-        avviso_oro = (f"⚠️ <b>Oro: prezzi del future</b>, non di Revolut. Usa le distanze dal tuo "
-                      f"ingresso: stop {sl - entry:+.2f} · target {tp - entry:+.2f}\n")
+        avviso_oro = ("⚠️ <b>Oro: prezzi del future</b>, non di Revolut: usa le <b>distanze</b> "
+                      "dal tuo prezzo d'ingresso\n")
 
     nota = _nota_breve(signal.get("note", ""))
     msg = (
@@ -135,7 +188,7 @@ def send_telegram(signal: dict) -> bool:
         f"{' · '.join(gestione)}\n"
         f"{avviso_oro}"
         f"\n"
-        f"{_blocco_slittamento(signal)}"
+        f"{_blocco_limite(signal, adesso) if signal.get('ordine') == 'limite' else _blocco_slittamento(signal)}"
         f"{signal.get('rischio_aperti', '')}"
         + (f"📝 {nota}\n" if nota else "")
         + f"<i>Rischio max 1,5% · prezzi Yahoo: confronta con Revolut · {now}</i>"
@@ -165,11 +218,11 @@ def send_pullback(m: dict) -> bool:
             f"RSI(2) <b>{m['rsi2']:.1f}</b> (soglia 10) | chiusura <code>{m['close']:.2f}</code> "
             f"sopra la media a 200 giorni (<code>{m['sma200']:.2f}</code>)\n\n"
             f"➡️ <b>ENTRA LONG all'apertura USA del {_fmt_d(m['ingresso'])}</b> ({_apertura_usa_it(m['ingresso'])} italiane)\n"
-            f"🛑 Stop: prezzo d'ingresso − <code>{m['stop_dist']:.2f}</code> (3×ATR). "
-            f"Con ingresso a {m['close']:.2f} sarebbe ≈ <code>{m['close'] - m['stop_dist']:.2f}</code>\n"
-            f"🎯 Uscita: quando la chiusura supera la media a 5 giorni (ora <code>{m['sma5']:.2f}</code>), "
+            f"🛑 <b>STOP</b>  <code>-{m['stop_dist']:.2f}</code> dal prezzo d'ingresso (3×ATR). "
+            f"Con ingresso a <code>{m['close']:.2f}</code> sarebbe ≈ <code>{m['close'] - m['stop_dist']:.2f}</code>\n"
+            f"🎯 <b>USCITA</b>: quando la chiusura supera la media a 5 giorni (ora <code>{m['sma5']:.2f}</code>), "
             f"si vende all'apertura del giorno dopo. Massimo 10 giorni.\n"
-            f"📏 Size = (capitale × % rischio) / {m['stop_dist']:.2f}\n"
+            f"📏 Size = (capitale × % rischio) / <code>{m['stop_dist']:.2f}</code>\n"
             f"{riga_ev}"
             f"{m.get('rischio_aperti', '')}"
             f"━━━━━━━━━━━━━━━━━━━━\n"
@@ -180,7 +233,7 @@ def send_pullback(m: dict) -> bool:
     elif tipo == "MANTIENI":
         msg = (
             f"📉 <b>{nome} — posizione teorica, giorno {m['giorni']} di 10</b>\n"
-            f"Ingresso teorico <code>{m['entry']:.2f}</code> | stop teorico <code>{m['stop']:.2f}</code>\n"
+            f"<b>Ingresso</b> teorico <code>{m['entry']:.2f}</code> · <b>stop</b> teorico <code>{m['stop']:.2f}</code>\n"
             f"Chiusura {_fmt_d(m['data'])} <code>{m['close']:.2f}</code> ≤ media 5gg <code>{m['sma5']:.2f}</code> → <b>mantieni</b>\n"
             f"ℹ️ Se hai davvero aperto il CFD, tieni lo stop."
         )
@@ -192,7 +245,7 @@ def send_pullback(m: dict) -> bool:
         msg = (
             f"✅ <b>{nome} — ESCI {quando}</b>\n"
             f"Chiusura {_fmt_d(m['data'])}: {perche}. Giorno {m['giorni']}.\n"
-            f"Ingresso teorico <code>{m['entry']:.2f}</code>.\n"
+            f"<b>Ingresso</b> teorico <code>{m['entry']:.2f}</code>.\n"
             f"ℹ️ Posizione teorica chiusa: aspetta il prossimo segnale."
         )
     elif tipo == "STOP":
