@@ -11,6 +11,7 @@ python3 verifica_backtest.py      # controlla che bot e backtest diano gli stess
 python3 backtest.py r_attesi      # R medio a trade per il resoconto del sabato (da copiare in strategie_config.R_ATTESO)
 python3 backtest.py tp1           # metà al TP1 e stop a pareggio (come nei messaggi) contro solo stop e target
 python3 backtest.py limite        # ordine limite al prezzo del segnale contro entrata a mercato (candele da 5 minuti)
+python3 backtest_azioni.py scarica && python3 backtest_azioni.py   # ORB e ritracciamento su tutte le azioni dell'elenco Revolut
 COSTI_X=2 python3 backtest.py orb # stress test: spread moltiplicati per 2
 
 python3 backtest_sperimentale.py      # 4 strategie storiche, non nel bot (Surfista, Pendolo, Rompighiaccio, Barile Caldo)
@@ -56,6 +57,19 @@ Passa solo il **Ritracciamento Nasdaq 100**. Non passano:
 - ORB Russell 2000: PF 1,36 su 65 trade, ma 0,96 nella prima metà. I volumi sono quelli di IWM, perché Yahoo non li dà per `^RUT`;
 - Ritracciamento US 30 (PF 1,15 e 1,13) e Russell 2000 (0,90 e 1,07);
 - VWAP Reversal su argento e platino, Kumo 4H su argento, platino, WTI, Brent e Treasury 10 anni: 6–17 trade ciascuno, troppo pochi.
+
+## Tutte le azioni dell'elenco Revolut (`backtest_azioni.py`)
+
+Una strategia provata su una o due azioni scelte perché conosciute (AVGO, CAT) rischia di premiare il titolo e non la strategia. `backtest_azioni.py` applica le regole del bot a **tutte le 3.312 azioni** dell'elenco CFD Revolut e giudica l'insieme, con criteri fissati prima dei risultati (nell'intestazione dello script). Contano le 1.745 azioni liquide (almeno 20 milioni $ scambiati al giorno). Al 11/12/2026:
+
+| Strategia | Trade | PF | R medio a trade | PF metà 1 / 2 | Spread doppio | Azioni positive | Esito |
+|---|---|---|---|---|---|---|---|
+| ORB azioni (60 giorni, 15 min) | 81.685 | 0,94 | −0,02 | 0,85 / 1,05 | 0,86 | 44% | non passa |
+| Ritracciamento azioni (tutta la storia) | 485.205 | 1,07 | +0,01 | 1,06 / 1,07 (prima e dal 2016) | 1,03 | 64% | non passa |
+
+- **ORB:** sulle azioni in generale perde un po' dopo i costi. Il pareggio di CAT e AVGO è in linea: oscillazioni casuali attorno allo zero.
+- **Ritracciamento:** un vantaggio c'è ed è stabile nel tempo, ma è troppo piccolo (+0,01R a trade, contro +0,06R sull'indice S&P 500). Ed è sovrastimato: l'elenco contiene solo le società quotate oggi, quelle fallite mancano. Il +0,06R di AVGO è tra i risultati migliori del gruppo, scelto col senno di poi.
+- Dati: Yahoo ha alcune candele sbagliate e prezzi aggiustati quasi a zero nei dati vecchi; esclusi i trade con |R| > 20 o ingresso sotto 1 $ (131 su 808.000).
 
 ## Bot e backtest coincidono
 
