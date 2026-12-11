@@ -21,6 +21,10 @@ sui titoli poco scambiati lo spread reale è molto più alto di quello stimato):
  3. PF > 1 in entrambe le metà: ORB primo e secondo mese; ritracciamento prima e dal 2016;
  4. PF > 1,1 con spread doppio;
  5. più della metà delle azioni con almeno 5 trade ha R medio > 0.
+Qualità dei dati (aggiunta dopo la prima esecuzione, uguale per tutti, prima di guardare i
+risultati filtrati): Yahoo ha candele sbagliate e prezzi aggiustati quasi a zero nei dati
+vecchi, che producevano trade da ±100.000R. Esclusi i trade con |R| > 20 (impossibili con
+stop a 3×ATR e massimo 10 giorni; nell'ORB il massimo è +2,5R) e con ingresso sotto 1 $.
 Informazioni in più, non criteri: tutte le azioni (anche poco liquide) e, per l'ORB,
 senza i giorni con apertura oltre ±4% dalla chiusura precedente (approssima i giorni
 degli utili, che il bot esclude ma che qui non sono noti).
@@ -50,6 +54,8 @@ CARTELLA = os.environ.get("CACHE_AZIONI", "cache_azioni")
 SPREAD_AZ = SPREAD["azioni"]
 LIQUIDITA_MIN = 20e6
 GAP_UTILI = 0.04
+R_MAX_PLAUSIBILE = 20
+PREZZO_MIN = 1.0
 TAGLIO_PULLBACK = pd.Timestamp("2016-01-01")
 
 
@@ -162,7 +168,10 @@ def trade_pullback(ticker, df1d):
         finanz = t["entry"] * FINANZIAMENTO_ANNUO * giorni / 365
         spread = t["entry"] * SPREAD_AZ
         lordo = t["exit"] - t["entry"]
-        out.append({"ticker": ticker, "data": t["entry_date"], "r": (lordo - spread - finanz) / rischio,
+        r = (lordo - spread - finanz) / rischio
+        if abs(r) > R_MAX_PLAUSIBILE or t["entry"] < PREZZO_MIN:     # dati sbagliati
+            continue
+        out.append({"ticker": ticker, "data": t["entry_date"], "r": r,
                     "r2": (lordo - 2 * spread - finanz) / rischio})
     return out
 
