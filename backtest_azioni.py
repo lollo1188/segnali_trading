@@ -33,9 +33,27 @@ degli utili, che il bot esclude ma che qui non sono noti).
 fallite o tolte dal listino mancano, quindi il ritracciamento (solo long, anni di storia)
 risulta più favorevole del vero. Sull'ORB (60 giorni) l'effetto è trascurabile.
 
+STRATEGIE DAGLI STUDI (aggiunte l'11/12/2026, regole e criteri fissati prima dei risultati;
+stessi 5 criteri, stesse azioni liquide, metà prima e dal 2016, solo dati giornalieri):
+ A. Deriva dopo gli utili (post-earnings announcement drift, Bernard e Thomas 1989; versione
+    col rendimento del giorno dell'annuncio, Brandt e altri 2008). Le date degli utili non
+    sono note: giorno "evento" = variazione chiusura su chiusura ≥ +5% (long) o ≤ −5% (short)
+    con volume ≥ 3 volte la media dei 50 giorni prima. Ingresso all'apertura del giorno dopo,
+    uscita alla chiusura del 20° giorno, stop a 3×ATR(14) (come il ritracciamento).
+ B. Massimi a 52 settimane (George e Hwang 2004). Chiusura al massimo delle ultime 252
+    sedute (prima volta in 20 sedute). Solo long. Ingresso all'apertura del giorno dopo,
+    uscita alla chiusura del 20° giorno, stop a 3×ATR(14). Nello studio si tiene 6 mesi:
+    con la commissione notturna dei CFD (≈6,8% l'anno) qui 20 giorni; 60 giorni solo come
+    informazione.
+Una posizione per titolo alla volta. Costi: spread azioni a ingresso+uscita e commissione
+notturna sui long; sugli short nessun costo né ricavo notturno (su Revolut ricevono circa
+tasso base − 3%, quasi zero). La distorsione di sopravvivenza favorisce i long e
+sfavorisce gli short.
+
 Uso:
   python3 backtest_azioni.py scarica      # scarica i dati in cache_azioni/ (ripetibile)
-  python3 backtest_azioni.py              # analisi sui dati scaricati
+  python3 backtest_azioni.py              # ORB e ritracciamento
+  python3 backtest_azioni.py studi        # deriva dopo gli utili e massimi a 52 settimane
 """
 import os
 import pickle
@@ -176,6 +194,104 @@ def trade_pullback(ticker, df1d):
     return out
 
 
+def _giornaliero(df1d):
+    if df1d is None or len(df1d) < 300 or "Volume" not in df1d:
+        return None
+    d = df1d.copy()
+    if getattr(d.index, "tz", None) is not None:
+        d.index = d.index.tz_localize(None)
+    d["atr"] = bt.atr_calc(d, 14)
+    return d
+
+
+def _esci(O, L, H, C, e, d, stop, giorni):
+    """Uscita da e (ingresso all'apertura): stop (anche in gap) o chiusura del giorno `giorni`."""
+    n = len(C)
+    for j in range(e, n):
+        if (O[j] - stop) * d <= 0:                       # apertura oltre lo stop
+            return j, O[j]
+        if ((L[j] if d == 1 else H[j]) - stop) * d <= 0:
+            return j, stop
+        if j - e + 1 >= giorni:
+            return j, C[j]
+    return None, None                                    # dati finiti: trade non concluso
+
+
+def _trade_eventi(ticker, d, eventi, giorni):
+    """eventi: lista di (indice del giorno del segnale, direzione). Una posizione alla volta."""
+    O, L, H, C, A = (d[c].values for c in ("Open", "Low", "High", "Close", "atr"))
+    date, out, libero = d.index, [], 0
+    for i, dirz in eventi:
+        e = i + 1
+        if e < libero or e >= len(C) or not A[i] > 0:
+            continue
+        entry = O[e]
+        stop = entry - dirz * 3 * A[i]
+        j, uscita = _esci(O, L, H, C, e, dirz, stop, giorni)
+        if j is None:
+            break
+        libero = j + 1
+        rischio = abs(entry - stop)
+        notti = (date[j] - date[e]).days
+        finanz = entry * FINANZIAMENTO_ANNUO * notti / 365 if dirz == 1 else 0.0
+        lordo = (uscita - entry) * dirz
+        r = (lordo - entry * SPREAD_AZ - finanz) / rischio
+        if abs(r) > R_MAX_PLAUSIBILE or entry < PREZZO_MIN:
+            continue
+        out.append({"ticker": ticker, "data": date[e], "dir": dirz, "r": r,
+                    "r2": (lordo - 2 * entry * SPREAD_AZ - finanz) / rischio})
+    return out
+
+
+def trade_deriva_utili(ticker, d, giorni=20):
+    if d is None:
+        return []
+    var = d["Close"].pct_change()
+    vol_media = d["Volume"].shift(1).rolling(50).mean()
+    forte = d["Volume"] >= 3 * vol_media
+    su, giu = (var >= 0.05) & forte, (var <= -0.05) & forte
+    pos = {k: n for n, k in enumerate(d.index)}
+    eventi = sorted([(pos[k], 1) for k in d.index[su]] + [(pos[k], -1) for k in d.index[giu]])
+    return _trade_eventi(ticker, d, eventi, giorni)
+
+
+def trade_massimi_52(ticker, d, giorni=20):
+    if d is None:
+        return []
+    massimo = d["Close"].shift(1).rolling(252).max()
+    nuovo = d["Close"] >= massimo
+    primo = nuovo & ~nuovo.shift(1).rolling(20, min_periods=1).max().fillna(0).astype(bool)
+    pos = {k: n for n, k in enumerate(d.index)}
+    return _trade_eventi(ticker, d, [(pos[k], 1) for k in d.index[primo]], giorni)
+
+
+def studi():
+    tutti = titoli()
+    liquidi = [t for t in tutti if liquidita(_leggi(t, "15m")) >= LIQUIDITA_MIN]
+    deriva, massimi, massimi60 = [], [], []
+    for i, t in enumerate(liquidi):
+        d = _giornaliero(_leggi(t, "1d"))
+        deriva += trade_deriva_utili(t, d)
+        massimi += trade_massimi_52(t, d)
+        massimi60 += trade_massimi_52(t, d, giorni=60)
+        if (i + 1) % 250 == 0:
+            print(f"  {i + 1}/{len(liquidi)} azioni analizzate", file=sys.stderr)
+    print(f"Azioni liquide: {len(liquidi)}. Criteri fissati prima dei risultati (intestazione del file).")
+    deriva, massimi, massimi60 = pd.DataFrame(deriva), pd.DataFrame(massimi), pd.DataFrame(massimi60)
+    giudizio(deriva, TAGLIO_PULLBACK, "A. DERIVA DOPO GLI UTILI (long e short, 20 giorni)")
+    if not deriva.empty:
+        info(deriva[deriva["dir"] == 1], "solo long")
+        info(deriva[deriva["dir"] == -1], "solo short")
+        info(deriva[deriva["data"] >= TAGLIO_PULLBACK], "dal 2016")
+    giudizio(massimi, TAGLIO_PULLBACK, "B. MASSIMI A 52 SETTIMANE (long, 20 giorni)")
+    info(massimi60, "tenendo 60 giorni")
+    if not massimi.empty:
+        info(massimi[massimi["data"] >= TAGLIO_PULLBACK], "dal 2016")
+    for nome, df in (("deriva", deriva), ("massimi", massimi)):
+        if not df.empty:
+            df.to_csv(os.path.join(CARTELLA, f"trade_{nome}.csv"), index=False)
+
+
 def pf(r):
     g, p = r[r > 0].sum(), -r[r <= 0].sum()
     return g / p if p > 0 else float("inf")
@@ -246,5 +362,7 @@ def analizza():
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "scarica":
         scarica()
+    elif len(sys.argv) > 1 and sys.argv[1] == "studi":
+        studi()
     else:
         analizza()
