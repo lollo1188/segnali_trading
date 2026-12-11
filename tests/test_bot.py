@@ -125,8 +125,15 @@ def test_messaggio_compatto(monkeypatch):
                             "tp": "3628.80", "rr": "~1.8:1", "prezzo_attuale": "3700.00", "note": ""})
     t = testi[1]
     assert "🔴 <b>SHORT</b>" in t and "usa le <b>distanze</b>" in t
-    assert "🛑 <b>STOP</b>  <code>+11.60</code>" in t and "✅ <b>TARGET</b>  <code>-21.20</code>" in t
-    assert "⛔ <b>NON ENTRARE</b>" in t and "📝" not in t
+    assert "🛑 <b>STOP</b>  <code>+11.60</code> dall'ingresso" in t and "✅ <b>TARGET</b>  <code>-21.20</code>" in t
+    assert "⛔ <b>NON ENTRARE</b>: prezzo ora <code>+50.00</code>" in t and "📝" not in t
+    assert "3650.00" not in t and "3661.60" not in t and "3700.00" not in t   # nessun prezzo del future
+    notifier.send_telegram({"strategia": "🟢 LONDON SWEEP ORO", "asset": "Oro (future COMEX GC)",
+                            "prezzi_future": True, "timeframe": "15min", "direzione": "LONG",
+                            "entry": "3650.00", "sl": "3640.00", "tp": "3670.00", "prezzo_attuale": "3652.00"})
+    t = testi[2]
+    assert "🟡 Ora <code>+2.00</code> dall'ingresso del segnale (20% del rischio contro di te)" in t
+    assert "Entrando ora" not in t and "3650" not in t and "3652" not in t
 
 
 def _vwap(direzione, entry, sl, tp, ora):
@@ -147,7 +154,7 @@ def test_vwap_oro_ordine_limite(monkeypatch):
     assert "<b>stop</b> <code>-11.60</code> · <b>target</b> <code>+21.20</code>" in t
     assert "Entrando ora" not in t and "slittamento" not in t
     notifier.send_telegram(_vwap("SHORT", "3650.00", "3661.60", "3628.80", "3655.00"))
-    assert "entra a mercato" in testi[-1] and "Ordine LIMITE" not in testi[-1]
+    assert "entra a mercato" in testi[-1] and "Ordine LIMITE" not in testi[-1] and "3655" not in testi[-1]
     notifier.send_telegram(_vwap("SHORT", "3650.00", "3661.60", "3628.80", "3645.00"))
     assert "vendi <code>5.00</code> sopra" in testi[-1]
     notifier.send_telegram(_vwap("LONG", "3650.00", "3638.40", "3671.20", "3672.00"))

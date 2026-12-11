@@ -69,6 +69,10 @@ def _blocco_livelli(signal: dict) -> str:
     if lv is None:
         return ""
     entry, sl, tp, _ = lv
+    if signal.get("prezzi_future"):            # oro: i livelli del future su Revolut non valgono
+        return (f"▶️ <b>ENTRA</b> al tuo prezzo su Revolut\n"
+                f"🛑 <b>STOP</b>  {_dist(sl - entry)} dall'ingresso\n"
+                f"✅ <b>TARGET</b>  {_dist(tp - entry)} dall'ingresso\n")
     return (f"▶️ <b>ENTRA</b>  {_px(entry)}\n"
             f"🛑 <b>STOP</b>  {_dist(sl - entry)} → {_px(sl)}\n"
             f"✅ <b>TARGET</b>  {_dist(tp - entry)} → {_px(tp)}\n")
@@ -83,6 +87,13 @@ def _prezzo_attuale(signal: dict):
         return float(signal["prezzo_attuale"])
     except (KeyError, TypeError, ValueError):
         return None
+
+
+def _ora(signal: dict, px: float, entry: float) -> str:
+    """Prezzo attuale; per l'oro (future) solo lo scarto dall'ingresso del segnale."""
+    if signal.get("prezzi_future"):
+        return f"{_dist(px - entry)} dall'ingresso del segnale"
+    return _px(px)
 
 
 def _blocco_slittamento(signal: dict) -> str:
@@ -103,7 +114,7 @@ def _blocco_slittamento(signal: dict) -> str:
     rischio_ora = abs(px - sl)
     rr_ora = abs(tp - px) / rischio_ora if rischio_ora > 0 else 0.0
     if scaduto or rr_ora < 1.0:
-        return (f"⛔ <b>NON ENTRARE</b>: prezzo ora {_px(px)}, "
+        return (f"⛔ <b>NON ENTRARE</b>: prezzo ora {_ora(signal, px, entry)}, "
                 + ("stop o target già superati" if scaduto else f"R:R entrando ora 1:{rr_ora:.1f}") + "\n")
     if perc > 25:
         icona, giudizio = "🔴", "forte, meglio aspettare"
@@ -112,9 +123,11 @@ def _blocco_slittamento(signal: dict) -> str:
     else:
         icona, giudizio = "🟢", "trascurabile"
     lato = "contro di te" if adverso > 0 else "a tuo favore"
-    riga = (f"{icona} Ora {_px(px)} ({slip:+.2f}, {abs(perc):.0f}% del rischio {lato}): "
+    quanto = (f"{_dist(slip)} dall'ingresso del segnale ({abs(perc):.0f}%" if signal.get("prezzi_future")
+              else f"{_px(px)} ({slip:+.2f}, {abs(perc):.0f}%")
+    riga = (f"{icona} Ora {quanto} del rischio {lato}): "
             f"slittamento {giudizio} · R:R ora 1:{rr_ora:.1f}\n")
-    if perc > 10:                              # livelli ricalcolati solo se servono davvero
+    if perc > 10 and not signal.get("prezzi_future"):   # livelli ricalcolati solo se servono davvero
         riga += f"↪️ Entrando ora: stop {_px(px + sl - entry)} · target {_px(px + tp - entry)}\n"
     return riga
 
@@ -129,14 +142,14 @@ def _blocco_limite(signal: dict, adesso: datetime) -> str:
     entry, sl, tp, is_long = lv
     px = _prezzo_attuale(signal)
     if px is not None and _scaduto(px, sl, tp, is_long):
-        return f"⛔ <b>NON ENTRARE</b>: prezzo ora {_px(px)}, stop o target già superati\n"
+        return f"⛔ <b>NON ENTRARE</b>: prezzo ora {_ora(signal, px, entry)}, stop o target già superati\n"
     verbo, lato = ("compra", "sotto") if is_long else ("vendi", "sopra")
     dopo = (f"Appena eseguito imposta, dal prezzo di esecuzione: "
             f"<b>stop</b> {_dist(sl - entry)} · <b>target</b> {_dist(tp - entry)}\n")
     if px is not None:
         scarto = (px - entry) if is_long else (entry - px)   # quanto il prezzo si è allontanato
         if scarto <= 0:
-            return (f"🟢 Ora {_px(px)}: prezzo pari o migliore dell'ingresso, <b>entra a mercato</b>\n"
+            return (f"🟢 Ora {_ora(signal, px, entry)}: prezzo pari o migliore, <b>entra a mercato</b>\n"
                     + dopo)
         quanto = f"{_px(scarto)} {lato} il prezzo che vedi ora su Revolut"
     else:

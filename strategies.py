@@ -397,7 +397,7 @@ def check_london_sweep_gold() -> Optional[dict]:
         "rr": f"1:{(tp-entry)/risk:.1f}",
         "candela": candle_label(curr.name, 15),
         "candela_fine": chiusura_candela(curr.name, 15),
-        "note": f"Sweep ${sweep_depth:.2f} sotto range asiatico | Reclaim | TP1=50% a {fmt(tp)} | Trailing $4 dopo TP1"
+        "note": f"Sweep ${sweep_depth:.2f} sotto range asiatico | Reclaim | Al target chiudi metà, sul resto stop mobile a $4"
     }
 
 
