@@ -118,6 +118,7 @@ Su Revolut take profit e stop loss si impostano solo dopo l'esecuzione dell'ordi
 
 - **ORB:** entra a mercato. Il limite viene eseguito soprattutto quando il breakout fallisce e il prezzo torna indietro, quindi peggiora il risultato.
 - **VWAP Oro:** con 15 minuti di ritardo l'entrata a mercato perde quasi tutto il vantaggio; un limite al prezzo del segnale valido circa un'ora lo conserva. Su 11 segnali però è solo un'indicazione.
+- Dall'11/12/2026 il messaggio del VWAP Oro indica un ordine limite valido 1 ora, e il registro conta solo i trade eseguiti. Per questo in `R_ATTESO` il VWAP Oro usa la riga "limite 1h": +0,73 R a trade su 9 eseguiti (11 segnali). `python3 backtest.py r_attesi` lo calcola già così.
 
 ## Limiti
 

@@ -82,7 +82,7 @@ OMBRA_PREDEFINITE = {"pullback_nasdaq"}      # dal 9/12/2026: unico candidato di
 # Le strategie intraday hanno solo ~60 giorni di dati: con pochi trade il valore è indicativo.
 # python3 backtest.py r_attesi — 10/12/2026
 R_ATTESO = {   # strategia: (R medio a trade al netto dei costi, trade nel backtest)
-    "vwap_gold": (0.82, 8),
+    "vwap_gold": (0.73, 9),         # 11/12/2026: ordine limite 1h, solo trade eseguiti (come il registro)
     "london_sweep": (-0.12, 7),
     "orb_sp500": (0.16, 59),
     "kumo_gold_4h": (-0.12, 10),

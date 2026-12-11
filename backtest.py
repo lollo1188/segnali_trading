@@ -897,54 +897,70 @@ def _segnali_di(fn):
     return [] if sdf is None else list(sdf[["ts", "direction", "entry", "sl", "tp"]].itertuples(index=False))
 
 
+MODI_LIMITE = [("mercato", "apertura"), ("limite 15m", ("limite", 3)), ("limite 30m", ("limite", 6)),
+               ("limite 1h", ("limite", 12)), ("limite sessione", ("limite", None))]
+# nome, backtest, ticker, costo, minuti di attesa, fine sessione (ora italiana o ET)
+STRATEGIE_LIMITE = {
+    "ORB S&P500": (backtest_orb_sp500, "^GSPC", COSTS["SP500"], 5, ("et", time(15, 45))),
+    "ORB CAT": (lambda: backtest_orb_azione("CAT", "ORB CAT", max_risk_pct=0.03), "CAT", COSTS["AZIONI"], 5,
+                ("et", time(15, 45))),
+    "ORB AVGO": (lambda: backtest_orb_azione("AVGO", "ORB AVGO", max_risk_pct=0.04), "AVGO", COSTS["AZIONI"], 5,
+                 ("et", time(15, 45))),
+    "VWAP ORO": (backtest_vwap_reversal_oro, "GC=F", COSTS["GOLD"], 15, ("it", time(21, 45))),
+}
+
+
+def _r_ingressi(nome, modi):
+    """{modo: (lista degli R dei trade eseguiti, numero di segnali)} per la strategia `nome`
+    di STRATEGIE_LIMITE, oppure None senza dati. Modo None = entrata teorica al segnale."""
+    fn, ticker, costo, attesa, (fuso, fine) = STRATEGIE_LIMITE[nome]
+    segnali = _segnali_di(fn)
+    m5 = get_data(ticker, "60d", "5m")
+    if not segnali or m5 is None:
+        return None
+    if m5.index.tz is None:
+        m5.index = m5.index.tz_localize("UTC")
+    tz = ET_TZ if fuso == "et" else ROME_TZ
+    m5.index = m5.index.tz_convert(tz)
+    base = []        # (d, entry, sl, tp, candele da quando si può inserire l'ordine, dalla chiusura)
+    for ts, d, entry, sl, tp in segnali:
+        chiusa = ts.tz_convert(tz) + pd.Timedelta(minutes=15)
+        sessione = m5[(m5.index.date == chiusa.date()) & (m5.index.time < fine)]
+        dopo = sessione[sessione.index >= chiusa + pd.Timedelta(minutes=attesa)]
+        if len(dopo):
+            base.append((d, entry, sl, tp, dopo, sessione[sessione.index >= chiusa]))
+    risultati = {}
+    for m, e in modi:
+        rr = []
+        for d, entry, sl, tp, dopo, da_chiusura in base:
+            if e is None:          # teorico: entrata esatta alla chiusura della candela
+                fatto = (entry, sl, tp, _forward_exit(da_chiusura, d, sl, tp))
+            else:
+                fatto = _simula_ingresso(dopo, d, entry, sl, tp, e)
+            if fatto is None or fatto[3] is None:
+                continue
+            px, s2, _, uscita = fatto
+            rischio = abs(px - s2)
+            if rischio > 0:
+                rr.append(((uscita - px) * d - px * costo * MOLTIPLICATORE_COSTI) / rischio)
+        risultati[m] = (rr, len(base))
+    return risultati
+
+
 def confronto_limite():
-    modi = [("mercato", "apertura"), ("limite 15m", ("limite", 3)), ("limite 30m", ("limite", 6)),
-            ("limite 1h", ("limite", 12)), ("limite sessione", ("limite", None))]
-    strategie = [  # nome, backtest, ticker, costo, minuti di attesa, fine sessione (ora italiana o ET)
-        ("ORB S&P500", backtest_orb_sp500, "^GSPC", COSTS["SP500"], 5, ("et", time(15, 45))),
-        ("ORB CAT", lambda: backtest_orb_azione("CAT", "ORB CAT", max_risk_pct=0.03), "CAT", COSTS["AZIONI"], 5,
-         ("et", time(15, 45))),
-        ("ORB AVGO", lambda: backtest_orb_azione("AVGO", "ORB AVGO", max_risk_pct=0.04), "AVGO", COSTS["AZIONI"], 5,
-         ("et", time(15, 45))),
-        ("VWAP ORO", backtest_vwap_reversal_oro, "GC=F", COSTS["GOLD"], 15, ("it", time(21, 45))),
-    ]
     print(f"\n{'Strategia':<12} {'Ingresso':<16} {'Eseguiti':>9} {'PF':>6} {'R/trade':>8} {'R/segnale':>10}")
-    for nome, fn, ticker, costo, attesa, (fuso, fine) in strategie:
-        segnali = _segnali_di(fn)
-        m5 = get_data(ticker, "60d", "5m")
-        if not segnali or m5 is None:
+    for nome in STRATEGIE_LIMITE:
+        risultati = _r_ingressi(nome, [("prezzo segnale", None)] + MODI_LIMITE)
+        if risultati is None:
             print(f"{nome:<12} dati non disponibili")
             continue
-        if m5.index.tz is None:
-            m5.index = m5.index.tz_localize("UTC")
-        tz = ET_TZ if fuso == "et" else ROME_TZ
-        m5.index = m5.index.tz_convert(tz)
-        base = []        # (d, entry, sl, tp, candele da quando si può inserire l'ordine, dalla chiusura)
-        for ts, d, entry, sl, tp in segnali:
-            chiusa = ts.tz_convert(tz) + pd.Timedelta(minutes=15)
-            sessione = m5[(m5.index.date == chiusa.date()) & (m5.index.time < fine)]
-            dopo = sessione[sessione.index >= chiusa + pd.Timedelta(minutes=attesa)]
-            if len(dopo):
-                base.append((d, entry, sl, tp, dopo, sessione[sessione.index >= chiusa]))
-        for m, e in [("prezzo segnale", None)] + modi:
-            rr = []
-            for d, entry, sl, tp, dopo, da_chiusura in base:
-                if e is None:          # teorico: entrata esatta alla chiusura della candela
-                    fatto = (entry, sl, tp, _forward_exit(da_chiusura, d, sl, tp))
-                else:
-                    fatto = _simula_ingresso(dopo, d, entry, sl, tp, e)
-                if fatto is None or fatto[3] is None:
-                    continue
-                px, s2, _, uscita = fatto
-                rischio = abs(px - s2)
-                if rischio > 0:
-                    rr.append(((uscita - px) * d - px * costo * MOLTIPLICATORE_COSTI) / rischio)
+        for m, (rr, n) in risultati.items():
             vinti = sum(r for r in rr if r > 0)
             persi = -sum(r for r in rr if r <= 0)
             pf = vinti / persi if persi > 0 else float("inf")
             media = sum(rr) / len(rr) if rr else 0
-            per_segnale = sum(rr) / len(base) if base else 0
-            print(f"{nome:<12} {m:<16} {len(rr):>4}/{len(base):<4} {pf:>6.2f} {media:>+8.2f} {per_segnale:>+10.2f}")
+            per_segnale = sum(rr) / n if n else 0
+            print(f"{nome:<12} {m:<16} {len(rr):>4}/{n:<4} {pf:>6.2f} {media:>+8.2f} {per_segnale:>+10.2f}")
     print("\nR/segnale = risultato medio per messaggio ricevuto (i segnali non eseguiti valgono 0).")
     print("Con candele da 5 minuti: se in una candela si toccano limite e stop, conta lo stop.")
     print("Il London Sweep non è incluso: troppo pochi segnali (7) per un confronto.")
@@ -993,10 +1009,20 @@ def _r_pullback(ticker, start, costo_spread=None):
     return _metriche_trades(trades, ticker, costo_spread=costo_spread)
 
 
+def _r_vwap_limite():
+    """VWAP Oro con ordine limite valido 1 ora (come il messaggio): R medio dei soli trade
+    eseguiti, come li conta il registro (i non eseguiti non hanno R)."""
+    risultati = _r_ingressi("VWAP ORO", [("limite 1h", ("limite", 12))])
+    if risultati is None or not risultati["limite 1h"][0]:
+        return None
+    rr = risultati["limite 1h"][0]
+    return {"r_medio": sum(rr) / len(rr), "trades": len(rr)}
+
+
 def r_attesi():
     from datetime import date
     calcoli = {
-        "vwap_gold": backtest_vwap_reversal_oro,
+        "vwap_gold": _r_vwap_limite,
         "london_sweep": backtest_london_sweep_oro,
         "orb_sp500": backtest_orb_sp500,
         "kumo_gold_4h": backtest_kumo_oro_4h,
