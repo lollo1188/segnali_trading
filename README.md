@@ -55,9 +55,9 @@ Altri documenti:
 ```
 🟢 LONG · ORB S&P500
 S&P 500 · 15min · candela 16:15–16:30
-▶️ ENTRA      7277.96
-🛑 STOP       7152.66  -125.30
-✅ TARGET     7591.21  +313.25
+▶️ ENTRA  7277.96
+🛑 STOP  -125.30 → 7152.66
+✅ TARGET  +313.25 → 7591.21
 R:R 1:2.5 · chiudi entro le 21:45
 
 🟡 Ora 7295.00 (+17.04, 14% del rischio contro di te): slittamento moderato · R:R ora 1:2.1
@@ -66,9 +66,11 @@ R:R 1:2.5 · chiudi entro le 21:45
 Rischio max 1,5% · prezzi Yahoo: confronta con Revolut · 23/11 16:32
 ```
 
+- Nell'app i numeri compaiono **in evidenza** (carattere monospazio colorato): un tocco li copia. Per stop e target viene **prima la distanza** dall'ingresso, poi il livello.
 - **Tutti i prezzi sono di Yahoo Finance**, non di Revolut. Su Revolut usa le **distanze** (−125.30, +313.25) applicate al tuo prezzo d'ingresso.
   - Esempio: entri a 7280,00, quindi lo stop va a 7280,00 − 125,30 = 7154,70.
-- **Oro:** il bot legge il future COMEX (`GC=F`), mentre Revolut usa lo spot (XAU). I prezzi differiscono di decine di dollari, quindi **usa solo le distanze**. Il prezzo Yahoo dell'oro è anche in ritardo di circa 10 minuti.
+- **Oro:** il bot legge il future COMEX (`GC=F`), mentre Revolut usa lo spot (XAU). I prezzi differiscono di decine di dollari, quindi i messaggi dell'oro mostrano **solo le distanze** dal tuo prezzo d'ingresso. Il prezzo Yahoo dell'oro è anche in ritardo di circa 10 minuti.
+- **VWAP Oro: ordine limite.** Invece della tabella dello slittamento il messaggio dice di mettere un **ordine limite** (es. "compra 3.50 sotto il prezzo che vedi ora su Revolut"), valido 1 ora: se non viene eseguito, annullalo. Revolut accetta stop e target solo a ordine eseguito, quindi impostali subito dopo con le distanze indicate. Se il prezzo è già pari o migliore dell'ingresso, il messaggio dice di entrare a mercato. Nel backtest l'entrata a mercato annulla il vantaggio di questa strategia ([docs/BACKTEST.md](docs/BACKTEST.md)).
 - **Riga "Ora": slittamento** rispetto all'entry, misurato al momento dell'invio.
 
   | Indicatore | Slittamento | Cosa fare |
@@ -96,9 +98,9 @@ La percentuale di rischio la decidi tu: il bot non conosce il tuo capitale. Rego
 | Quando | Messaggio |
 |---|---|
 | Lun–ven 07:50 | **Buongiorno**: da quanto gira il bot, agenda del giorno (notizie, orari di Wall Street, utili), segnali di ieri con l'esito, posizioni teoriche aperte, errori. **Se non arriva, il bot è fermo**: controlla Railway |
-| Sabato 10:07 | **Resoconto**: per ogni strategia, segnali, vinti/persi, R totale, PF, R atteso dal backtest sugli stessi trade, slittamento e ritardo medio; ritardo dei dati Yahoo per strumento |
+| Sabato 10:07 | **Resoconto**: per ogni strategia, segnali, vinti/persi, R totale, PF, R atteso dal backtest sugli stessi trade, ordini limite non eseguiti (VWAP Oro), slittamento e ritardo medio; ritardo dei dati Yahoo per strumento |
 | Quando serve | **Avvisi**: strategia in errore per 3 controlli di fila; Yahoo senza dati da 45 minuti o con dati fermi da 2 ore di mercato aperto; calendario notizie in scadenza entro 60 giorni; date degli utili diverse da Yahoo (controllo del lunedì alle 09:15). Arriva anche un messaggio quando il problema si risolve |
-| A ogni avvio | Strategie spente e in solo registro, stato della memoria |
+| A ogni avvio | Strategie attive con il risultato atteso dal backtest, spente e in solo registro, stato della memoria |
 
 Se lo scheduler resta fermo per 20 minuti, il bot si riavvia da solo e il controllo di salute di Railway risponde `503`.
 

@@ -10,6 +10,8 @@ python3 backtest.py nuovi         # strategie del bot su altri CFD Revolut
 python3 verifica_backtest.py      # controlla che bot e backtest diano gli stessi segnali
 python3 backtest.py r_attesi      # R medio a trade per il resoconto del sabato (da copiare in strategie_config.R_ATTESO)
 python3 backtest.py tp1           # metà al TP1 e stop a pareggio (come nei messaggi) contro solo stop e target
+python3 backtest.py limite        # ordine limite al prezzo del segnale contro entrata a mercato (candele da 5 minuti)
+python3 backtest_azioni.py scarica && python3 backtest_azioni.py   # ORB e ritracciamento su tutte le azioni dell'elenco Revolut
 COSTI_X=2 python3 backtest.py orb # stress test: spread moltiplicati per 2
 
 python3 backtest_sperimentale.py      # 4 strategie storiche, non nel bot (Surfista, Pendolo, Rompighiaccio, Barile Caldo)
@@ -55,6 +57,41 @@ Passa solo il **Ritracciamento Nasdaq 100**. Non passano:
 - ORB Russell 2000: PF 1,36 su 65 trade, ma 0,96 nella prima metà. I volumi sono quelli di IWM, perché Yahoo non li dà per `^RUT`;
 - Ritracciamento US 30 (PF 1,15 e 1,13) e Russell 2000 (0,90 e 1,07);
 - VWAP Reversal su argento e platino, Kumo 4H su argento, platino, WTI, Brent e Treasury 10 anni: 6–17 trade ciascuno, troppo pochi.
+
+## Tutte le azioni dell'elenco Revolut (`backtest_azioni.py`)
+
+Una strategia provata su una o due azioni scelte perché conosciute (AVGO, CAT) rischia di premiare il titolo e non la strategia. `backtest_azioni.py` applica le regole del bot a **tutte le 3.312 azioni** dell'elenco CFD Revolut e giudica l'insieme, con criteri fissati prima dei risultati (nell'intestazione dello script). Contano le 1.745 azioni liquide (almeno 20 milioni $ scambiati al giorno). Al 11/12/2026:
+
+| Strategia | Trade | PF | R medio a trade | PF metà 1 / 2 | Spread doppio | Azioni positive | Esito |
+|---|---|---|---|---|---|---|---|
+| ORB azioni (60 giorni, 15 min) | 81.685 | 0,94 | −0,02 | 0,85 / 1,05 | 0,86 | 44% | non passa |
+| Ritracciamento azioni (tutta la storia) | 485.205 | 1,07 | +0,01 | 1,06 / 1,07 (prima e dal 2016) | 1,03 | 64% | non passa |
+
+- **ORB:** sulle azioni in generale perde un po' dopo i costi. Il pareggio di CAT e AVGO è in linea: oscillazioni casuali attorno allo zero.
+- **Ritracciamento:** un vantaggio c'è ed è stabile nel tempo, ma è troppo piccolo (+0,01R a trade, contro +0,06R sull'indice S&P 500). Ed è sovrastimato: l'elenco contiene solo le società quotate oggi, quelle fallite mancano. Il +0,06R di AVGO è tra i risultati migliori del gruppo, scelto col senno di poi.
+- **Due strategie dagli studi** (`python3 backtest_azioni.py studi`), regole fissate prima dei risultati:
+
+  | Strategia | Trade | PF | R medio a trade | PF prima / dal 2016 | Esito |
+  |---|---|---|---|---|---|
+  | Deriva dopo gli utili (±5% con volume triplo, 20 giorni, long e short) | 58.242 | 1,00 | 0,00 | 0,99 / 1,01 | non passa |
+  | — solo long | 31.051 | 1,22 | +0,07 | | |
+  | — solo short | 27.191 | 0,75 | −0,09 | | |
+  | Massimi a 52 settimane (long, 20 giorni) | 60.286 | 1,15 | +0,06 | 1,21 / 1,08 | non passa |
+  | **Riferimento: acquisto in date qualsiasi** (stesso stop, 20 giorni, stessi costi) | 486.710 | 1,14 | **+0,055** | 1,14 / 1,14 | |
+
+  Il riferimento spiega quasi tutto: comprare un'azione dell'elenco in un giorno qualsiasi e tenerla 20 giorni rende già +0,055R, per la salita del mercato e perché l'elenco contiene solo le società sopravvissute. I massimi a 52 settimane fanno +0,005R in più (e dal 2016 peggio del caso), la deriva dopo gli utili circa +0,02R sui long e circa −0,03R sugli short. **Nessuna delle strategie provate sulle azioni batte l'acquisto a caso.**
+- **ETF dell'elenco** (`python3 backtest_azioni.py etf` e `etf studi`): 278 ETF liquidi, esclusi a priori quelli a leva o inversi e quelli quasi fermi (monetari, obbligazionari brevi). Nessuna strategia passa:
+
+  | Strategia | Trade | PF | R medio | PF prima / seconda metà | Spread doppio |
+  |---|---|---|---|---|---|
+  | ORB (60 giorni) | 15.704 | 1,06 | +0,03 | 0,71 / 1,55 | 0,86 |
+  | Ritracciamento | 61.665 | 1,11 | +0,02 | 1,15 / 1,08 | 1,04 |
+  | Deriva dopo un giorno forte (gli ETF non hanno utili) | 1.242 | 0,81 | −0,08 | 0,68 / 0,91 | 0,81 |
+  | Massimi a 52 settimane | 7.796 | 1,13 | +0,05 | 0,98 / 1,24 | 1,10 |
+  | Riferimento: acquisto a caso, 20 giorni | 55.336 | 1,01 | +0,004 (+0,03 dal 2016) | | |
+
+  I massimi a 52 settimane battono l'acquisto a caso (+0,05 contro +0,004), ma solo dal 2016: prima perdevano. L'ORB è positivo solo nel secondo mese. Molti ETF seguono lo stesso indice, quindi i trade non sono indipendenti.
+- Dati: Yahoo ha alcune candele sbagliate e prezzi aggiustati quasi a zero nei dati vecchi; esclusi i trade con |R| > 20 o ingresso sotto 1 $ (131 su 808.000).
 
 ## Bot e backtest coincidono
 
@@ -102,7 +139,22 @@ Spread e tassi variano per orario e strumento: ricontrollali nell'app.
 | ORB AVGO | +0,02 R | +0,01 R | 48 |
 | London Sweep (metà al target, trailing $4) | −0,12 R | +0,07 R | 7 |
 
-Per l'ORB la differenza è rumore: 38 trade su 60 si chiudono a fine giornata senza toccare né stop né target, quindi il TP1 entra in gioco di rado. Su Revolut take profit e stop loss chiudono tutta la posizione, e la metà al TP1 andrebbe chiusa a mano. Per questo dal 10/12/2026 i messaggi dell'ORB indicano solo stop e target. Il London Sweep mantiene la nota sul TP1 finché non ci sono abbastanza trade per decidere.
+Per l'ORB la differenza è rumore: 38 trade su 60 si chiudono a fine giornata senza toccare né stop né target, quindi il TP1 entra in gioco di rado. Su Revolut take profit e stop loss chiudono tutta la posizione, e la metà al TP1 andrebbe chiusa a mano. Per questo dal 10/12/2026 i messaggi dell'ORB indicano solo stop e target, e dall'11/12/2026 anche quelli del London Sweep: su 7 trade la differenza è rumore, e chiudere metà e spostare lo stop mobile andrebbe fatto a mano.
+
+## Ordine limite o a mercato?
+
+Su Revolut take profit e stop loss si impostano solo dopo l'esecuzione dell'ordine. `python3 backtest.py limite` prende i segnali del backtest e simula cosa succede dopo con candele da 5 minuti, da quando puoi davvero inserire l'ordine: 5 minuti dopo la chiusura della candela per l'ORB, 15 minuti per l'oro (i dati dell'oro arrivano con circa 10 minuti di ritardo). Al 11/12/2026, in R a segnale, spread incluso:
+
+| Strategia | Prezzo del segnale (teorico) | A mercato | Limite 15 min | Limite 1 ora | Limite fino a chiusura | Segnali |
+|---|---|---|---|---|---|---|
+| ORB S&P500 | +0,19 | **+0,17** | +0,03 | +0,05 | +0,10 | 60 |
+| ORB CAT | +0,05 | 0,00 | +0,03 | −0,03 | −0,02 | 41 |
+| ORB AVGO | +0,02 | −0,01 | −0,02 | −0,03 | −0,01 | 48 |
+| VWAP Oro | +0,53 | **−0,07** | +0,20 | **+0,60** | +0,50 | 11 |
+
+- **ORB:** entra a mercato. Il limite viene eseguito soprattutto quando il breakout fallisce e il prezzo torna indietro, quindi peggiora il risultato.
+- **VWAP Oro:** con 15 minuti di ritardo l'entrata a mercato perde quasi tutto il vantaggio; un limite al prezzo del segnale valido circa un'ora lo conserva. Su 11 segnali però è solo un'indicazione.
+- Dall'11/12/2026 il messaggio del VWAP Oro indica un ordine limite valido 1 ora, e il registro conta solo i trade eseguiti. Per questo in `R_ATTESO` il VWAP Oro usa la riga "limite 1h": +0,73 R a trade su 9 eseguiti (11 segnali). `python3 backtest.py r_attesi` lo calcola già così.
 
 ## Limiti
 

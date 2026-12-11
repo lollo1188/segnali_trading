@@ -74,3 +74,55 @@ def test_scadenza_nella_mezza_seduta():
     registro.registra("orb_sp500", "^GSPC", {"direzione": "LONG", "entry": "100", "sl": "99", "tp": "102.5",
                                              "candela_fine": fine}, fine)
     assert registro._tutti()[0]["scadenza"] == ROME.localize(datetime(2026, 12, 24, 18, 45))
+
+
+def _oro(prezzi, inizio):
+    """Candele da 15 minuti dell'oro: (low, high, close) a partire da `inizio`."""
+    idx = pd.date_range(inizio, periods=len(prezzi), freq="15min")
+    return pd.DataFrame({"Open": [p[2] for p in prezzi], "High": [p[1] for p in prezzi],
+                         "Low": [p[0] for p in prezzi], "Close": [p[2] for p in prezzi], "Volume": 1},
+                        index=idx)
+
+
+def _vwap_limite(direzione, entry, sl, tp):
+    s = _sig(direzione, entry, sl, tp, str(entry + 3))
+    s["ordine"] = "limite"
+    return s
+
+
+INVIO = FINE + timedelta(minutes=12)          # oro: 12 minuti dopo la chiusura della candela
+
+
+def test_limite_eseguito_poi_target():
+    registro.registra("vwap_gold", "GC=F", _vwap_limite("LONG", 100, 90, 120), INVIO)
+    # candela 15:00 (prima dell'invio) ignorata; alle 15:30 torna a 100: eseguito; poi target
+    df = _oro([(95, 105, 100), (102, 104, 103), (99.5, 104, 101), (101, 121, 120)], FINE)
+    registro.valuta(lambda *a: df, FINE + timedelta(hours=2))
+    rec = registro._tutti()[0]
+    assert rec["esito"] == "TARGET" and rec["eseguito"] == FINE + timedelta(minutes=30)
+    assert rec["r"] == pytest.approx(2.0 - registro._spread("vwap_gold") * 100 / 10, abs=0.001)
+
+
+def test_limite_non_eseguito_se_tocca_prima_il_target_o_scade():
+    registro.registra("vwap_gold", "GC=F", _vwap_limite("LONG", 100, 90, 120), INVIO)
+    registro.registra("vwap_gold", "GC=F", _vwap_limite("SHORT", 200, 210, 180), INVIO)
+    target = _oro([(101, 104, 103)] * 2 + [(110, 121, 120)] + [(95, 99, 96)] * 6, FINE)
+    lontano = _oro([(190, 195, 193)] * 12, FINE)                 # lo short non torna mai a 200
+    dati = {100: target, 200: lontano}
+    ora = FINE + timedelta(minutes=45)
+    for rec in registro._tutti():                                  # un df diverso per segnale
+        registro._valuta_uno(rec, dati[int(rec["entry"])], ora)
+    assert registro._tutti()[0]["esito"] == "NON ESEGUITO"
+    assert registro._tutti()[1]["esito"] is None                   # limite ancora valido
+    registro._valuta_uno(registro._tutti()[1], lontano, INVIO + timedelta(minutes=75))
+    assert registro._tutti()[1]["esito"] == "NON ESEGUITO" and registro._tutti()[1]["r"] is None
+    testo = registro.riepilogo(7, ora=FINE + timedelta(days=1))
+    assert "<b>VWAP Reversal Oro</b>: 2 segnali | ✅ 0 ❌ 0 ⏭ 2 non eseguiti" in testo
+
+
+def test_limite_stop_nella_candela_di_esecuzione():
+    registro.registra("vwap_gold", "GC=F", _vwap_limite("LONG", 100, 90, 120), INVIO)
+    df = _oro([(95, 105, 100), (89, 104, 95)], FINE)
+    registro.valuta(lambda *a: df, FINE + timedelta(hours=1))
+    rec = registro._tutti()[0]
+    assert rec["esito"] == "STOP" and rec["r"] < -1

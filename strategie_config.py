@@ -45,31 +45,32 @@ class Strategia:
     chiusura: str        # chiusura forzata della posizione teorica:
                          #   "oro" 21:45 italiane · "usa" 15:45 New York · "swing" dopo
                          #   14 giorni · "giornaliera" regole del ritracciamento
+    descrizione: str = ""  # timeframe e note brevi, nel messaggio di avvio
 
 
 STRATEGIE: Dict[str, Strategia] = {
     "vwap_gold": Strategia("VWAP Reversal Oro", "VWAP Oro", TICKER_GOLD, "oro",
-                           SPREAD["oro"], "15m", "oro"),
+                           SPREAD["oro"], "15m", "oro", "15min · ordine limite"),
     "london_sweep": Strategia("London Sweep Oro", "London Sweep", TICKER_GOLD, "oro",
-                              SPREAD["oro"], "15m", "oro"),
+                              SPREAD["oro"], "15m", "oro", "15min · 08–10"),
     "orb_sp500": Strategia("ORB S&amp;P500", "ORB S&amp;P500", TICKER_SP500, "azionario USA",
-                           SPREAD["indici"], "15m", "usa"),
+                           SPREAD["indici"], "15m", "usa", "15min"),
     "kumo_gold_4h": Strategia("Kumo Oro 4H", "Kumo Oro", TICKER_GOLD, "oro",
-                              SPREAD["oro"], "1h", "swing"),
+                              SPREAD["oro"], "1h", "swing", "swing"),
     "kumo_nasdaq": Strategia("Kumo Nasdaq 1H", "Kumo Nasdaq", TICKER_NASDAQ, "azionario USA",
-                             SPREAD["indici"], "1h", "swing"),
+                             SPREAD["indici"], "1h", "swing", "swing"),
     "orb_ant": Strategia("ORB Anthropic PBC", "ORB Anthropic PBC", TICKER_ANT, "azionario USA",
-                         SPREAD["azioni"], "15m", "usa"),
+                         SPREAD["azioni"], "15m", "usa", "15min"),
     "orb_cat": Strategia("ORB CAT", "ORB CAT", TICKER_CAT, "azionario USA",
-                         SPREAD["azioni"], "15m", "usa"),
+                         SPREAD["azioni"], "15m", "usa", "15min"),
     "orb_avgo": Strategia("ORB AVGO", "ORB AVGO", TICKER_AVGO, "azionario USA",
-                          SPREAD["azioni"], "15m", "usa"),
+                          SPREAD["azioni"], "15m", "usa", "15min"),
     "pullback_sp500": Strategia("Ritracciamento S&amp;P500", "Ritracciamento S&amp;P500", TICKER_SP500,
-                                "azionario USA", SPREAD["indici"], "1d", "giornaliera"),
+                                "azionario USA", SPREAD["indici"], "1d", "giornaliera", "giornaliero, solo long"),
     "pullback_avgo": Strategia("Ritracciamento AVGO", "Ritracciamento AVGO", TICKER_AVGO,
-                               "azionario USA", SPREAD["azioni"], "1d", "giornaliera"),
+                               "azionario USA", SPREAD["azioni"], "1d", "giornaliera", "giornaliero, solo long"),
     "pullback_nasdaq": Strategia("Ritracciamento Nasdaq 100", "Ritracciamento Nasdaq", TICKER_NASDAQ,
-                                 "azionario USA", SPREAD["indici"], "1d", "giornaliera"),
+                                 "azionario USA", SPREAD["indici"], "1d", "giornaliera", "giornaliero, solo long"),
 }
 
 # Strategie in solo registro anche senza la variabile STRATEGIE_OMBRA.
@@ -81,7 +82,7 @@ OMBRA_PREDEFINITE = {"pullback_nasdaq"}      # dal 9/12/2026: unico candidato di
 # Le strategie intraday hanno solo ~60 giorni di dati: con pochi trade il valore è indicativo.
 # python3 backtest.py r_attesi — 10/12/2026
 R_ATTESO = {   # strategia: (R medio a trade al netto dei costi, trade nel backtest)
-    "vwap_gold": (0.82, 8),
+    "vwap_gold": (0.73, 9),         # 11/12/2026: ordine limite 1h, solo trade eseguiti (come il registro)
     "london_sweep": (-0.12, 7),
     "orb_sp500": (0.16, 59),
     "kumo_gold_4h": (-0.12, 10),
