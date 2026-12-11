@@ -62,3 +62,21 @@ def test_uscita_tp1():
     # trailing $4: TP1 a 103 (metà), massimo 110, poi scende a 106 -> resto a 106
     r = _uscita_tp1(candele((103, 101), (110, 104), (109, 105.5)), 1, 100, 98, 103, 103, trailing=4.0)
     assert r == 0.5 * 103 + 0.5 * 106
+
+
+def test_ingresso_con_ordine_limite():
+    """Limite al prezzo del segnale: eseguito su un ritorno, annullato se arriva prima il target."""
+    import pandas as pd
+    from backtest import _simula_ingresso
+
+    def candele(*ohlc):
+        return pd.DataFrame([{"Open": o, "High": h, "Low": lo, "Close": c} for o, h, lo, c in ohlc])
+    # LONG: entry 100, stop 98, target 105
+    assert _simula_ingresso(candele((100.5, 101, 99.8, 100.2), (100.2, 105.5, 100, 105)),
+                            1, 100, 98, 105, ("limite", 1)) == (100, 98, 105, 105)        # eseguito, poi target
+    assert _simula_ingresso(candele((101, 105.2, 100.8, 105)), 1, 100, 98, 105, ("limite", None)) is None
+    assert _simula_ingresso(candele((101, 102, 100.5, 101.5), (101.5, 102, 99.9, 100)),
+                            1, 100, 98, 105, ("limite", 1)) is None                       # scaduto dopo 15 min
+    assert _simula_ingresso(candele((100.5, 101, 97.5, 98)), 1, 100, 98, 105, ("limite", 2))[3] == 98   # stop
+    # a mercato all'apertura della candela dopo: livelli spostati della stessa distanza
+    assert _simula_ingresso(candele((101, 107, 100.5, 106)), 1, 100, 98, 105, "apertura") == (101, 99, 106, 106)

@@ -5,6 +5,7 @@ Esegui con: python3 backtest.py bot      (VWAP Reversal, London Sweep, Kumo Oro 
             python3 backtest.py azioni   (ORB su CAT e AVGO)
             python3 backtest.py r_attesi (R medio a trade, per il resoconto del sabato)
             python3 backtest.py tp1      (metà al TP1 e stop a pareggio contro solo stop e target)
+            python3 backtest.py limite   (ordine limite al prezzo del segnale contro entrata a mercato)
             python3 backtest.py trend    (ritracciamento nel trend, S&P500 giornaliero)
             python3 backtest.py trend_azioni   (stessa idea su CAT e AVGO)
             python3 backtest.py nuovi    (strategie del bot su US 30, Russell, argento, platino, petrolio, Treasury)
@@ -270,6 +271,41 @@ def _forward_exit(future_df, direction, sl, tp):
             if fc["High"] >= sl: return sl
             if fc["Low"] <= tp: return tp
     return future_df.iloc[-1]["Close"]
+
+
+# ── Ingresso: a mercato o con ordine limite al prezzo del segnale ─────────────
+def _simula_ingresso(dopo, d, entry, sl, tp, ingresso):
+    """dopo = candele da quando puoi inserire l'ordine fino a fine sessione.
+    ingresso:
+     - "apertura": a mercato all'apertura della prima candela. Stop e target spostati della
+       stessa distanza (come dice il messaggio: usa le distanze dal tuo ingresso);
+     - ("limite", n): ordine limite al prezzo del segnale, valido n candele (None = fino a
+       fine sessione). Annullato se prima tocca il target. Stop e target si mettono dopo
+       l'esecuzione (Revolut non li accetta sull'ordine in attesa): nella candela
+       dell'esecuzione conta solo lo stop (prudente), il target dalla candela dopo.
+    Ritorna (entrata, stop, target, prezzo di uscita) oppure None (nessun dato o non eseguito)."""
+    if len(dopo) == 0:
+        return None
+    if ingresso == "apertura":
+        px = dopo.iloc[0]["Open"]
+        sl2, tp2 = sl + px - entry, tp + px - entry
+        return px, sl2, tp2, _forward_exit(dopo, d, sl2, tp2)
+    _, n = ingresso
+    finestra = dopo if n is None else dopo.iloc[:n]
+    for j in range(len(finestra)):
+        c = finestra.iloc[j]
+        contrario = c["Low"] if d == 1 else c["High"]          # il limite si esegue su un ritorno
+        favorevole = c["High"] if d == 1 else c["Low"]
+        if (contrario - entry) * d <= 0:
+            px = c["Open"] if (c["Open"] - entry) * d < 0 else entry   # apertura oltre il limite: meglio
+            if (contrario - sl) * d <= 0:
+                return px, sl, tp, sl
+            resto = dopo.iloc[j + 1:]
+            uscita = _forward_exit(resto, d, sl, tp) if len(resto) else c["Close"]
+            return px, sl, tp, uscita
+        if (favorevole - tp) * d >= 0:                          # target raggiunto senza di te
+            return None
+    return None
 
 
 # ── Uscita con TP1 (come suggerito nei messaggi del bot) ─────────────────────
@@ -834,6 +870,87 @@ def backtest_nuovi_strumenti():
 
 
 # ═════════════════════════════════════════════════════════════════════════════
+# ORDINE LIMITE — conviene entrare con un limite al prezzo del segnale?
+# Esegui con: python3 backtest.py limite
+# Prende i segnali del backtest normale e simula cosa succede DOPO con candele da 5 minuti
+# (Yahoo le dà per 60 giorni), da quando puoi inserire l'ordine:
+#  - ORB: messaggio 2 minuti dopo la chiusura della candela → ordine dalle +5 minuti;
+#  - VWAP oro: messaggio 12 minuti dopo (ritardo dei dati dell'oro) → ordine dalle +15 minuti.
+# Confronta: prezzo del segnale (teorico, come il backtest), a mercato in quel momento, oppure ordine limite al prezzo del segnale valido
+# 15 minuti, 30 minuti, 1 ora o fino a fine sessione. Stop e target dopo l'esecuzione.
+# Risultati in R al netto dello spread; i segnali non eseguiti valgono 0.
+# ═════════════════════════════════════════════════════════════════════════════
+def _segnali_di(fn):
+    """Segnali (ts, direzione, entry, sl, tp) che fn() passa a simulate()."""
+    global simulate
+    presi, orig = {}, simulate
+
+    def cattura(sdf, cost, label):
+        presi["df"] = sdf
+        return orig(sdf, cost, label)
+    simulate = cattura
+    try:
+        fn()
+    finally:
+        simulate = orig
+    sdf = presi.get("df")
+    return [] if sdf is None else list(sdf[["ts", "direction", "entry", "sl", "tp"]].itertuples(index=False))
+
+
+def confronto_limite():
+    modi = [("mercato", "apertura"), ("limite 15m", ("limite", 3)), ("limite 30m", ("limite", 6)),
+            ("limite 1h", ("limite", 12)), ("limite sessione", ("limite", None))]
+    strategie = [  # nome, backtest, ticker, costo, minuti di attesa, fine sessione (ora italiana o ET)
+        ("ORB S&P500", backtest_orb_sp500, "^GSPC", COSTS["SP500"], 5, ("et", time(15, 45))),
+        ("ORB CAT", lambda: backtest_orb_azione("CAT", "ORB CAT", max_risk_pct=0.03), "CAT", COSTS["AZIONI"], 5,
+         ("et", time(15, 45))),
+        ("ORB AVGO", lambda: backtest_orb_azione("AVGO", "ORB AVGO", max_risk_pct=0.04), "AVGO", COSTS["AZIONI"], 5,
+         ("et", time(15, 45))),
+        ("VWAP ORO", backtest_vwap_reversal_oro, "GC=F", COSTS["GOLD"], 15, ("it", time(21, 45))),
+    ]
+    print(f"\n{'Strategia':<12} {'Ingresso':<16} {'Eseguiti':>9} {'PF':>6} {'R/trade':>8} {'R/segnale':>10}")
+    for nome, fn, ticker, costo, attesa, (fuso, fine) in strategie:
+        segnali = _segnali_di(fn)
+        m5 = get_data(ticker, "60d", "5m")
+        if not segnali or m5 is None:
+            print(f"{nome:<12} dati non disponibili")
+            continue
+        if m5.index.tz is None:
+            m5.index = m5.index.tz_localize("UTC")
+        tz = ET_TZ if fuso == "et" else ROME_TZ
+        m5.index = m5.index.tz_convert(tz)
+        base = []        # (d, entry, sl, tp, candele da quando si può inserire l'ordine, dalla chiusura)
+        for ts, d, entry, sl, tp in segnali:
+            chiusa = ts.tz_convert(tz) + pd.Timedelta(minutes=15)
+            sessione = m5[(m5.index.date == chiusa.date()) & (m5.index.time < fine)]
+            dopo = sessione[sessione.index >= chiusa + pd.Timedelta(minutes=attesa)]
+            if len(dopo):
+                base.append((d, entry, sl, tp, dopo, sessione[sessione.index >= chiusa]))
+        for m, e in [("prezzo segnale", None)] + modi:
+            rr = []
+            for d, entry, sl, tp, dopo, da_chiusura in base:
+                if e is None:          # teorico: entrata esatta alla chiusura della candela
+                    fatto = (entry, sl, tp, _forward_exit(da_chiusura, d, sl, tp))
+                else:
+                    fatto = _simula_ingresso(dopo, d, entry, sl, tp, e)
+                if fatto is None or fatto[3] is None:
+                    continue
+                px, s2, _, uscita = fatto
+                rischio = abs(px - s2)
+                if rischio > 0:
+                    rr.append(((uscita - px) * d - px * costo * MOLTIPLICATORE_COSTI) / rischio)
+            vinti = sum(r for r in rr if r > 0)
+            persi = -sum(r for r in rr if r <= 0)
+            pf = vinti / persi if persi > 0 else float("inf")
+            media = sum(rr) / len(rr) if rr else 0
+            per_segnale = sum(rr) / len(base) if base else 0
+            print(f"{nome:<12} {m:<16} {len(rr):>4}/{len(base):<4} {pf:>6.2f} {media:>+8.2f} {per_segnale:>+10.2f}")
+    print("\nR/segnale = risultato medio per messaggio ricevuto (i segnali non eseguiti valgono 0).")
+    print("Con candele da 5 minuti: se in una candela si toccano limite e stop, conta lo stop.")
+    print("Il London Sweep non è incluso: troppo pochi segnali (7) per un confronto.")
+
+
+# ═════════════════════════════════════════════════════════════════════════════
 # TP1 — conviene chiudere metà al TP1? Esegui con: python3 backtest.py tp1
 # Confronta, sugli stessi segnali, "solo stop e target" con la gestione dei messaggi:
 #  - ORB: metà al TP1 (1,5R), stop a pareggio sul resto, target 2,5R;
@@ -928,6 +1045,8 @@ if __name__ == "__main__":
             backtest_orb_azione("AVGO", "ORB AVGO", max_risk_pct=0.04),
         ]
         print_results([r for r in results if r is not None])
+    elif len(sys.argv) > 1 and sys.argv[1] == "limite":
+        confronto_limite()
     elif len(sys.argv) > 1 and sys.argv[1] == "tp1":
         confronto_tp1()
     elif len(sys.argv) > 1 and sys.argv[1] == "r_attesi":

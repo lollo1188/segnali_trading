@@ -10,6 +10,7 @@ python3 backtest.py nuovi         # strategie del bot su altri CFD Revolut
 python3 verifica_backtest.py      # controlla che bot e backtest diano gli stessi segnali
 python3 backtest.py r_attesi      # R medio a trade per il resoconto del sabato (da copiare in strategie_config.R_ATTESO)
 python3 backtest.py tp1           # metà al TP1 e stop a pareggio (come nei messaggi) contro solo stop e target
+python3 backtest.py limite        # ordine limite al prezzo del segnale contro entrata a mercato (candele da 5 minuti)
 COSTI_X=2 python3 backtest.py orb # stress test: spread moltiplicati per 2
 
 python3 backtest_sperimentale.py      # 4 strategie storiche, non nel bot (Surfista, Pendolo, Rompighiaccio, Barile Caldo)
@@ -103,6 +104,20 @@ Spread e tassi variano per orario e strumento: ricontrollali nell'app.
 | London Sweep (metà al target, trailing $4) | −0,12 R | +0,07 R | 7 |
 
 Per l'ORB la differenza è rumore: 38 trade su 60 si chiudono a fine giornata senza toccare né stop né target, quindi il TP1 entra in gioco di rado. Su Revolut take profit e stop loss chiudono tutta la posizione, e la metà al TP1 andrebbe chiusa a mano. Per questo dal 10/12/2026 i messaggi dell'ORB indicano solo stop e target. Il London Sweep mantiene la nota sul TP1 finché non ci sono abbastanza trade per decidere.
+
+## Ordine limite o a mercato?
+
+Su Revolut take profit e stop loss si impostano solo dopo l'esecuzione dell'ordine. `python3 backtest.py limite` prende i segnali del backtest e simula cosa succede dopo con candele da 5 minuti, da quando puoi davvero inserire l'ordine: 5 minuti dopo la chiusura della candela per l'ORB, 15 minuti per l'oro (i dati dell'oro arrivano con circa 10 minuti di ritardo). Al 11/12/2026, in R a segnale, spread incluso:
+
+| Strategia | Prezzo del segnale (teorico) | A mercato | Limite 15 min | Limite 1 ora | Limite fino a chiusura | Segnali |
+|---|---|---|---|---|---|---|
+| ORB S&P500 | +0,19 | **+0,17** | +0,03 | +0,05 | +0,10 | 60 |
+| ORB CAT | +0,05 | 0,00 | +0,03 | −0,03 | −0,02 | 41 |
+| ORB AVGO | +0,02 | −0,01 | −0,02 | −0,03 | −0,01 | 48 |
+| VWAP Oro | +0,53 | **−0,07** | +0,20 | **+0,60** | +0,50 | 11 |
+
+- **ORB:** entra a mercato. Il limite viene eseguito soprattutto quando il breakout fallisce e il prezzo torna indietro, quindi peggiora il risultato.
+- **VWAP Oro:** con 15 minuti di ritardo l'entrata a mercato perde quasi tutto il vantaggio; un limite al prezzo del segnale valido circa un'ora lo conserva. Su 11 segnali però è solo un'indicazione.
 
 ## Limiti
 
