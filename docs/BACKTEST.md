@@ -80,6 +80,17 @@ Una strategia provata su una o due azioni scelte perché conosciute (AVGO, CAT) 
   | **Riferimento: acquisto in date qualsiasi** (stesso stop, 20 giorni, stessi costi) | 486.710 | 1,14 | **+0,055** | 1,14 / 1,14 | |
 
   Il riferimento spiega quasi tutto: comprare un'azione dell'elenco in un giorno qualsiasi e tenerla 20 giorni rende già +0,055R, per la salita del mercato e perché l'elenco contiene solo le società sopravvissute. I massimi a 52 settimane fanno +0,005R in più (e dal 2016 peggio del caso), la deriva dopo gli utili circa +0,02R sui long e circa −0,03R sugli short. **Nessuna delle strategie provate sulle azioni batte l'acquisto a caso.**
+- **ETF dell'elenco** (`python3 backtest_azioni.py etf` e `etf studi`): 278 ETF liquidi, esclusi a priori quelli a leva o inversi e quelli quasi fermi (monetari, obbligazionari brevi). Nessuna strategia passa:
+
+  | Strategia | Trade | PF | R medio | PF prima / seconda metà | Spread doppio |
+  |---|---|---|---|---|---|
+  | ORB (60 giorni) | 15.704 | 1,06 | +0,03 | 0,71 / 1,55 | 0,86 |
+  | Ritracciamento | 61.665 | 1,11 | +0,02 | 1,15 / 1,08 | 1,04 |
+  | Deriva dopo un giorno forte (gli ETF non hanno utili) | 1.242 | 0,81 | −0,08 | 0,68 / 0,91 | 0,81 |
+  | Massimi a 52 settimane | 7.796 | 1,13 | +0,05 | 0,98 / 1,24 | 1,10 |
+  | Riferimento: acquisto a caso, 20 giorni | 55.336 | 1,01 | +0,004 (+0,03 dal 2016) | | |
+
+  I massimi a 52 settimane battono l'acquisto a caso (+0,05 contro +0,004), ma solo dal 2016: prima perdevano. L'ORB è positivo solo nel secondo mese. Molti ETF seguono lo stesso indice, quindi i trade non sono indipendenti.
 - Dati: Yahoo ha alcune candele sbagliate e prezzi aggiustati quasi a zero nei dati vecchi; esclusi i trade con |R| > 20 o ingresso sotto 1 $ (131 su 808.000).
 
 ## Bot e backtest coincidono

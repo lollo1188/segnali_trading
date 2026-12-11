@@ -355,12 +355,12 @@ def giudizio(df, meta, nome):
     per_titolo = per_titolo[per_titolo["size"] >= 5]
     quota = (per_titolo["mean"] > 0).mean() if len(per_titolo) else 0
     righe = [
-        (f"trade {len(df)} su {df['ticker'].nunique()} azioni", len(df) >= 300),
+        (f"trade {len(df)} su {df['ticker'].nunique()} titoli", len(df) >= 300),
         (f"PF {pf(r):.2f} · R medio {r.mean():+.3f}", pf(r) >= 1.2),
         (f"PF prima metà {pf(prima):.2f} ({len(prima)}) · seconda {pf(seconda):.2f} ({len(seconda)})",
          pf(prima) > 1 and pf(seconda) > 1),
         (f"PF con spread doppio {pf(df['r2']):.2f}", pf(df["r2"]) > 1.1),
-        (f"azioni con R medio > 0: {quota:.0%} di {len(per_titolo)} (con ≥5 trade)", quota > 0.5),
+        (f"titoli con R medio > 0: {quota:.0%} di {len(per_titolo)} (con ≥5 trade)", quota > 0.5),
     ]
     print(f"\n{nome}")
     for testo, ok in righe:
@@ -371,7 +371,7 @@ def giudizio(df, meta, nome):
 def info(df, nome):
     if df.empty:
         return
-    print(f"  {nome}: {len(df)} trade su {df['ticker'].nunique()} azioni · PF {pf(df['r']):.2f} · "
+    print(f"  {nome}: {len(df)} trade su {df['ticker'].nunique()} titoli · PF {pf(df['r']):.2f} · "
           f"R medio {df['r'].mean():+.3f}")
 
 
@@ -394,13 +394,13 @@ def analizza():
     if not orb.empty:
         date = sorted(orb["data"].unique())
         meta = date[len(date) // 2]
-        giudizio(orb[orb["ticker"].isin(liquidi)], meta, "ORB AZIONI (liquide)")
-        info(orb, "tutte le azioni")
+        giudizio(orb[orb["ticker"].isin(liquidi)], meta, f"ORB {CATEGORIA.upper()} (liquidi)")
+        info(orb, "tutti")
         senza = orb[orb["gap"].abs() <= GAP_UTILI]
         info(senza[senza["ticker"].isin(liquidi)], f"liquide, senza giorni con gap > {GAP_UTILI:.0%}")
     if not pull.empty:
-        giudizio(pull[pull["ticker"].isin(liquidi)], TAGLIO_PULLBACK, "RITRACCIAMENTO AZIONI (liquide)")
-        info(pull, "tutte le azioni")
+        giudizio(pull[pull["ticker"].isin(liquidi)], TAGLIO_PULLBACK, f"RITRACCIAMENTO {CATEGORIA.upper()} (liquidi)")
+        info(pull, "tutti")
         recenti = pull[(pull["ticker"].isin(liquidi)) & (pull["data"] >= TAGLIO_PULLBACK)]
         info(recenti, "liquide, solo dal 2016")
     for nome, df in (("orb", orb), ("pullback", pull)):
