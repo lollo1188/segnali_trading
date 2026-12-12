@@ -127,3 +127,31 @@ def test_limite_stop_nella_candela_di_esecuzione():
     registro.valuta(lambda *a: df, FINE + timedelta(hours=1))
     rec = registro._tutti()[0]
     assert rec["esito"] == "STOP" and rec["r"] < -1
+
+
+def test_da_chiudere_solo_intraday_inviate_e_una_volta():
+    inviato = FINE + timedelta(minutes=2)
+    registro.registra("orb_sp500", "^GSPC", _sig("LONG", 100, 99, 102.5), inviato)
+    registro.registra("orb_cat", "CAT", _sig("LONG", 100, 99, 102.5), inviato, ombra=True)     # solo registro
+    registro.registra("kumo_nasdaq", "^NDX", _sig("LONG", 100, 98, 104), inviato)             # swing
+    limite = dict(_sig("SHORT", 3000, 3010, 2980), ordine="limite")
+    registro.registra("vwap_gold", "GC=F", limite, inviato)                                     # non eseguito
+    scad = registro._tutti()[0]["scadenza"]                     # 20:45 italiane (settimana sfasata)
+    assert registro.da_chiudere(scad - timedelta(minutes=11)) == []
+    assert [r["strategia"] for r in registro.da_chiudere(scad - timedelta(minutes=10))] == ["orb_sp500"]
+    assert registro.da_chiudere(scad) == []                                                     # già scaduta
+    registro._tutti()[3]["eseguito"] = inviato                                                   # limite eseguito
+    ora = ROME.localize(datetime(2027, 3, 16, 21, 35))
+    assert [r["strategia"] for r in registro.da_chiudere(ora)] == ["vwap_gold"]               # oro: 21:45
+    recs = registro.da_chiudere(scad - timedelta(minutes=5))
+    registro.segna_promemoria(recs, scad - timedelta(minutes=5))
+    assert registro.da_chiudere(scad - timedelta(minutes=5)) == []                              # una sola volta
+    registro._registro = None                                                                    # ricarica dal file
+    assert registro._tutti()[0]["promemoria"] == scad - timedelta(minutes=5)
+
+
+def test_da_chiudere_esclude_le_posizioni_gia_chiuse():
+    registro.registra("orb_sp500", "^GSPC", _sig("LONG", 100, 99, 102.5), FINE + timedelta(minutes=2))
+    scad = registro._tutti()[0]["scadenza"]
+    registro._tutti()[0].update(esito="STOP", r=-1.0, chiuso=scad - timedelta(hours=1))
+    assert registro.da_chiudere(scad - timedelta(minutes=10)) == []

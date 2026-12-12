@@ -159,6 +159,30 @@ def aperti(ora: Optional[datetime] = None) -> List[dict]:
         return [dict(r) for r in _tutti() if r.get("esito") is None and r["scadenza"] > ora]
 
 
+def da_chiudere(ora: Optional[datetime] = None, anticipo: timedelta = timedelta(minutes=10)) -> List[dict]:
+    """Posizioni intraday (ORB, VWAP e London Oro) da chiudere entro `anticipo`: inviate su
+    Telegram (non solo registro), ancora aperte secondo le regole, ordine limite eseguito,
+    chiusura forzata (scadenza) entro `anticipo` e promemoria non ancora mandato."""
+    ora = ora or datetime.now(ROME_TZ)
+    with _lock:
+        return [dict(r) for r in _tutti()
+                if r.get("esito") is None and not r.get("ombra") and not r.get("promemoria")
+                and r["strategia"] in STRATEGIE and STRATEGIE[r["strategia"]].chiusura in ("usa", "oro")
+                and (r.get("ordine") != "limite" or r.get("eseguito") is not None)
+                and r["scadenza"] - anticipo <= ora < r["scadenza"]]
+
+
+def segna_promemoria(recs: List[dict], ora: Optional[datetime] = None) -> None:
+    """Segna come già ricordate le posizioni `recs` (copie da da_chiudere): un solo promemoria."""
+    ora = ora or datetime.now(ROME_TZ)
+    chiavi = {(r["strategia"], r["inviato"]) for r in recs}
+    with _lock:
+        for r in _tutti():
+            if (r["strategia"], r["inviato"]) in chiavi:
+                r["promemoria"] = ora
+        _salva()
+
+
 def inviati_tra(dal: datetime, al: datetime) -> List[dict]:
     """Segnali (anche solo registro) inviati tra `dal` (incluso) e `al` (escluso)."""
     with _lock:
