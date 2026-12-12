@@ -44,7 +44,8 @@ def test_esiti_e_salvataggio():
     registro.valuta(_finto, ora)
     esiti = {r["strategia"]: (r["esito"], r["r"]) for r in registro._tutti()}
     assert esiti["orb_sp500"] == ("TARGET", pytest.approx(2.48, abs=0.01))
-    assert esiti["orb_cat"] == ("CHIUSURA", pytest.approx(0.36, abs=0.01))
+    # short da 100 chiuso a 99,6: +0,40 − costo azioni 0,54 (spread + commissione) = −0,14 R
+    assert esiti["orb_cat"] == ("CHIUSURA", pytest.approx(-0.14, abs=0.01))
     assert esiti["kumo_nasdaq"] == (None, None)
     assert [r["strategia"] for r in registro.aperti(ora)] == ["kumo_nasdaq"]
 

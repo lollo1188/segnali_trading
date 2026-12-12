@@ -260,6 +260,13 @@ def test_solo_registro(bot, inviati, monkeypatch, tmp_path):
     assert "ORB CAT 👻 <i>solo registro</i>" in registro.riepilogo(7)
 
 
+def test_ritracciamento_avgo_spento_senza_variabile(monkeypatch):
+    monkeypatch.delenv("STRATEGIE_SPENTE", raising=False)
+    monkeypatch.delenv("STRATEGIE_OMBRA", raising=False)
+    ns = __import__("conftest").carica_main("main_test3")
+    assert "pullback_avgo" in ns["STRATEGIE_SPENTE"]
+
+
 def test_ombra_vince_su_spente(monkeypatch):
     """Una strategia sia in STRATEGIE_SPENTE sia in STRATEGIE_OMBRA gira in solo registro;
     il ritracciamento Nasdaq è in solo registro anche senza variabile."""

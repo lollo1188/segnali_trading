@@ -28,6 +28,13 @@ TICKER_AVGO = os.environ.get("TICKER_AVGO", "AVGO")  # Broadcom, Nasdaq
 # Oro (schermata ordine XAU:CFD): spread 0,14$ su 1.785,82$ di esposizione ≈ 0,0078%
 # (prudenziale 0,01%). Spread e tasso variano per orario e strumento: ricontrolla nell'app.
 SPREAD = {"indici": 0.0002, "oro": 0.0001, "materie_prime": 0.0004, "azioni": 0.0004}
+# Commissione di trading andata+ritorno, in % del valore: solo sui CFD su AZIONI ed ETF,
+# 0,25% a ogni esecuzione (apertura e chiusura). Fonte: estratto conto Revolut 08–12/2026,
+# 49 titoli, commissione tra 0,23% e 0,27% del valore di ogni ordine. Indici, oro e materie
+# prime: nessuna commissione.
+COMMISSIONE = {"azioni": 0.005}
+# Costo totale andata+ritorno (spread + commissione): quello usato da bot, registro e backtest
+COSTI = {k: v + COMMISSIONE.get(k, 0.0) for k, v in SPREAD.items()}
 # Commissione notturna sulle posizioni LONG: tasso base (≈3,8%) + mark-up Revolut (3%)
 TASSO_BASE_ANNUO = 0.038
 MARKUP_REVOLUT = 0.03
@@ -40,7 +47,7 @@ class Strategia:
     breve: str           # nome breve, nei messaggi (rischio totale, buongiorno)
     ticker: str          # strumento Yahoo: prezzo attuale, registro, misura del ritardo
     gruppo: str          # strumenti che si muovono insieme (rischio concentrato)
-    spread: float        # costo andata+ritorno in % del valore
+    spread: float        # costo andata+ritorno in % del valore (spread + commissione: COSTI)
     candele: str         # timeframe con cui il registro segue la posizione teorica
     chiusura: str        # chiusura forzata della posizione teorica:
                          #   "oro" 21:45 italiane · "usa" 15:45 New York · "swing" dopo
@@ -50,32 +57,36 @@ class Strategia:
 
 STRATEGIE: Dict[str, Strategia] = {
     "vwap_gold": Strategia("VWAP Reversal Oro", "VWAP Oro", TICKER_GOLD, "oro",
-                           SPREAD["oro"], "15m", "oro", "15min · ordine limite"),
+                           COSTI["oro"], "15m", "oro", "15min · ordine limite"),
     "london_sweep": Strategia("London Sweep Oro", "London Sweep", TICKER_GOLD, "oro",
-                              SPREAD["oro"], "15m", "oro", "15min · 08–10"),
+                              COSTI["oro"], "15m", "oro", "15min · 08–10"),
     "orb_sp500": Strategia("ORB S&amp;P500", "ORB S&amp;P500", TICKER_SP500, "azionario USA",
-                           SPREAD["indici"], "15m", "usa", "15min"),
+                           COSTI["indici"], "15m", "usa", "15min"),
     "kumo_gold_4h": Strategia("Kumo Oro 4H", "Kumo Oro", TICKER_GOLD, "oro",
-                              SPREAD["oro"], "1h", "swing", "swing"),
+                              COSTI["oro"], "1h", "swing", "swing"),
     "kumo_nasdaq": Strategia("Kumo Nasdaq 1H", "Kumo Nasdaq", TICKER_NASDAQ, "azionario USA",
-                             SPREAD["indici"], "1h", "swing", "swing"),
+                             COSTI["indici"], "1h", "swing", "swing"),
     "orb_ant": Strategia("ORB Anthropic PBC", "ORB Anthropic PBC", TICKER_ANT, "azionario USA",
-                         SPREAD["azioni"], "15m", "usa", "15min"),
+                         COSTI["azioni"], "15m", "usa", "15min"),
     "orb_cat": Strategia("ORB CAT", "ORB CAT", TICKER_CAT, "azionario USA",
-                         SPREAD["azioni"], "15m", "usa", "15min"),
+                         COSTI["azioni"], "15m", "usa", "15min"),
     "orb_avgo": Strategia("ORB AVGO", "ORB AVGO", TICKER_AVGO, "azionario USA",
-                          SPREAD["azioni"], "15m", "usa", "15min"),
+                          COSTI["azioni"], "15m", "usa", "15min"),
     "pullback_sp500": Strategia("Ritracciamento S&amp;P500", "Ritracciamento S&amp;P500", TICKER_SP500,
-                                "azionario USA", SPREAD["indici"], "1d", "giornaliera", "giornaliero, solo long"),
+                                "azionario USA", COSTI["indici"], "1d", "giornaliera", "giornaliero, solo long"),
     "pullback_avgo": Strategia("Ritracciamento AVGO", "Ritracciamento AVGO", TICKER_AVGO,
-                               "azionario USA", SPREAD["azioni"], "1d", "giornaliera", "giornaliero, solo long"),
+                               "azionario USA", COSTI["azioni"], "1d", "giornaliera", "giornaliero, solo long"),
     "pullback_nasdaq": Strategia("Ritracciamento Nasdaq 100", "Ritracciamento Nasdaq", TICKER_NASDAQ,
-                                 "azionario USA", SPREAD["indici"], "1d", "giornaliera", "giornaliero, solo long"),
+                                 "azionario USA", COSTI["indici"], "1d", "giornaliera", "giornaliero, solo long"),
 }
 
 # Strategie in solo registro anche senza la variabile STRATEGIE_OMBRA.
 # Per spegnerle del tutto: STRATEGIE_SPENTE; per riceverne i segnali: toglierle da qui.
 OMBRA_PREDEFINITE = {"pullback_nasdaq"}      # dal 9/12/2026: unico candidato di backtest.py nuovi
+# Strategie spente anche senza la variabile STRATEGIE_SPENTE (per riaccenderle: toglierle da qui).
+# pullback_avgo: con le commissioni reali sulle azioni (0,5% andata+ritorno) il backtest
+# passa da PF 1,44 a PF 0,98 (12/12/2026).
+SPENTE_PREDEFINITE = {"pullback_avgo"}
 
 # Risultato atteso dal backtest, per il confronto nel resoconto del sabato (registro.py).
 # Per aggiornarlo: python3 backtest.py r_attesi  e incolla qui il risultato.
@@ -87,11 +98,11 @@ R_ATTESO = {   # strategia: (R medio a trade al netto dei costi, trade nel backt
     "orb_sp500": (0.16, 59),
     "kumo_gold_4h": (-0.12, 10),
     "kumo_nasdaq": (-1.04, 5),
-    "orb_cat": (0.01, 41),
-    "orb_avgo": (0.01, 49),
+    "orb_cat": (-0.35, 42),         # 12/12/2026: con la commissione azioni (0,5% andata+ritorno)
+    "orb_avgo": (-0.34, 49),        # 12/12/2026: idem
     "pullback_sp500": (0.06, 506),
     "pullback_nasdaq": (0.02, 609),
-    "pullback_avgo": (0.06, 262),
+    "pullback_avgo": (-0.00, 262),  # 12/12/2026: idem (PF 0,98) → spenta
 }
 
 # Nome mostrato nei messaggi del ritracciamento (ENTRATA, MANTIENI, ESCI...)
