@@ -68,15 +68,19 @@ def test_finestre_new_york():
 def test_tutti_i_segnali_hanno_la_chiusura_della_candela():
     import inspect
     codice = inspect.getsource(st)
-    assert codice.count('"candela": candle_label') == codice.count('"candela_fine": chiusura_candela') == 8
+    assert codice.count('"candela": candle_label') == codice.count('"candela_fine": chiusura_candela') == 5
 
 
 def test_kumo_valuta_l_ultima_candela_chiusa():
-    """Regressione: il chikou spostato nel futuro faceva valutare una candela di 27 periodi fa."""
-    import inspect
-    for f in (st.check_kumo_gold_4h, st.check_kumo_nasdaq_1h):
-        src = inspect.getsource(f)
-        assert 'df["chikou"]' not in src and 'shift(26)' in src
+    """Regressione: il chikou spostato nel futuro faceva valutare una candela di 27 periodi fa.
+    Gli indicatori del Kumo devono arrivare fino all'ultima candela dei dati."""
+    import numpy as np
+    idx = pd.date_range("2026-01-01", periods=120, freq="1h", tz="UTC")
+    c = 100 + np.cumsum(np.random.default_rng(1).normal(0, 1, len(idx)))
+    df = pd.DataFrame({"Open": c, "High": c + 1, "Low": c - 1, "Close": c, "Volume": 1}, index=idx)
+    ind = st.indicatori_kumo(df)
+    assert ind.index[-1] == idx[-1] and ind.index[0] == idx[51 + 26]
+    assert (ind["c_26"] == df["Close"].shift(26).loc[ind.index]).all()
 
 
 def test_ritracciamento_ingresso_in_giorno_festivo(monkeypatch):

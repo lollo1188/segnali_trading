@@ -22,6 +22,7 @@ VERSIONE CORRETTA:
 """
 import os
 import warnings
+from contextlib import contextmanager
 warnings.filterwarnings("ignore")
 import numpy as np
 import pandas as pd
@@ -30,6 +31,7 @@ from datetime import time
 
 # Gli stessi indicatori del bot: se ne cambia uno, bot e backtest restano allineati.
 from strategies import ROME_TZ, ET_TZ, ema, rsi, resample_4h, atr as atr_calc  # noqa: F401
+from strategies import indicatori_kumo, regola_kumo
 from strategie_config import SPREAD, FINANZIAMENTO_ANNUO
 
 # Spread andata+ritorno in % del VALORE della posizione (fonti in strategie_config.py)
@@ -130,6 +132,35 @@ def _risultato(signals, costo, label, dividi=False):
     return [simulate(df, costo, label),
             simulate(df[df["ts"] < meta], costo, "  1ª metà"),
             simulate(df[df["ts"] >= meta], costo, "  2ª metà")]
+
+
+@contextmanager
+def cattura_segnali(dati=None, silenzioso=False):
+    """Per usare le funzioni backtest_* come generatori di segnali, senza simularli.
+
+    Dentro il blocco, quello che una funzione passerebbe a simulate() finisce in una lista
+    di dict (ts, direction, entry, sl, tp, next_close = uscita teorica, ...), restituita dal
+    `with`; simulate() non viene eseguita e la funzione restituisce None.
+    dati: DataFrame (o funzione(ticker, period, interval)) da usare al posto di get_data,
+    cioè senza scaricare nulla. silenzioso: niente messaggi a schermo.
+    Esempio:  with cattura_segnali() as segnali: backtest_orb_sp500()"""
+    g = globals()
+    presi, originali = [], {k: g[k] for k in ("simulate", "get_data")}
+
+    def finta_simulate(signals_df, *a, **k):
+        if not presi:            # con dividi=True arrivano anche le due metà: basta il totale
+            presi.extend(signals_df.to_dict("records"))
+        return None
+    g["simulate"] = finta_simulate
+    if dati is not None:
+        g["get_data"] = dati if callable(dati) else (lambda *a, **k: dati.copy())
+    if silenzioso:
+        g["print"] = lambda *a, **k: None
+    try:
+        yield presi
+    finally:
+        g.update(originali)
+        g.pop("print", None)
 
 
 def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52, rsi_short=48,
@@ -718,47 +749,22 @@ def backtest_london_sweep_oro(gestione="semplice", label="🟡 LONDON SWEEP ORO"
 
 
 def _segnali_kumo(df, filtro_orario=None, pausa_ore=12, max_candele=60):
-    """Kumo Rider: incrocio Tenkan/Kijun + prezzo oltre la nuvola + RSI + chikou.
-    df già con indice italiano. filtro_orario(ts) -> bool sulle candele valutabili."""
-    h, l, c = df["High"], df["Low"], df["Close"]
-    df = df.copy()
-    df["t_sen"] = (h.rolling(9).max() + l.rolling(9).min()) / 2
-    df["k_sen"] = (h.rolling(26).max() + l.rolling(26).min()) / 2
-    df["s_a"] = ((df["t_sen"] + df["k_sen"]) / 2).shift(26)
-    df["s_b"] = ((h.rolling(52).max() + l.rolling(52).min()) / 2).shift(26)
-    df["c_26"] = c.shift(26)              # chikou: chiusura di 26 candele prima
-    df["rsi14"] = rsi(c, 14)
-    df["atr14"] = atr_calc(df, 14)
-    df = df.dropna()
-
+    """Kumo Rider con gli indicatori e la regola del bot (strategies.indicatori_kumo e
+    regola_kumo). df già con indice italiano. filtro_orario(ts) -> bool sulle candele valutabili."""
+    df = indicatori_kumo(df)
     signals, ultimi = [], {}
     for i in range(1, len(df) - 1):
-        curr, prev = df.iloc[i], df.iloc[i - 1]
         ts = df.index[i]
         if filtro_orario and not filtro_orario(ts):
             continue
-        top, bot = max(curr["s_a"], curr["s_b"]), min(curr["s_a"], curr["s_b"])
-        up = prev["t_sen"] <= prev["k_sen"] and curr["t_sen"] > curr["k_sen"]
-        dn = prev["t_sen"] >= prev["k_sen"] and curr["t_sen"] < curr["k_sen"]
-        entry, a = curr["Close"], curr["atr14"]
-        sig = None
-        if (up and entry > top and 40 < curr["rsi14"] < 65 and entry > curr["c_26"]
-                and curr["t_sen"] > curr["s_a"] and curr["t_sen"] > curr["s_b"]):
-            sl = curr["k_sen"] - 0.3 * a
-            if entry - sl > 0:
-                sig = (1, sl, entry + 2.0 * (entry - sl))
-        elif (dn and entry < bot and 35 < curr["rsi14"] < 60 and entry < curr["c_26"]
-                and curr["t_sen"] < curr["s_a"] and curr["t_sen"] < curr["s_b"]):
-            sl = curr["k_sen"] + 0.3 * a
-            if sl - entry > 0:
-                sig = (-1, sl, entry - 2.0 * (sl - entry))
+        sig = regola_kumo(df.iloc[i], df.iloc[i - 1])
         if sig is None or not _pausa_ok(ultimi, sig[0], ts, pausa_ore):
             continue
         uscita = _uscita_swing(df, i, sig[0], sig[1], sig[2], max_candele)
         if uscita is None:
             continue
         ultimi[sig[0]] = ts
-        signals.append({"entry": entry, "sl": sig[1], "tp": sig[2], "direction": sig[0],
+        signals.append({"entry": df.iloc[i]["Close"], "sl": sig[1], "tp": sig[2], "direction": sig[0],
                         "next_close": uscita, "ts": ts})
     return signals
 
@@ -882,19 +888,9 @@ def backtest_nuovi_strumenti():
 # ═════════════════════════════════════════════════════════════════════════════
 def _segnali_di(fn):
     """Segnali (ts, direzione, entry, sl, tp) che fn() passa a simulate()."""
-    global simulate
-    presi, orig = {}, simulate
-
-    def cattura(sdf, cost, label):
-        presi["df"] = sdf
-        return orig(sdf, cost, label)
-    simulate = cattura
-    try:
+    with cattura_segnali() as segnali:
         fn()
-    finally:
-        simulate = orig
-    sdf = presi.get("df")
-    return [] if sdf is None else list(sdf[["ts", "direction", "entry", "sl", "tp"]].itertuples(index=False))
+    return [(s["ts"], s["direction"], s["entry"], s["sl"], s["tp"]) for s in segnali]
 
 
 MODI_LIMITE = [("mercato", "apertura"), ("limite 15m", ("limite", 3)), ("limite 30m", ("limite", 6)),

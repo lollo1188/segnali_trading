@@ -89,21 +89,10 @@ def orari_ogni(df, minuti, offset):
 
 
 def backtest_segnali(fn, ticker, period, interval):
-    raw = dati(ticker, period, interval)
-    bt.get_data = lambda *a, **k: raw.copy()
-    presi = {}
-    orig = bt.simulate
-    def cattura(sdf, cost, label):
-        presi["df"] = sdf
-        return orig(sdf, cost, label)
-    bt.simulate = cattura
-    fn()
-    bt.simulate = orig
-    sdf = presi.get("df")
-    if sdf is None:
-        return []
-    return [(r.ts, "LONG" if r.direction == 1 else "SHORT", round(float(r.entry), 2))
-            for r in sdf.itertuples()]
+    with bt.cattura_segnali(dati=dati(ticker, period, interval)) as segnali:
+        fn()
+    return [(s["ts"], "LONG" if s["direction"] == 1 else "SHORT", round(float(s["entry"]), 2))
+            for s in segnali]
 
 
 def confronta(nome, live, back, dal=None):

@@ -513,20 +513,11 @@ def check_orb_sp500() -> Optional[dict]:
 # Ichimoku 9/26/52 + RSI 40-65
 # ══════════════════════════════════════════════════════════════════════════════
 
-def check_kumo_gold_4h() -> Optional[dict]:
-    df_1h = get_data(TICKER_GOLD, period="2y", interval="1h")
-    if df_1h is None or len(df_1h) < 100:
-        return None
-
-    df = resample_4h(df_1h)
-    if len(df) < 60:
-        return None
-
-    t_sen, k_sen, s_a, s_b, _ = ichimoku(df)
-    df["t_sen"] = t_sen
-    df["k_sen"] = k_sen
-    df["s_a"] = s_a
-    df["s_b"] = s_b
+def indicatori_kumo(df: pd.DataFrame) -> pd.DataFrame:
+    """Colonne del Kumo Rider (Ichimoku 9/26/52, chikou, RSI14, ATR14), senza le righe incomplete.
+    Usata dal bot e dal backtest (backtest._segnali_kumo): stesse regole per costruzione."""
+    df = df.copy()
+    df["t_sen"], df["k_sen"], df["s_a"], df["s_b"], _ = ichimoku(df)
     # Chikou (regola standard): chiusura attuale contro quella di 26 candele prima.
     # NON usare il chikou "spostato nel futuro" (Close.shift(-26)): per le candele
     # recenti è vuoto, dropna() le scarta e il bot valuterebbe una candela di 27
@@ -534,68 +525,74 @@ def check_kumo_gold_4h() -> Optional[dict]:
     df["c_26"] = df["Close"].shift(26)
     df["rsi14"] = rsi(df["Close"], 14)
     df["atr14"] = atr(df, 14)
-    df = df.dropna()
-    if len(df) < 4:
-        return None
+    return df.dropna()
 
-    # Usa [-2] = ultima candela 4H chiusa, [-1] è ancora in formazione
-    curr = df.iloc[-2]
-    prev = df.iloc[-3]
 
-    kumo_top = max(curr["s_a"], curr["s_b"])
-    kumo_bot = min(curr["s_a"], curr["s_b"])
+def regola_kumo(curr: pd.Series, prev: pd.Series) -> Optional[tuple]:
+    """Kumo Rider sulla candela chiusa curr (prev = quella prima): (direzione, stop, target)
+    con direzione 1 = LONG e −1 = SHORT, oppure None.
+    Incrocio Tenkan/Kijun + prezzo oltre la nuvola + RSI + chikou; stop = Kijun ∓ 0,3 ATR,
+    target a 2R."""
+    top, bot = max(curr["s_a"], curr["s_b"]), min(curr["s_a"], curr["s_b"])
     cross_up = prev["t_sen"] <= prev["k_sen"] and curr["t_sen"] > curr["k_sen"]
     cross_dn = prev["t_sen"] >= prev["k_sen"] and curr["t_sen"] < curr["k_sen"]
-    entry = curr["Close"]
-    a = curr["atr14"]
-
-    if (cross_up and entry > kumo_top and
-            40 < curr["rsi14"] < 65 and
-            entry > curr["c_26"] and
-            curr["t_sen"] > curr["s_a"] and curr["t_sen"] > curr["s_b"]):
+    entry, a = curr["Close"], curr["atr14"]
+    if (cross_up and entry > top and 40 < curr["rsi14"] < 65 and entry > curr["c_26"]
+            and curr["t_sen"] > curr["s_a"] and curr["t_sen"] > curr["s_b"]):
         sl = curr["k_sen"] - 0.3 * a
-        risk = entry - sl
-        if risk <= 0:
-            return None
-        return {
-            "strategia": "🟡 KUMO RIDER ORO 4H",
-            "asset": "Oro (future COMEX GC)",
-            "prezzi_future": True,
-            "timeframe": "4H (swing)",
-            "direzione": "LONG",
-            "entry": fmt(entry),
-            "sl": fmt(sl),
-            "tp": fmt(entry + 2.0 * risk),
-            "rr": "1:2",
-            "candela": candle_label(curr.name, 240),
-            "candela_fine": chiusura_candela(curr.name, 240),
-            "note": f"Tenkan cross Kijun | Sopra nuvola | RSI {curr['rsi14']:.0f} | ⚠️ Overnight OK se R:R ≥ 1.5 già raggiunto"
-        }
-
-    if (cross_dn and entry < kumo_bot and
-            35 < curr["rsi14"] < 60 and
-            entry < curr["c_26"] and
-            curr["t_sen"] < curr["s_a"] and curr["t_sen"] < curr["s_b"]):
+        return (1, sl, entry + 2.0 * (entry - sl)) if entry - sl > 0 else None
+    if (cross_dn and entry < bot and 35 < curr["rsi14"] < 60 and entry < curr["c_26"]
+            and curr["t_sen"] < curr["s_a"] and curr["t_sen"] < curr["s_b"]):
         sl = curr["k_sen"] + 0.3 * a
-        risk = sl - entry
-        if risk <= 0:
-            return None
-        return {
-            "strategia": "🔴 KUMO RIDER ORO 4H",
-            "asset": "Oro (future COMEX GC)",
-            "prezzi_future": True,
-            "timeframe": "4H (swing)",
-            "direzione": "SHORT",
-            "entry": fmt(entry),
-            "sl": fmt(sl),
-            "tp": fmt(entry - 2.0 * risk),
-            "rr": "1:2",
-            "candela": candle_label(curr.name, 240),
-            "candela_fine": chiusura_candela(curr.name, 240),
-            "note": f"Tenkan cross Kijun al ribasso | Sotto nuvola | RSI {curr['rsi14']:.0f} | ⚠️ Overnight OK se R:R ≥ 1.5"
-        }
-
+        return (-1, sl, entry - 2.0 * (sl - entry)) if sl - entry > 0 else None
     return None
+
+
+def _check_kumo(df: Optional[pd.DataFrame], *, minuti: int, nome: str, simbolo_long: str,
+                campi: dict, avviso_long: str = "≥ 1.5", orario=None) -> Optional[dict]:
+    """Segnale Kumo Rider sull'ultima candela chiusa di df (candele da `minuti`).
+    campi = asset, timeframe ed eventuali altri campi del messaggio;
+    orario(ts) -> bool: candele valutabili (None = tutte)."""
+    if df is None or len(df) < 60:
+        return None
+    df = indicatori_kumo(df)
+    if len(df) < 4:
+        return None
+    # Usa [-2] = ultima candela chiusa, [-1] è ancora in formazione
+    if orario and not orario(df.index[-2]):
+        return None
+    curr, prev = df.iloc[-2], df.iloc[-3]
+    segnale = regola_kumo(curr, prev)
+    if segnale is None:
+        return None
+    d, sl, tp = segnale
+    rsi_txt = f"RSI {curr['rsi14']:.0f}"
+    if d == 1:
+        note = f"Tenkan cross Kijun | Sopra nuvola | {rsi_txt} | ⚠️ Overnight OK se R:R {avviso_long}"
+    else:
+        note = f"Tenkan cross Kijun al ribasso | Sotto nuvola | {rsi_txt} | ⚠️ Overnight OK se R:R ≥ 1.5"
+    return {
+        "strategia": f"{simbolo_long if d == 1 else '🔴'} {nome}",
+        **campi,
+        "direzione": "LONG" if d == 1 else "SHORT",
+        "entry": fmt(curr["Close"]),
+        "sl": fmt(sl),
+        "tp": fmt(tp),
+        "rr": "1:2",
+        "candela": candle_label(curr.name, minuti),
+        "candela_fine": chiusura_candela(curr.name, minuti),
+        "note": note,
+    }
+
+
+def check_kumo_gold_4h() -> Optional[dict]:
+    df_1h = get_data(TICKER_GOLD, period="2y", interval="1h")
+    if df_1h is None or len(df_1h) < 100:
+        return None
+    return _check_kumo(resample_4h(df_1h), minuti=240, nome="KUMO RIDER ORO 4H", simbolo_long="🟡",
+                       campi={"asset": "Oro (future COMEX GC)", "prezzi_future": True,
+                              "timeframe": "4H (swing)"},
+                       avviso_long="≥ 1.5 già raggiunto")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -605,85 +602,10 @@ def check_kumo_gold_4h() -> Optional[dict]:
 # ══════════════════════════════════════════════════════════════════════════════
 
 def check_kumo_nasdaq_1h() -> Optional[dict]:
-    df = get_data(TICKER_NASDAQ, period="2y", interval="1h")
-    if df is None or len(df) < 60:
-        return None
-
-    t_sen, k_sen, s_a, s_b, _ = ichimoku(df)
-    df["t_sen"] = t_sen
-    df["k_sen"] = k_sen
-    df["s_a"] = s_a
-    df["s_b"] = s_b
-    # Chikou (regola standard): chiusura attuale contro quella di 26 candele prima.
-    # NON usare il chikou "spostato nel futuro" (Close.shift(-26)): per le candele
-    # recenti è vuoto, dropna() le scarta e il bot valuterebbe una candela di 27
-    # periodi fa (errore corretto il 27/11/2026).
-    df["c_26"] = df["Close"].shift(26)
-    df["rsi14"] = rsi(df["Close"], 14)
-    df["atr14"] = atr(df, 14)
-    df = df.dropna()
-    if len(df) < 4:
-        return None
-
-    # Usa [-2] = ultima candela 1H chiusa, [-1] è ancora in formazione
-    if not in_orario_et(APERTURA_USA_ET, time(15, 0), df.index[-2]):
-        return None
-
-    curr = df.iloc[-2]
-    prev = df.iloc[-3]
-
-    kumo_top = max(curr["s_a"], curr["s_b"])
-    kumo_bot = min(curr["s_a"], curr["s_b"])
-    cross_up = prev["t_sen"] <= prev["k_sen"] and curr["t_sen"] > curr["k_sen"]
-    cross_dn = prev["t_sen"] >= prev["k_sen"] and curr["t_sen"] < curr["k_sen"]
-    entry = curr["Close"]
-    a = curr["atr14"]
-
-    if (cross_up and entry > kumo_top and
-            40 < curr["rsi14"] < 65 and
-            entry > curr["c_26"] and
-            curr["t_sen"] > curr["s_a"] and curr["t_sen"] > curr["s_b"]):
-        sl = curr["k_sen"] - 0.3 * a
-        risk = entry - sl
-        if risk <= 0:
-            return None
-        return {
-            "strategia": "🔵 KUMO RIDER NASDAQ 1H",
-            "asset": "Nasdaq 100",
-            "timeframe": "1H (swing)",
-            "direzione": "LONG",
-            "entry": fmt(entry),
-            "sl": fmt(sl),
-            "tp": fmt(entry + 2.0 * risk),
-            "rr": "1:2",
-            "candela": candle_label(curr.name, 60),
-            "candela_fine": chiusura_candela(curr.name, 60),
-            "note": f"Tenkan cross Kijun | Sopra nuvola | RSI {curr['rsi14']:.0f} | ⚠️ Overnight OK se R:R ≥ 1.5"
-        }
-
-    if (cross_dn and entry < kumo_bot and
-            35 < curr["rsi14"] < 60 and
-            entry < curr["c_26"] and
-            curr["t_sen"] < curr["s_a"] and curr["t_sen"] < curr["s_b"]):
-        sl = curr["k_sen"] + 0.3 * a
-        risk = sl - entry
-        if risk <= 0:
-            return None
-        return {
-            "strategia": "🔴 KUMO RIDER NASDAQ 1H",
-            "asset": "Nasdaq 100",
-            "timeframe": "1H (swing)",
-            "direzione": "SHORT",
-            "entry": fmt(entry),
-            "sl": fmt(sl),
-            "tp": fmt(entry - 2.0 * risk),
-            "rr": "1:2",
-            "candela": candle_label(curr.name, 60),
-            "candela_fine": chiusura_candela(curr.name, 60),
-            "note": f"Tenkan cross Kijun al ribasso | Sotto nuvola | RSI {curr['rsi14']:.0f} | ⚠️ Overnight OK se R:R ≥ 1.5"
-        }
-
-    return None
+    return _check_kumo(get_data(TICKER_NASDAQ, period="2y", interval="1h"), minuti=60,
+                       nome="KUMO RIDER NASDAQ 1H", simbolo_long="🔵",
+                       campi={"asset": "Nasdaq 100", "timeframe": "1H (swing)"},
+                       orario=lambda ts: in_orario_et(APERTURA_USA_ET, time(15, 0), ts))
 
 
 # ══════════════════════════════════════════════════════════════════════════════
