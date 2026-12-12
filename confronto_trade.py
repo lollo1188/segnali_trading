@@ -1,7 +1,11 @@
 """
 CONFRONTO TRA I TUOI TRADE E I SEGNALI DEL BOT
 
-Uso:  python3 confronto_trade.py estratto.csv [--tutti] [--csv confronto.csv] [--grafico confronto.png]
+Uso:  python3 confronto_trade.py estratto.csv [--conto estratto_conto.csv] [--tutti]
+                                    [--csv confronto.csv] [--grafico confronto.png]
+      --conto: l'estratto conto del conto trading (trading-account-statement_*.csv): aggiunge
+      orari, tipo d'ordine di uscita (manuale, stop, limite) e commissioni di trading, e
+      abbina i trade ai segnali anche per orario
       --csv: salva anche una riga per segnale e per trade fuori dai segnali, in CSV
       (separatore ";" e virgola decimale, si apre direttamente in Excel)
       --grafico: salva un PNG con il P&L cumulato per gruppo di trade e, per i segnali
@@ -45,6 +49,10 @@ SIMBOLI = {
 OMBRA = {"orb_cat", "orb_avgo", "pullback_nasdaq"}
 ORO = {"XAU:CFD"}          # prezzi del bot (future) non confrontabili con Revolut (spot)
 BASE_ORO_MAX = 45.0       # differenza massima plausibile future − spot, in $
+ATTESA_MAX = {"kumo_gold_4h": pd.Timedelta(hours=24), "kumo_nasdaq": pd.Timedelta(hours=24),
+              "pullback_sp500": pd.Timedelta(hours=24), "pullback_nasdaq": pd.Timedelta(hours=24),
+              "pullback_avgo": pd.Timedelta(hours=24)}
+ATTESA_PREDEFINITA = pd.Timedelta(hours=2)   # intraday: ingresso entro 2 ore dal segnale
 GIORNI_TOLLERANZA = {"kumo_gold_4h": 1, "kumo_nasdaq": 1}   # swing: ingresso anche il giorno dopo
 
 
@@ -86,6 +94,88 @@ def leggi_estratto(percorso):
                                     "descrizione": r.get("Description", ""),
                                     "simbolo": r.get("Symbol", ""), "importo": _num(r.get("Amount", "0"))})
     return trade, commissioni
+
+
+# ── Estratto conto Revolut: orari, tipo d'ordine e commissioni ────────────────
+TIPI_ORDINE = {"Trade - Market": "manuale", "Trade - Stop": "stop", "Trade - Limit": "limite"}
+
+
+def _importo(x):
+    """'USD 7,091.68' → 7091.68; '-' o vuoto → None."""
+    x = (x or "").replace("$", "").replace(",", "").split()
+    return float(x[-1]) if x and x[-1] != "-" else None
+
+
+def leggi_conto(percorso):
+    """(esecuzioni, commissioni di trading) dall'estratto conto del conto trading Revolut
+    (trading-account-statement_*.csv). Orari in ora italiana."""
+    esecuzioni, commissioni = [], []
+    with open(percorso, newline="", encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            tipo = r.get("Type", "")
+            quando = pd.Timestamp(r["Date"]).tz_convert("Europe/Rome")
+            if tipo in TIPI_ORDINE:
+                esecuzioni.append({"quando": quando, "simbolo": r["Symbol"], "ordine": TIPI_ORDINE[tipo],
+                                   "lato": 1 if r["Side"].lower() == "buy" else -1,
+                                   "quantita": _importo(r["Quantity"]), "prezzo": _importo(r["Price"])})
+            elif tipo == "Trading fee":
+                commissioni.append({"quando": quando, "simbolo": r["Symbol"], "importo": _importo(r["Value"])})
+    return esecuzioni, commissioni
+
+
+def _trova(esecuzioni, usate, simbolo, lato, quantita, prezzo, giorno):
+    """L'esecuzione con simbolo, lato, quantità e prezzo uguali (l'estratto conto arrotonda
+    ai centesimi): prima lo stesso giorno (UTC),
+    poi il giorno prima o dopo (per sicurezza sul fuso delle date dell'estratto P&L)."""
+    for scarto in (0, 1):
+        for i, e in enumerate(esecuzioni):
+            if (i not in usate and e["simbolo"] == simbolo and e["lato"] == lato
+                    and abs((e["giorno"] - giorno).days) == scarto
+                    and e["quantita"] is not None and abs(e["quantita"] - quantita) < 1e-6
+                    and e["prezzo"] is not None and abs(e["prezzo"] - prezzo) <= 0.0051 + 1e-6 * prezzo):
+                usate.add(i)
+                return e
+    return None
+
+
+def completa_con_conto(trade, esecuzioni, commissioni):
+    """Aggiunge ai trade dell'estratto P&L: ora d'ingresso e d'uscita, tipo d'ordine di
+    ingresso e uscita (manuale = a mercato, stop = stop loss, limite = take profit o
+    ordine limite) e commissioni di trading. Restituisce quanti trade ha completato.
+    Le date dell'estratto P&L sono in UTC, come quelle dell'estratto conto."""
+    usate, fatti = set(), 0
+    per_ora = defaultdict(float)
+    for c in commissioni:
+        per_ora[(c["simbolo"], c["quando"])] += c["importo"] or 0.0
+    sotto = [dict(e, giorno=e["quando"].tz_convert("UTC").date()) for e in esecuzioni]
+    contate = set()             # commissioni già assegnate (un'esecuzione può aprire più trade)
+
+    def commissione(simbolo, quando):
+        if (simbolo, quando) in contate:
+            return 0.0
+        contate.add((simbolo, quando))
+        return per_ora.get((simbolo, quando), 0.0)
+
+    for t in trade:
+        chiude = _trova(sotto, usate, t["simbolo"], -t["direzione"], t["quantita"], t["chiusura"], t["chiuso"])
+        if chiude is None:
+            continue
+        apre = _trova(sotto, usate, t["simbolo"], t["direzione"], t["quantita"], t["apertura"], t["aperto"])
+        if apre is None:
+            # Posizione aperta in un colpo e chiusa a pezzi, o mediata con più ingressi
+            # (prezzo medio): l'ultima esecuzione d'ingresso dello stesso giorno, prima
+            # della chiusura, a un prezzo entro l'1% del prezzo medio.
+            simili = [e for e in sotto if e["simbolo"] == t["simbolo"] and e["lato"] == t["direzione"]
+                      and e["giorno"] == t["aperto"] and e["quando"] <= chiude["quando"]
+                      and e["prezzo"] is not None and abs(e["prezzo"] - t["apertura"]) <= 0.01 * t["apertura"]]
+            if not simili:
+                continue
+            apre = simili[-1]
+        fatti += 1
+        t.update(ora_apertura=apre["quando"], ora_chiusura=chiude["quando"],
+                 ordine_apertura=apre["ordine"], ordine_chiusura=chiude["ordine"],
+                 commissioni=commissione(t["simbolo"], apre["quando"]) + commissione(t["simbolo"], chiude["quando"]))
+    return fatti
 
 
 # ── Segnali ricalcolati dal backtest ──────────────────────────────────────────
@@ -177,6 +267,11 @@ def abbina(segnali, trade):
         candidati = [(i, t) for i, t in enumerate(trade)
                      if i not in usati and t["simbolo"] == s["simbolo"] and t["direzione"] == s["direzione"]
                      and 0 <= (t["aperto"] - giorno).days <= tolleranza]
+        # Con l'estratto conto ci sono gli orari: ingresso da 5 minuti prima del segnale
+        # (candela appena chiusa) a ATTESA_MAX dopo
+        attesa = ATTESA_MAX.get(s["strategia"], ATTESA_PREDEFINITA)
+        candidati = [(i, t) for i, t in candidati if "ora_apertura" not in t
+                     or s["quando"] - pd.Timedelta(minutes=5) <= t["ora_apertura"] <= s["quando"] + attesa]
         if s["simbolo"] in ORO:
             # future COMEX − spot Revolut: di solito tra 0 e ~45$ (contango). Fuori da lì
             # (più 1 R di tolleranza) il trade non può essere quel segnale.
@@ -187,6 +282,9 @@ def abbina(segnali, trade):
         else:
             candidati = [(i, t) for i, t in candidati if abs(t["apertura"] - s["entry"]) <= _rischio(s)]
             candidati.sort(key=lambda it: abs(it[1]["apertura"] - s["entry"]))
+        con_ora = [c for c in candidati if "ora_apertura" in c[1]]
+        if con_ora:      # con gli orari vince il trade più vicino al segnale
+            candidati = sorted(con_ora, key=lambda it: it[1]["ora_apertura"] - s["quando"])
         scelto = candidati[0] if candidati else None
         if scelto:
             usati.add(scelto[0])
@@ -232,7 +330,7 @@ def resoconto(righe, fuori, trade, copertura, dal, al, tutti=False):
     p(f"CONFRONTO TRADE ↔ SEGNALI  ({dal:%d/%m/%Y} – {al:%d/%m/%Y})")
     p("")
     p(f"{'Data':<12}{'Strategia':<17}{'Dir':<6}{'Entry':>10}{'Tuo':>11}{'Δ ingr':>8}"
-      f"{'R reale':>9}{'R teor':>8}{'Diff':>7}{'P&L':>10}")
+      f"{'R reale':>9}{'R teor':>8}{'Diff':>7}{'P&L':>10}  {'Ingr.':<6}{'Uscita':<15}")
     for r in righe:
         s, t = r["segnale"], r["trade"]
         if t is None and s["strategia"] in OMBRA and not tutti:
@@ -244,16 +342,23 @@ def resoconto(righe, fuori, trade, copertura, dal, al, tutti=False):
         diff = None if r["r_reale"] is None else r["r_reale"] - r["r_teorico"]
         dx = "LONG" if s["direzione"] == 1 else "SHORT"
         ingr = "  n/d " if (t is not None and r["scarto_ingresso"] is None) else _fmt_r(r["scarto_ingresso"])
+        ora_in = f"{t['ora_apertura']:%H:%M}" if t is not None and "ora_apertura" in t else ""
+        uscita = (f"{t['ordine_chiusura']} {t['ora_chiusura']:%d/%m %H:%M}"
+                  if t is not None and "ora_chiusura" in t else "")
         p(f"{s['quando']:%d/%m %H:%M}  {nome:<17}{dx:<6}{s['entry']:>10.2f}{tuo:>11}{ingr:>8}"
-          f"{_fmt_r(r['r_reale']):>9}{_fmt_r(r['r_teorico']):>8}{_fmt_r(diff):>7}{pnl:>10}")
+          f"{_fmt_r(r['r_reale']):>9}{_fmt_r(r['r_teorico']):>8}{_fmt_r(diff):>7}{pnl:>10}  {ora_in:<6}{uscita:<15}")
     p("")
     p("* = strategia in ombra (nessun messaggio Telegram)."
       + (f" Nascosti {nascosti} suoi segnali non presi (--tutti per vederli)." if nascosti else ""))
     p("Δ ingr = quanto meglio (+) o peggio (−) del segnale sei entrato, in R (oro: n/d, future vs spot).")
     p("R reale = (chiusura − apertura) / rischio del segnale. R teor = tenendo fino a stop/target/chiusura.")
     p("Diff = R reale − R teor: positivo se la tua gestione ha reso più delle regole del segnale.")
-    p("Oro: abbinato per giorno, direzione e prezzo compatibile (future − spot tra 0 e 45$):")
-    p("     l'estratto non ha gli orari, controlla a mano le righe dell'oro.")
+    con_orari = any("ora_apertura" in t for t in trade)
+    if con_orari:
+        p("Ingr./Uscita (dall'estratto conto, ora italiana): manuale = chiusa da te a mercato,")
+        p("     stop = scattato lo stop loss, limite = take profit (o ordine limite).")
+    p("Oro: abbinato per " + ("orario, " if con_orari else "giorno, ")
+      + "direzione e prezzo compatibile (future − spot tra 0 e 45$): controlla a mano.")
     p("")
 
     p("RIEPILOGO PER STRATEGIA")
@@ -295,6 +400,25 @@ def resoconto(righe, fuori, trade, copertura, dal, al, tutti=False):
         p(f"  su strumenti dei segnali ma prima della copertura dei dati: {len(prima)} trade, "
           f"P&L {sum(t['pnl'] for t in prima):+.2f} (non confrontabili)")
     presi = [r for r in righe if r["trade"] is not None]
+    if any("ordine_chiusura" in r["trade"] for r in presi):
+        p("")
+        p("COME HAI CHIUSO I SEGNALI PRESI")
+        per_uscita = defaultdict(list)
+        for r in presi:
+            per_uscita[r["trade"].get("ordine_chiusura", "sconosciuto")].append(r)
+        for tipo, rr in sorted(per_uscita.items()):
+            reale = sum(r["r_reale"] for r in rr)
+            teor = sum(r["r_teorico"] for r in rr)
+            p(f"  {tipo:<12}{len(rr):>3} trade   R reale {reale:+6.2f}   R teorico {teor:+6.2f}")
+    if any("commissioni" in t for t in trade):
+        p("")
+        p("COMMISSIONI DI TRADING (estratto conto, non incluse nel P&L lordo)")
+        gruppi = (("segnali presi", [r["trade"] for r in presi]),
+                  ("strumenti dei segnali, senza segnale", coperti), ("altri strumenti", altri),
+                  ("prima della copertura dei dati", prima))
+        for nome, gruppo in gruppi:
+            if gruppo:
+                p(f"  {nome:<38}{sum(t.get('commissioni', 0.0) for t in gruppo):+10.2f}")
     p("")
     p(f"TOTALE: {len(righe)} segnali, {len(presi)} presi; P&L dei trade sui segnali "
       f"{sum(r['trade']['pnl'] for r in presi):+.2f}; trade nell'estratto {len(trade)}.")
@@ -304,7 +428,17 @@ def resoconto(righe, fuori, trade, copertura, dal, al, tutti=False):
 COLONNE_CSV = ["tipo", "data", "ora_segnale", "strumento", "strategia", "ombra", "direzione",
                "entry_segnale", "stop_segnale", "target_segnale", "uscita_teorica",
                "tuo_ingresso", "tua_uscita", "quantita", "chiusura", "pnl", "valuta",
-               "delta_ingresso_R", "R_reale", "R_teorico", "differenza_R"]
+               "delta_ingresso_R", "R_reale", "R_teorico", "differenza_R",
+               "ora_ingresso", "ordine_ingresso", "ora_uscita", "ordine_uscita", "commissioni"]
+
+
+def _dal_conto(t):
+    """Colonne dall'estratto conto (vuote se il trade non vi è stato trovato)."""
+    if not t or "ora_apertura" not in t:
+        return {}
+    return {"ora_ingresso": f"{t['ora_apertura']:%Y-%m-%d %H:%M}", "ordine_ingresso": t["ordine_apertura"],
+            "ora_uscita": f"{t['ora_chiusura']:%Y-%m-%d %H:%M}", "ordine_uscita": t["ordine_chiusura"],
+            "commissioni": t["commissioni"]}
 
 
 def _cella(v):
@@ -340,7 +474,7 @@ def tabella(righe, fuori, copertura, dal, al, tutti=False):
             "quantita": t and t["quantita"], "chiusura": t and t["chiuso"].isoformat(),
             "pnl": t and t["pnl"], "valuta": t and t["valuta"],
             "delta_ingresso_R": r["scarto_ingresso"], "R_reale": r["r_reale"],
-            "R_teorico": r["r_teorico"], "differenza_R": diff,
+            "R_teorico": r["r_teorico"], "differenza_R": diff, **_dal_conto(t),
         })
     for t in fuori:
         if t["simbolo"] not in da:
@@ -353,7 +487,7 @@ def tabella(righe, fuori, copertura, dal, al, tutti=False):
                      "direzione": "LONG" if t["direzione"] == 1 else "SHORT",
                      "tuo_ingresso": t["apertura"], "tua_uscita": t["chiusura"],
                      "quantita": t.get("quantita"), "chiusura": t["chiuso"].isoformat() if t.get("chiuso") else None,
-                     "pnl": t["pnl"], "valuta": t.get("valuta")})
+                     "pnl": t["pnl"], "valuta": t.get("valuta"), **_dal_conto(t)})
     dati.sort(key=lambda d: (d["data"], d.get("ora_segnale") or "~"))   # senza orario: in fondo al giorno
     return dati
 
@@ -460,7 +594,8 @@ def main(argv):
     tutti = "--tutti" in argv
     argv = [a for a in argv if a != "--tutti"]
     uscite = {}
-    for opzione, predefinito in (("--csv", "confronto_trade.csv"), ("--grafico", "confronto_trade.png")):
+    for opzione, predefinito in (("--csv", "confronto_trade.csv"), ("--grafico", "confronto_trade.png"),
+                                 ("--conto", None)):
         if opzione in argv:
             k = argv.index(opzione)
             valore = argv[k + 1] if k + 1 < len(argv) and not argv[k + 1].startswith("--") else None
@@ -470,6 +605,10 @@ def main(argv):
     if not trade:
         print("Nessun trade nell'estratto.")
         return 1
+    if uscite.get("--conto"):
+        esecuzioni, commissioni = leggi_conto(uscite["--conto"])
+        n = completa_con_conto(trade, esecuzioni, commissioni)
+        print(f"Estratto conto: orari e tipo d'ordine trovati per {n} trade su {len(trade)}.\n")
     dal = min(t["aperto"] for t in trade)
     al = max(t["aperto"] for t in trade)
     segnali, copertura = segnali_dal_backtest()

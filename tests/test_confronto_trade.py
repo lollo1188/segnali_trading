@@ -113,3 +113,44 @@ def test_grafico(tmp_path):
     f = tmp_path / "grafico.png"
     ct.disegna_grafico(f, dati, date(2026, 12, 1), date(2026, 12, 31))
     assert f.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+CONTO = """Date,Symbol,Type,Side,Quantity,Price,Margin,Value
+2026-12-10T15:33:49.567Z,SPX500:CFD,Trade - Market,Sell,1,USD 7144.21,$357.21,USD 7144.21
+2026-12-10T20:59:04.265Z,SPX500:CFD,Trade - Limit,Buy,1,USD 7120.00,$356.00,USD 7120.00
+2026-12-10T16:00:00.000Z,SPX500:CFD,Trade - Market,Buy,1,USD 7100.00,$355.00,USD 7100.00
+2026-12-10T17:00:00.000Z,SPX500:CFD,Trade - Stop,Sell,1,USD 7110.00,$355.50,USD 7110.00
+2026-12-11T09:07:36.991Z,XAU:CFD,Trade - Market,Sell,1,USD 3718.53,$185.93,USD 3718.53
+2026-12-11T09:09:55.113Z,XAU:CFD,Trade - Stop,Buy,1,USD 3720.00,$186.00,USD 3720.00
+2026-12-11T14:00:00.000Z,XPD:CFD,Trade - Market,Buy,1,USD 1000,$200,USD 1000
+2026-12-11T14:00:00.000Z,XPD:CFD,Trading fee,-,-,-,-,USD -2.50
+2026-12-11T15:00:00.000Z,XPD:CFD,Trade - Market,Sell,1,USD 990,$198,USD 990
+2026-12-11T15:00:00.000Z,XPD:CFD,Trading fee,-,-,-,-,USD -2.48
+2026-12-11T15:30:00.000Z,CAT:CFD,Trade - Market,Buy,1000,USD 500,$100000,"USD 500,000"
+2026-12-11T15:45:00.000Z,CAT:CFD,Trade - Market,Sell,1000,USD 501,$100200,"USD 501,000"
+"""
+
+
+def test_estratto_conto_orari_ordini_e_commissioni(tmp_path):
+    (tmp_path / "pnl.csv").write_text(CSV)
+    (tmp_path / "conto.csv").write_text(CONTO)
+    trade, _ = ct.leggi_estratto(tmp_path / "pnl.csv")
+    esecuzioni, commissioni = ct.leggi_conto(tmp_path / "conto.csv")
+    assert ct.completa_con_conto(trade, esecuzioni, commissioni) == 5
+    short, long_, oro, pd_, cat = trade
+    assert short["ordine_chiusura"] == "limite" and f"{short['ora_apertura']:%H:%M}" == "16:33"   # ora italiana
+    assert long_["ordine_apertura"] == "manuale" and long_["ordine_chiusura"] == "stop"
+    assert oro["ordine_chiusura"] == "stop"
+    assert abs(pd_["commissioni"] + 4.98) < 1e-9 and cat["commissioni"] == 0.0
+
+
+def test_con_gli_orari_si_abbina_il_trade_vicino_al_segnale(tmp_path):
+    (tmp_path / "pnl.csv").write_text(CSV)
+    (tmp_path / "conto.csv").write_text(CONTO)
+    trade, _ = ct.leggi_estratto(tmp_path / "pnl.csv")
+    ct.completa_con_conto(trade, *ct.leggi_conto(tmp_path / "conto.csv"))
+    # segnale short alle 16:30: il trade delle 16:33 sì; lo stesso segnale alle 12:00 no (ingresso oltre 2 ore)
+    vicino = _segnale("orb_sp500", "2026-12-10 16:30", -1, 7158.44, 7175.0, 7145.0)
+    lontano = _segnale("orb_sp500", "2026-12-10 12:00", -1, 7158.44, 7175.0, 7145.0)
+    assert ct.abbina([vicino], trade)[0][0][1]["ordine_chiusura"] == "limite"
+    assert ct.abbina([lontano], trade)[0][0][1] is None

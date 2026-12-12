@@ -180,7 +180,7 @@ Railway riavvia il bot da solo quando cambi una variabile.
 | `notifier.py` · `news_filter.py` | messaggi Telegram · calendario notizie e orari di mercato |
 | `registro.py` · `stato.py` · `ritardi.py` · `buongiorno.py` | esiti teorici · memoria su file · ritardo dei dati · messaggio delle 07:50 |
 | `backtest.py` · `backtest_sperimentale.py` · `verifica_backtest.py` | backtest del bot · strategie non nel bot · confronto bot/backtest |
-| `confronto_trade.py` | i tuoi trade (estratto P&L Revolut in CSV) a confronto con i segnali: presi o no, prezzo d'ingresso, R reale e teorico, trade fuori dai segnali |
+| `confronto_trade.py` | i tuoi trade (dichiarazione P&L ed estratto conto Revolut in CSV) a confronto con i segnali: presi o no, prezzo e ora d'ingresso, come hai chiuso (manuale, stop, limite), R reale e teorico, commissioni, trade fuori dai segnali |
 
 **Aggiungere una strategia:**
 1. aggiungi una riga in `STRATEGIE` (`strategie_config.py`);
