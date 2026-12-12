@@ -84,3 +84,18 @@ def test_resoconto_nasconde_ombra_non_prese_e_separa_copertura():
     assert "prima della copertura dei dati: 1 trade" in testo
     assert "su altri strumenti: 1 trade, P&L -10.00" in testo
     assert "orb_cat*" in ct.resoconto(righe, [], [], cop, date(2026, 8, 1), date(2026, 12, 31), tutti=True)
+
+
+def test_scrive_csv(tmp_path):
+    s = _segnale("orb_sp500", "2026-12-10 16:30", -1, 7160.0, 7170.0, 7135.0)
+    t = {"aperto": date(2026, 12, 10), "chiuso": date(2026, 12, 10), "simbolo": "SPX500:CFD",
+         "direzione": -1, "quantita": 1.0, "apertura": 7162.0, "chiusura": 7150.0, "pnl": 12.0, "valuta": "USD"}
+    altro = dict(t, simbolo="XPD:CFD", pnl=-10.5)
+    righe = ct.righe_confronto([(s, t)])
+    f = tmp_path / "out.csv"
+    n = ct.scrivi_csv(f, righe, [altro], {"orb_sp500": date(2026, 12, 1)}, date(2026, 12, 1), date(2026, 12, 31))
+    testo = f.read_text(encoding="utf-8-sig").splitlines()
+    assert n == 2 and testo[0].startswith("tipo;data;")
+    assert testo[1].startswith("segnale preso;2026-12-10;16:30;SPX500:CFD;orb_sp500;no;SHORT;7160;")
+    assert ";1,2;2,5;-1,3" in testo[1]          # R reale, R teorico, differenza
+    assert testo[2].startswith("fuori segnali (altro strumento);2026-12-10;;XPD:CFD") and ";-10,5;" in testo[2]

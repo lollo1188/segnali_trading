@@ -11,3 +11,4 @@ cache_azioni/
 
 # Estratti Revolut (dati personali): non nel repository
 trading-pnl-statement*.csv
+confronto*.csv

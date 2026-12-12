@@ -1,7 +1,9 @@
 """
 CONFRONTO TRA I TUOI TRADE E I SEGNALI DEL BOT
 
-Uso:  python3 confronto_trade.py estratto.csv [--tutti]
+Uso:  python3 confronto_trade.py estratto.csv [--tutti] [--csv confronto.csv]
+      --csv: salva anche una riga per segnale e per trade fuori dai segnali, in CSV
+      (separatore ";" e virgola decimale, si apre direttamente in Excel)
       (l'estratto è la "dichiarazione P&L" di Revolut in CSV: trading-pnl-statement_*.csv)
 
 Per ogni segnale del periodo dice:
@@ -297,12 +299,79 @@ def resoconto(righe, fuori, trade, copertura, dal, al, tutti=False):
     return "\n".join(out)
 
 
+COLONNE_CSV = ["tipo", "data", "ora_segnale", "strumento", "strategia", "ombra", "direzione",
+               "entry_segnale", "stop_segnale", "target_segnale", "uscita_teorica",
+               "tuo_ingresso", "tua_uscita", "quantita", "chiusura", "pnl", "valuta",
+               "delta_ingresso_R", "R_reale", "R_teorico", "differenza_R"]
+
+
+def _cella(v):
+    """Numeri con la virgola decimale: il CSV si apre direttamente in Excel italiano."""
+    if v is None:
+        return ""
+    if isinstance(v, float):
+        return f"{v:.4f}".rstrip("0").rstrip(".").replace(".", ",")
+    return str(v)
+
+
+def scrivi_csv(percorso, righe, fuori, copertura, dal, al, tutti=False):
+    """Una riga per segnale (preso o no) e una per ogni trade fuori dai segnali.
+    Separatore ";" e virgola decimale (Excel in italiano)."""
+    da = copertura_simboli(copertura)
+    dati = []
+    for r in righe:
+        s, t = r["segnale"], r["trade"]
+        if not dal <= s["quando"].date() <= al:
+            continue
+        if t is None and s["strategia"] in OMBRA and not tutti:
+            continue
+        diff = None if r["r_reale"] is None else r["r_reale"] - r["r_teorico"]
+        dati.append({
+            "tipo": "segnale preso" if t else "segnale non preso",
+            "data": (t["aperto"] if t else s["quando"].date()).isoformat(),
+            "ora_segnale": f"{s['quando']:%H:%M}", "strumento": s["simbolo"], "strategia": s["strategia"],
+            "ombra": "sì" if s["strategia"] in OMBRA else "no",
+            "direzione": "LONG" if s["direzione"] == 1 else "SHORT",
+            "entry_segnale": s["entry"], "stop_segnale": s["sl"], "target_segnale": s["tp"],
+            "uscita_teorica": s["uscita"],
+            "tuo_ingresso": t and t["apertura"], "tua_uscita": t and t["chiusura"],
+            "quantita": t and t["quantita"], "chiusura": t and t["chiuso"].isoformat(),
+            "pnl": t and t["pnl"], "valuta": t and t["valuta"],
+            "delta_ingresso_R": r["scarto_ingresso"], "R_reale": r["r_reale"],
+            "R_teorico": r["r_teorico"], "differenza_R": diff,
+        })
+    for t in fuori:
+        if t["simbolo"] not in da:
+            tipo = "fuori segnali (altro strumento)"
+        elif t["aperto"] < da[t["simbolo"]]:
+            tipo = "fuori segnali (prima della copertura dati)"
+        else:
+            tipo = "fuori segnali (strumento dei segnali)"
+        dati.append({"tipo": tipo, "data": t["aperto"].isoformat(), "strumento": t["simbolo"],
+                     "direzione": "LONG" if t["direzione"] == 1 else "SHORT",
+                     "tuo_ingresso": t["apertura"], "tua_uscita": t["chiusura"],
+                     "quantita": t.get("quantita"), "chiusura": t["chiuso"].isoformat() if t.get("chiuso") else None,
+                     "pnl": t["pnl"], "valuta": t.get("valuta")})
+    dati.sort(key=lambda d: (d["data"], d.get("ora_segnale") or "~"))   # senza orario: in fondo al giorno
+    with open(percorso, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(COLONNE_CSV)
+        for d in dati:
+            w.writerow([_cella(d.get(c)) for c in COLONNE_CSV])
+    return len(dati)
+
+
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
         return 1
     tutti = "--tutti" in argv
     argv = [a for a in argv if a != "--tutti"]
+    uscita_csv = None
+    if "--csv" in argv:
+        k = argv.index("--csv")
+        uscita_csv = argv[k + 1] if k + 1 < len(argv) else "confronto_trade.csv"
+        argv = argv[:k] + argv[k + 2:]
     trade, _ = leggi_estratto(argv[1])
     if not trade:
         print("Nessun trade nell'estratto.")
@@ -312,7 +381,11 @@ def main(argv):
     segnali, copertura = segnali_dal_backtest()
     segnali = [s for s in segnali if dal <= s["quando"].date() <= al + timedelta(days=1)]
     esito, fuori = abbina(segnali, trade)
-    print(resoconto(righe_confronto(esito), fuori, trade, copertura, dal, al, tutti))
+    righe = righe_confronto(esito)
+    print(resoconto(righe, fuori, trade, copertura, dal, al, tutti))
+    if uscita_csv:
+        n = scrivi_csv(uscita_csv, righe, fuori, copertura, dal, al, tutti)
+        print(f"\nCSV scritto: {uscita_csv} ({n} righe)")
     return 0
 
 
