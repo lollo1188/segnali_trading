@@ -406,6 +406,30 @@ def check_london_sweep_gold() -> Optional[dict]:
 # Intraday — OR = prima candela 09:30 ET (15:30 italiane), ingressi 09:45-15:45 ET
 # ══════════════════════════════════════════════════════════════════════════════
 
+def regola_orb(curr, prev, or_high: float, or_low: float, *, atr_buf: float = 0.1,
+               rsi_long: float = 52, rsi_short: float = 48, short_ok: bool = True,
+               max_risk_pct: Optional[float] = None, rr: float = 2.5):
+    """Regola d'ingresso dell'ORB, la stessa per bot e backtest.
+    curr = candela chiusa, prev = quella prima (con atr14, rsi14, ema20, vwap).
+    LONG: chiusura oltre OR high + atr_buf × ATR, sopra il VWAP, EMA20 crescente, RSI > rsi_long;
+    stop al più lontano tra OR low e 2 ATR. SHORT speculare (solo se short_ok).
+    Scarta stop nulli o più larghi di max_risk_pct del prezzo. Target a rr × rischio.
+    Ritorna (lato, stop, target) oppure None."""
+    entry, a = curr["Close"], curr["atr14"]
+    if (entry > or_high + atr_buf * a and entry > curr["vwap"] and
+            curr["ema20"] > prev["ema20"] and curr["rsi14"] > rsi_long):
+        lato, sl = 1, max(or_low, entry - 2.0 * a)
+    elif (short_ok and entry < or_low - atr_buf * a and entry < curr["vwap"] and
+            curr["ema20"] < prev["ema20"] and curr["rsi14"] < rsi_short):
+        lato, sl = -1, min(or_high, entry + 2.0 * a)
+    else:
+        return None
+    risk = (entry - sl) * lato
+    if risk <= 0 or (max_risk_pct is not None and risk / entry > max_risk_pct):
+        return None
+    return lato, sl, entry + lato * rr * risk
+
+
 def _check_orb(ticker: str, nome: str, asset: str, *, inizio: time, fine, or_max_atr: float,
                short_ok: bool = True, max_risk_pct: Optional[float] = None,
                solo_dati_freschi: bool = False, nota_extra: str = "") -> Optional[dict]:
@@ -459,31 +483,13 @@ def _check_orb(ticker: str, nome: str, asset: str, *, inizio: time, fine, or_max
     if or_high - or_low > or_max_atr * today_df["atr14"].mean():
         return None
 
+    segnale = regola_orb(curr, prev, or_high, or_low, short_ok=short_ok, max_risk_pct=max_risk_pct)
+    if segnale is None:
+        return None
+    lato, sl, tp2 = segnale
     entry = curr["Close"]
-    a = curr["atr14"]
-
-    # LONG: breakout sopra OR high + sopra VWAP + EMA20 crescente + RSI > 52
-    if (entry > or_high + 0.1 * a and
-            entry > curr["vwap"] and
-            curr["ema20"] > prev["ema20"] and
-            curr["rsi14"] > 52):
-        lato, sl = 1, max(or_low, entry - 2.0 * a)
-        motivo = f"Breakout OR high {fmt(or_high)} | Sopra VWAP"
-    # SHORT: breakout sotto OR low + sotto VWAP + EMA20 decrescente + RSI < 48
-    elif (short_ok and
-            entry < or_low - 0.1 * a and
-            entry < curr["vwap"] and
-            curr["ema20"] < prev["ema20"] and
-            curr["rsi14"] < 48):
-        lato, sl = -1, min(or_high, entry + 2.0 * a)
-        motivo = f"Breakout sotto OR low {fmt(or_low)} | Sotto VWAP"
-    else:
-        return None
-
-    risk = (entry - sl) * lato
-    if risk <= 0 or (max_risk_pct is not None and risk / entry > max_risk_pct):
-        return None
-    tp2 = entry + lato * 2.5 * risk
+    motivo = (f"Breakout OR high {fmt(or_high)} | Sopra VWAP" if lato > 0
+              else f"Breakout sotto OR low {fmt(or_low)} | Sotto VWAP")
     chiudi = ora_it(chiusura, now_et.date())
     extra = f"{nota_extra} | " if nota_extra else ""
     return {

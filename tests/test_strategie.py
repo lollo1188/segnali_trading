@@ -71,6 +71,17 @@ def test_tutti_i_segnali_hanno_la_chiusura_della_candela():
     assert codice.count('"candela": candle_label') == codice.count('"candela_fine": chiusura_candela') == 5
 
 
+def test_regola_orb_long_short_e_rischio():
+    prev = {"ema20": 100.0}
+    su = {"Close": 103.0, "atr14": 1.0, "vwap": 101.0, "ema20": 101.0, "rsi14": 60.0}
+    assert st.regola_orb(su, prev, 102.0, 100.0) == (1, 101.0, 103.0 + 2.5 * 2.0)
+    assert st.regola_orb(su, prev, 102.0, 100.0, max_risk_pct=0.01) is None   # stop 1,9% > 1%
+    giu = {"Close": 97.0, "atr14": 1.0, "vwap": 99.0, "ema20": 99.0, "rsi14": 40.0}
+    assert st.regola_orb(giu, prev, 100.0, 98.0) == (-1, 99.0, 97.0 - 2.5 * 2.0)
+    assert st.regola_orb(giu, prev, 100.0, 98.0, short_ok=False) is None
+    assert st.regola_orb(su, prev, 102.95, 100.0) is None          # oltre l'OR di meno di 0,1 ATR
+
+
 def test_kumo_valuta_l_ultima_candela_chiusa():
     """Regressione: il chikou spostato nel futuro faceva valutare una candela di 27 periodi fa.
     Gli indicatori del Kumo devono arrivare fino all'ultima candela dei dati."""
