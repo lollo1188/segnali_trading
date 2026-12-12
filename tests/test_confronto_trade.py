@@ -99,3 +99,17 @@ def test_scrive_csv(tmp_path):
     assert testo[1].startswith("segnale preso;2026-12-10;16:30;SPX500:CFD;orb_sp500;no;SHORT;7160;")
     assert ";1,2;2,5;-1,3" in testo[1]          # R reale, R teorico, differenza
     assert testo[2].startswith("fuori segnali (altro strumento);2026-12-10;;XPD:CFD") and ";-10,5;" in testo[2]
+
+
+def test_grafico(tmp_path):
+    import pytest
+    pytest.importorskip("matplotlib")
+    s = _segnale("orb_sp500", "2026-12-10 16:30", -1, 7160.0, 7170.0, 7135.0)
+    t = {"aperto": date(2026, 12, 10), "chiuso": date(2026, 12, 10), "simbolo": "SPX500:CFD",
+         "direzione": -1, "quantita": 1.0, "apertura": 7162.0, "chiusura": 7150.0, "pnl": 12.0, "valuta": "USD"}
+    altro = dict(t, simbolo="XPD:CFD", pnl=-10.5)
+    dati = ct.tabella(ct.righe_confronto([(s, t)]), [altro], {"orb_sp500": date(2026, 12, 1)},
+                      date(2026, 12, 1), date(2026, 12, 31))
+    f = tmp_path / "grafico.png"
+    ct.disegna_grafico(f, dati, date(2026, 12, 1), date(2026, 12, 31))
+    assert f.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"

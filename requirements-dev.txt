@@ -1,4 +1,5 @@
-# Solo per i test (non servono su Railway)
+# Solo per i test e gli strumenti locali (non servono su Railway)
 -r requirements.txt
 pytest==9.2.0
 pyflakes==4.1.0
+matplotlib==3.11.2   # solo per il grafico di confronto_trade.py

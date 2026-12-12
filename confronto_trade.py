@@ -1,9 +1,11 @@
 """
 CONFRONTO TRA I TUOI TRADE E I SEGNALI DEL BOT
 
-Uso:  python3 confronto_trade.py estratto.csv [--tutti] [--csv confronto.csv]
+Uso:  python3 confronto_trade.py estratto.csv [--tutti] [--csv confronto.csv] [--grafico confronto.png]
       --csv: salva anche una riga per segnale e per trade fuori dai segnali, in CSV
       (separatore ";" e virgola decimale, si apre direttamente in Excel)
+      --grafico: salva un PNG con il P&L cumulato per gruppo di trade e, per i segnali
+      presi, R reale contro R teorico (serve matplotlib: requirements-dev.txt)
       (l'estratto è la "dichiarazione P&L" di Revolut in CSV: trading-pnl-statement_*.csv)
 
 Per ogni segnale del periodo dice:
@@ -314,9 +316,9 @@ def _cella(v):
     return str(v)
 
 
-def scrivi_csv(percorso, righe, fuori, copertura, dal, al, tutti=False):
-    """Una riga per segnale (preso o no) e una per ogni trade fuori dai segnali.
-    Separatore ";" e virgola decimale (Excel in italiano)."""
+def tabella(righe, fuori, copertura, dal, al, tutti=False):
+    """Una riga (dict con le COLONNE_CSV) per segnale, preso o no, e una per ogni trade
+    fuori dai segnali, in ordine di data."""
     da = copertura_simboli(copertura)
     dati = []
     for r in righe:
@@ -353,6 +355,12 @@ def scrivi_csv(percorso, righe, fuori, copertura, dal, al, tutti=False):
                      "quantita": t.get("quantita"), "chiusura": t["chiuso"].isoformat() if t.get("chiuso") else None,
                      "pnl": t["pnl"], "valuta": t.get("valuta")})
     dati.sort(key=lambda d: (d["data"], d.get("ora_segnale") or "~"))   # senza orario: in fondo al giorno
+    return dati
+
+
+def scrivi_csv(percorso, righe, fuori, copertura, dal, al, tutti=False):
+    """Il contenuto di tabella() in CSV: separatore ";" e virgola decimale (Excel in italiano)."""
+    dati = tabella(righe, fuori, copertura, dal, al, tutti)
     with open(percorso, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(COLONNE_CSV)
@@ -361,17 +369,103 @@ def scrivi_csv(percorso, righe, fuori, copertura, dal, al, tutti=False):
     return len(dati)
 
 
+GRUPPI_GRAFICO = [   # (tipo nella tabella, nome nel grafico, colore)
+    ("segnale preso", "Segnali presi", "#257de0"),
+    ("fuori segnali (strumento dei segnali)", "Strumenti dei segnali\nsenza segnale", "#f47230"),
+    ("fuori segnali (altro strumento)", "Altri strumenti", "#00b894"),
+]
+
+
+def disegna_grafico(percorso, dati, dal, al):
+    """PNG con due pannelli: P&L cumulato per gruppo di trade e, per i segnali presi,
+    R reale contro R teorico. Serve matplotlib (requirements-dev.txt)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
+
+    testo, testo2, griglia = "#191919", "#666666", "#e7e7e7"
+    plt.rcParams.update({"font.size": 10, "text.color": testo, "axes.labelcolor": testo2,
+                         "xtick.color": testo2, "ytick.color": testo2, "axes.edgecolor": griglia})
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(14, 7.2), gridspec_kw={"width_ratios": [1.25, 1]})
+    fig.patch.set_facecolor("white")
+
+    # 1. P&L cumulato per data di chiusura
+    ultimo = None
+    for tipo, nome, colore in GRUPPI_GRAFICO:
+        trade = sorted((date.fromisoformat(d["chiusura"]), d["pnl"]) for d in dati
+                       if d["tipo"] == tipo and d.get("chiusura") and d.get("pnl") is not None)
+        if not trade:
+            continue
+        xs, ys, tot = [], [], 0.0
+        for giorno, pnl in trade:
+            tot += pnl
+            xs.append(giorno)
+            ys.append(tot)
+        a1.step(xs, ys, where="post", color=colore, lw=2)
+        ultimo = max(ultimo or xs[-1], xs[-1])
+        soldi = f"{tot:+,.0f}".replace(",", ".")
+        a1.annotate(f"{nome}\n{soldi} $ · {len(trade)} trade", (xs[-1], ys[-1]),
+                    xytext=(8, 0), textcoords="offset points", va="center", fontsize=9)
+    a1.axhline(0, color=testo2, lw=0.8)
+    a1.set_title("P&L cumulato (lordo, $)", loc="left", fontsize=12, fontweight="bold")
+    a1.xaxis.set_major_locator(mdates.MonthLocator())
+    a1.xaxis.set_major_formatter(mdates.DateFormatter("%d/%m"))
+    if ultimo:
+        a1.set_xlim(right=ultimo + max(ultimo - dal, timedelta(days=7)) * 0.36)
+        a1.set_xticks([x for x in a1.get_xticks() if mdates.num2date(x).date() <= ultimo])
+    a1.grid(axis="y", color=griglia, lw=0.8)
+    a1.set_axisbelow(True)
+    for lato in ("top", "right"):
+        a1.spines[lato].set_visible(False)
+
+    # 2. Segnali presi: R reale (tua gestione) contro R teorico (stop/target)
+    presi = [d for d in dati if d["tipo"] == "segnale preso"]
+    y = list(range(len(presi)))[::-1]
+    for yi, d in zip(y, presi):
+        a2.plot([d["R_teorico"], d["R_reale"]], [yi, yi], color=griglia, lw=2, zorder=1)
+        a2.scatter(d["R_teorico"], yi, s=60, facecolor="white", edgecolor=testo2, lw=1.5, zorder=2)
+        a2.scatter(d["R_reale"], yi, s=60, color=GRUPPI_GRAFICO[0][2], edgecolor="white", lw=2, zorder=3)
+    a2.set_yticks(y, [f"{d['data'][8:10]}/{d['data'][5:7]}  {d['strategia'].replace('_', ' ')}"
+                      + (" (ombra)" if d["ombra"] == "sì" else "") for d in presi], fontsize=9)
+    a2.axvline(0, color=testo2, lw=0.8)
+    a2.set_xlabel("R (rischio = distanza ingresso–stop del segnale)")
+    a2.set_title("Segnali presi: tu vs regole del segnale", loc="left", fontsize=12, fontweight="bold")
+    a2.scatter([], [], s=60, color=GRUPPI_GRAFICO[0][2], label="R reale (tua gestione)")
+    a2.scatter([], [], s=60, facecolor="white", edgecolor=testo2, lw=1.5, label="R teorico (stop/target)")
+    a2.legend(loc="lower right", frameon=False, fontsize=9)
+    a2.grid(axis="x", color=griglia, lw=0.8)
+    a2.set_axisbelow(True)
+    for lato in ("top", "right", "left"):
+        a2.spines[lato].set_visible(False)
+    a2.tick_params(axis="y", length=0)
+    if not presi:
+        a2.text(0.5, 0.5, "Nessun segnale preso", transform=a2.transAxes, ha="center", color=testo2)
+
+    reale = sum(d["R_reale"] for d in presi)
+    teorico = sum(d["R_teorico"] for d in presi)
+    fig.text(0.01, 0.015, f"Segnali presi, totale: reale {reale:+.1f} R · teorico {teorico:+.1f} R. "
+             "Oro: abbinamento approssimativo (solo date, future vs spot).", fontsize=9, color=testo2)
+    fig.suptitle(f"I tuoi trade e i segnali del bot · {dal:%d/%m} – {al:%d/%m/%Y}", x=0.01, ha="left",
+                 fontsize=14, fontweight="bold")
+    fig.tight_layout(rect=(0, 0.04, 1, 0.95))
+    fig.savefig(percorso, dpi=200)
+    plt.close(fig)
+
+
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
         return 1
     tutti = "--tutti" in argv
     argv = [a for a in argv if a != "--tutti"]
-    uscita_csv = None
-    if "--csv" in argv:
-        k = argv.index("--csv")
-        uscita_csv = argv[k + 1] if k + 1 < len(argv) else "confronto_trade.csv"
-        argv = argv[:k] + argv[k + 2:]
+    uscite = {}
+    for opzione, predefinito in (("--csv", "confronto_trade.csv"), ("--grafico", "confronto_trade.png")):
+        if opzione in argv:
+            k = argv.index(opzione)
+            valore = argv[k + 1] if k + 1 < len(argv) and not argv[k + 1].startswith("--") else None
+            uscite[opzione] = valore or predefinito
+            argv = argv[:k] + argv[k + (2 if valore else 1):]
     trade, _ = leggi_estratto(argv[1])
     if not trade:
         print("Nessun trade nell'estratto.")
@@ -383,9 +477,15 @@ def main(argv):
     esito, fuori = abbina(segnali, trade)
     righe = righe_confronto(esito)
     print(resoconto(righe, fuori, trade, copertura, dal, al, tutti))
-    if uscita_csv:
-        n = scrivi_csv(uscita_csv, righe, fuori, copertura, dal, al, tutti)
-        print(f"\nCSV scritto: {uscita_csv} ({n} righe)")
+    if "--csv" in uscite:
+        n = scrivi_csv(uscite["--csv"], righe, fuori, copertura, dal, al, tutti)
+        print(f"\nCSV scritto: {uscite['--csv']} ({n} righe)")
+    if "--grafico" in uscite:
+        try:
+            disegna_grafico(uscite["--grafico"], tabella(righe, fuori, copertura, dal, al, tutti), dal, al)
+            print(f"Grafico salvato: {uscite['--grafico']}")
+        except ImportError:
+            print("Per il grafico serve matplotlib: pip install -r requirements-dev.txt")
     return 0
 
 
