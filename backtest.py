@@ -32,11 +32,11 @@ from strategies import indicatori_kumo, regola_kumo, regola_orb, _vwap_giornalie
 
 # Gli stessi indicatori del bot: se ne cambia uno, bot e backtest restano allineati.
 from strategies import ROME_TZ, ET_TZ, ema, rsi, resample_4h, atr as atr_calc  # noqa: F401
-from strategie_config import SPREAD, FINANZIAMENTO_ANNUO
+from strategie_config import SPREAD, COSTI, FINANZIAMENTO_ANNUO
 
 # Spread andata+ritorno in % del VALORE della posizione (fonti in strategie_config.py)
 COSTS = {"SP500": SPREAD["indici"], "GOLD": SPREAD["oro"], "NASDAQ": SPREAD["indici"],
-         "WTI": SPREAD["materie_prime"], "AZIONI": SPREAD["azioni"]}
+         "WTI": SPREAD["materie_prime"], "AZIONI": COSTI["azioni"]}   # azioni: spread + commissione
 # Stress test dei costi: COSTI_X=2 python3 backtest.py orb   (moltiplica gli spread)
 MOLTIPLICATORE_COSTI = float(os.environ.get("COSTI_X", "1") or 1)
 CAPITAL = 1000.0
@@ -480,7 +480,8 @@ def _trades_pullback(df, rsi_soglia=10, usa_filtro_trend=True, atr_stop=3.0, max
     return trades, dates[0], dates[-1], C[0], C[-1]
 
 
-# Azioni singole in CFD: spread ≈ 0,0394% (KID azioni, esempio a 254$); finanziamento come per gli indici.
+# Azioni singole in CFD: spread ≈ 0,0394% (KID azioni, esempio a 254$) + commissione di trading
+# 0,25% a esecuzione (estratto conto Revolut): 0,54% andata+ritorno. Finanziamento come per gli indici.
 COSTI_AZIONI = {"spread": COSTS["AZIONI"], "finanz": FINANZIAMENTO_ANNUO}
 
 
