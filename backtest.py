@@ -27,8 +27,9 @@ warnings.filterwarnings("ignore")
 import pandas as pd
 import yfinance as yf
 from datetime import time
-from strategies import (indicatori_kumo, regola_kumo, regola_orb, _vwap_giornaliero_et,  # regole del bot
-                        indicatori_vwap, regola_vwap, regola_london)
+from strategies import (indicatori_kumo, regola_kumo, regola_orb, vwap_giornaliero,  # regole del bot
+                        indicatori_vwap, regola_vwap, regola_london,
+                        indicatori_pullback, ingresso_pullback, esito_pullback)
 
 # Gli stessi indicatori del bot: se ne cambia uno, bot e backtest restano allineati.
 from strategies import ROME_TZ, ET_TZ, ema, rsi, resample_4h, atr as atr_calc  # noqa: F401
@@ -168,7 +169,7 @@ def _prepara_orb(df):
     df["ema20"] = ema(df["Close"], 20)
     df["rsi14"] = rsi(df["Close"], 14)
     df["atr14"] = atr_calc(df, 14)
-    df["vwap"] = _vwap_giornaliero_et(df)               # VWAP per giorno di borsa USA
+    df["vwap"] = vwap_giornaliero(df, ET_TZ)            # VWAP per giorno di borsa USA
     return df.dropna()
 
 
@@ -428,40 +429,28 @@ COSTO_SPREAD_PCT = COSTS["SP500"]                          # ≈0,02% andata e r
 
 def _trades_pullback(df, rsi_soglia=10, usa_filtro_trend=True, atr_stop=3.0, max_giorni=10,
                      uscita_apertura_dopo=False):
-    d = df[["Open", "High", "Low", "Close"]].copy()
-    d["sma200"] = d["Close"].rolling(200).mean()
-    d["sma5"] = d["Close"].rolling(5).mean()
-    d["rsi2"] = rsi(d["Close"], 2)
-    d["atr"] = atr_calc(d, 14)
-    d = d.dropna()
+    d = indicatori_pullback(df[["Open", "High", "Low", "Close"]])
 
     O, L, C = d["Open"].values, d["Low"].values, d["Close"].values
-    S5, S200, R2, A = d["sma5"].values, d["sma200"].values, d["rsi2"].values, d["atr"].values
+    S5, S200, R2, A = d["sma5"].values, d["sma200"].values, d["rsi2"].values, d["atr14"].values
     dates = d.index
     n = len(d)
 
     trades = []
     i = 0
     while i < n - 1:
-        trend_ok = (C[i] > S200[i]) if usa_filtro_trend else True
-        if trend_ok and R2[i] < rsi_soglia:
+        if ingresso_pullback(C[i], S200[i], R2[i], rsi_soglia=rsi_soglia,
+                             filtro_trend=usa_filtro_trend):
             e = i + 1                          # ingresso all'apertura del giorno dopo
             entry = O[e]
             stop = entry - atr_stop * A[i]
             exit_j, ex, motivo = None, None, None
             for j in range(e, n):
-                if O[j] <= stop:               # gap sotto lo stop: esce all'apertura
-                    ex, motivo = O[j], "stop"
-                elif L[j] <= stop:             # stop toccato durante il giorno
-                    ex, motivo = stop, "stop"
-                elif C[j] > S5[j]:             # rientro: chiusura sopra la media a 5 giorni
-                    ex, motivo = C[j], "uscita"
-                elif (j - e + 1) >= max_giorni:
-                    ex, motivo = C[j], "tempo"
-                else:
-                    continue
-                exit_j = j
-                break
+                esito = esito_pullback(O[j], L[j], C[j], S5[j], stop, j - e + 1,
+                                       max_giorni=max_giorni)
+                if esito:
+                    (motivo, ex), exit_j = esito, j
+                    break
             differita = False
             if exit_j is None:
                 exit_j, ex, motivo = n - 1, C[n - 1], "fine dati"

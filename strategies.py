@@ -85,15 +85,26 @@ def ora_it(t_et: time, giorno=None) -> str:
     return ET_TZ.localize(datetime.combine(d, t_et)).astimezone(ROME_TZ).strftime("%H:%M")
 
 
-def _vwap_giornaliero_et(df: pd.DataFrame) -> pd.Series:
-    """VWAP che riparte ogni giorno di borsa USA (data di New York)."""
-    giorni = df.index.tz_convert(ET_TZ).date
-    parts = []
+def vwap_giornaliero(df: pd.DataFrame, fuso=None, bande: bool = False):
+    """VWAP che riparte ogni giorno, con il giorno contato nel fuso indicato: ET_TZ per gli
+    indici USA (giorno di borsa di New York), ROME_TZ per l'oro. fuso=None: le date
+    dell'indice così come sono. Con bande=True ritorna (vwap, banda +2σ, banda −2σ)."""
+    giorni = (df.index if fuso is None else df.index.tz_convert(fuso)).date
+    vw, su, giu = [], [], []
     for d in pd.unique(giorni):
         g = df[giorni == d]
         tp = (g["High"] + g["Low"] + g["Close"]) / 3
-        parts.append((tp * g["Volume"]).cumsum() / g["Volume"].cumsum())
-    return pd.concat(parts).reindex(df.index)
+        v = (tp * g["Volume"]).cumsum() / g["Volume"].cumsum()
+        vw.append(v)
+        if bande:
+            std = np.sqrt(((tp - v) ** 2 * g["Volume"]).cumsum() / g["Volume"].cumsum())
+            su.append(v + 2 * std)
+            giu.append(v - 2 * std)
+    vwap = pd.concat(vw).reindex(df.index)
+    if not bande:
+        return vwap
+    return vwap, pd.concat(su).reindex(df.index), pd.concat(giu).reindex(df.index)
+
 
 
 # ── Download dati ─────────────────────────────────────────────────────────────
@@ -193,25 +204,6 @@ def sma(s: pd.Series, n: int) -> pd.Series:
     return s.rolling(n).mean()
 
 
-def calc_vwap_bands(df: pd.DataFrame):
-    """VWAP con bande ±2σ, reset giornaliero."""
-    df = df.copy()
-    df["_d"] = df.index.date
-    vwap_s, b2u_s, b2d_s = [], [], []
-    for d, g in df.groupby("_d"):
-        tp = (g["High"] + g["Low"] + g["Close"]) / 3
-        v = (tp * g["Volume"]).cumsum() / g["Volume"].cumsum()
-        var = ((tp - v) ** 2 * g["Volume"]).cumsum() / g["Volume"].cumsum()
-        std = np.sqrt(var)
-        vwap_s.append(v)
-        b2u_s.append(v + 2 * std)
-        b2d_s.append(v - 2 * std)
-    vwap = pd.concat(vwap_s).reindex(df.index)
-    b2u = pd.concat(b2u_s).reindex(df.index)
-    b2d = pd.concat(b2d_s).reindex(df.index)
-    return vwap, b2u, b2d
-
-
 def ichimoku(df: pd.DataFrame, tenkan=9, kijun=26, senkou_b=52, disp=26):
     h, l = df["High"], df["Low"]
     t_sen = (h.rolling(tenkan).max() + l.rolling(tenkan).min()) / 2
@@ -260,7 +252,7 @@ def indicatori_vwap(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     df["rsi14"] = rsi(df["Close"], 14)
     df["atr14"] = atr(df, 14)
-    df["vwap"], df["vb2u"], df["vb2d"] = calc_vwap_bands(df)
+    df["vwap"], df["vb2u"], df["vb2d"] = vwap_giornaliero(df, ROME_TZ, bande=True)
     return df.dropna()
 
 
@@ -448,7 +440,7 @@ def _check_orb(ticker: str, nome: str, asset: str, *, inizio: time, fine, or_max
     df["ema20"] = ema(df["Close"], 20)
 
     # VWAP giornaliero (giorno di borsa USA)
-    df["vwap"] = _vwap_giornaliero_et(df)
+    df["vwap"] = vwap_giornaliero(df, ET_TZ)
     df = df.dropna()
     if len(df) < 3:
         return None
@@ -681,6 +673,40 @@ PB_ATR_STOP = 3.0
 PB_MAX_GIORNI = 10
 
 
+def indicatori_pullback(df: pd.DataFrame) -> pd.DataFrame:
+    """Indicatori giornalieri del Ritracciamento: medie a 200 e 5 giorni, RSI(2), ATR(14)."""
+    df = df.copy()
+    df["sma200"] = df["Close"].rolling(200).mean()
+    df["sma5"] = df["Close"].rolling(5).mean()
+    df["rsi2"] = rsi(df["Close"], 2)
+    df["atr14"] = atr(df, 14)
+    return df.dropna()
+
+
+def ingresso_pullback(chiusura: float, sma200: float, rsi2: float, *,
+                      rsi_soglia: float = PB_RSI_SOGLIA, filtro_trend: bool = True) -> bool:
+    """Segnale d'ingresso alla chiusura: sopra la media a 200 giorni (se filtro_trend) e
+    RSI(2) sotto la soglia. Ingresso all'apertura del giorno di borsa dopo."""
+    return (chiusura > sma200 if filtro_trend else True) and rsi2 < rsi_soglia
+
+
+def esito_pullback(apertura: float, minimo: float, chiusura: float, sma5: float, stop: float,
+                   giorni: int, *, max_giorni: int = PB_MAX_GIORNI) -> Optional[tuple]:
+    """Esito di una giornata con la posizione aperta (giorni = giornate dall'ingresso, compresa).
+    In ordine: stop (in apertura se il gap lo supera, prezzo = apertura; altrimenti al livello
+    dello stop), uscita sulla chiusura sopra la media a 5 giorni, uscita per tempo.
+    Ritorna (motivo, prezzo) con motivo "stop" | "uscita" | "tempo", oppure None (mantieni)."""
+    if apertura <= stop:
+        return "stop", apertura
+    if minimo <= stop:
+        return "stop", stop
+    if chiusura > sma5:
+        return "uscita", chiusura
+    if giorni >= max_giorni:
+        return "tempo", chiusura
+    return None
+
+
 def analizza_pullback(ticker: str, chiave: str, nome: str, posizione: Optional[dict]):
     """Analizza l'ultima candela giornaliera chiusa.
     Ritorna (messaggio | None, posizione_aggiornata, data_candela | None).
@@ -707,12 +733,7 @@ def analizza_pullback(ticker: str, chiave: str, nome: str, posizione: Optional[d
     if last_date != now_et.date() or now_et.time() < time(16, 5):
         return None, posizione, None
 
-    df = df.copy()
-    df["sma200"] = df["Close"].rolling(200).mean()
-    df["sma5"] = df["Close"].rolling(5).mean()
-    df["rsi2"] = rsi(df["Close"], 2)
-    df["atr14"] = atr(df, 14)
-    df = df.dropna()
+    df = indicatori_pullback(df)
     if len(df) < 3 or df.index[-1].date() != last_date:
         return None, posizione, None
     last = df.iloc[-1]
@@ -736,14 +757,9 @@ def analizza_pullback(ticker: str, chiave: str, nome: str, posizione: Optional[d
             b = barre.iloc[k]
             giorno = barre.index[k].date()
             gg = k + 1
-            evento = None
-            if b["Open"] <= stop or b["Low"] <= stop:
-                evento = "STOP"
-            elif b["Close"] > b["sma5"]:
-                evento = "USCITA"
-            elif gg >= PB_MAX_GIORNI:
-                evento = "TEMPO"
-            if evento:
+            esito = esito_pullback(b["Open"], b["Low"], b["Close"], b["sma5"], stop, gg)
+            if esito:
+                evento = esito[0].upper()
                 msg = {"tipo": evento, "nome": nome, "ticker": ticker, "data": giorno,
                        "close": float(b["Close"]), "sma5": float(b["sma5"]),
                        "entry": entry, "stop": stop, "giorni": gg,
@@ -756,7 +772,7 @@ def analizza_pullback(ticker: str, chiave: str, nome: str, posizione: Optional[d
         return msg, posizione, last_date
 
     # ── Nessuna posizione: cerca il segnale di ingresso ─────────────────────
-    if last["Close"] > last["sma200"] and last["rsi2"] < PB_RSI_SOGLIA:
+    if ingresso_pullback(last["Close"], last["sma200"], last["rsi2"]):
         domani = prossimo_giorno_usa(last_date)
         if utili_il(chiave, domani):
             msg = {"tipo": "SALTATO_UTILI", "nome": nome, "ticker": ticker,
