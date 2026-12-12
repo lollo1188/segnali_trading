@@ -34,6 +34,7 @@ from strategies import (indicatori_kumo, regola_kumo, regola_orb, vwap_giornalie
 # Gli stessi indicatori del bot: se ne cambia uno, bot e backtest restano allineati.
 from strategies import ROME_TZ, ET_TZ, ema, rsi, resample_4h, atr as atr_calc  # noqa: F401
 from strategie_config import SPREAD, COSTI, FINANZIAMENTO_ANNUO
+from esiti import esito_candela, esegui_limite, costo_in_r   # stesse regole del registro
 
 # Spread andata+ritorno in % del VALORE della posizione (fonti in strategie_config.py)
 COSTS = {"SP500": SPREAD["indici"], "GOLD": SPREAD["oro"], "NASDAQ": SPREAD["indici"],
@@ -285,12 +286,9 @@ def _forward_exit(future_df, direction, sl, tp):
     if len(future_df) == 0:
         return None
     for _, fc in future_df.iterrows():
-        if direction == 1:
-            if fc["Low"] <= sl: return sl
-            if fc["High"] >= tp: return tp
-        else:
-            if fc["High"] >= sl: return sl
-            if fc["Low"] <= tp: return tp
+        toccato = esito_candela(fc["High"], fc["Low"], direction, sl, tp)
+        if toccato:
+            return toccato[1]
     return future_df.iloc[-1]["Close"]
 
 
@@ -315,17 +313,17 @@ def _simula_ingresso(dopo, d, entry, sl, tp, ingresso):
     finestra = dopo if n is None else dopo.iloc[:n]
     for j in range(len(finestra)):
         c = finestra.iloc[j]
-        contrario = c["Low"] if d == 1 else c["High"]          # il limite si esegue su un ritorno
-        favorevole = c["High"] if d == 1 else c["Low"]
-        if (contrario - entry) * d <= 0:
-            px = c["Open"] if (c["Open"] - entry) * d < 0 else entry   # apertura oltre il limite: meglio
-            if (contrario - sl) * d <= 0:
-                return px, sl, tp, sl
-            resto = dopo.iloc[j + 1:]
-            uscita = _forward_exit(resto, d, sl, tp) if len(resto) else c["Close"]
-            return px, sl, tp, uscita
-        if (favorevole - tp) * d >= 0:                          # target raggiunto senza di te
+        limite = esegui_limite(c["Open"], c["High"], c["Low"], d, entry, sl, tp)
+        if limite is None:
+            continue
+        stato_ordine, px, stop_subito = limite
+        if stato_ordine == "mancato":                           # target raggiunto senza di te
             return None
+        if stop_subito:
+            return px, sl, tp, sl
+        resto = dopo.iloc[j + 1:]
+        uscita = _forward_exit(resto, d, sl, tp) if len(resto) else c["Close"]
+        return px, sl, tp, uscita
     return None
 
 
@@ -890,7 +888,8 @@ def _r_ingressi(nome, modi):
             px, s2, _, uscita = fatto
             rischio = abs(px - s2)
             if rischio > 0:
-                rr.append(((uscita - px) * d - px * costo * MOLTIPLICATORE_COSTI) / rischio)
+                rr.append((uscita - px) * d / rischio
+                          - costo_in_r(costo * MOLTIPLICATORE_COSTI, px, rischio))
         risultati[m] = (rr, len(base))
     return risultati
 

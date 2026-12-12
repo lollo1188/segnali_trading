@@ -77,6 +77,7 @@ import yfinance as yf
 
 import backtest as bt
 from strategie_config import COSTI, FINANZIAMENTO_ANNUO
+from esiti import costo_in_r
 
 warnings.filterwarnings("ignore")
 CARTELLA = os.environ.get("CACHE_AZIONI", "cache_azioni")
@@ -192,7 +193,7 @@ def trade_orb(ticker, df15):
         if rischio <= 0:
             continue
         lordo = (s["next_close"] - s["entry"]) * s["direction"] / rischio
-        costo = s["entry"] * SPREAD_AZ / rischio
+        costo = costo_in_r(SPREAD_AZ, s["entry"], rischio)
         g = s["ts"].tz_convert(bt.ET_TZ).date()
         out.append({"ticker": ticker, "data": g, "r": lordo - costo, "r2": lordo - 2 * costo,
                     "gap": gap.get(g)})

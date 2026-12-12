@@ -105,11 +105,11 @@ La percentuale di rischio la decidi tu: il bot non conosce il tuo capitale. Rego
 
 Se lo scheduler resta fermo per 20 minuti, il bot si riavvia da solo e il controllo di salute di Railway risponde `503`.
 
-**Registro (`registro.py`):** ogni segnale inviato viene seguito sulle candele successive con le regole del backtest:
+**Registro (`registro.py`):** ogni segnale inviato viene seguito sulle candele successive con le stesse regole del backtest (`esiti.py`, comune ai due):
 - stop o target;
 - altrimenti chiusura forzata a fine giornata per le intraday, dopo 14 giorni per il Kumo.
 
-L'esito è in **R** (multipli del rischio), al netto dello spread. È teorico: non sa se hai aperto il CFD. Con meno di circa 30 segnali per strategia non trarre conclusioni.
+L'esito è in **R** (multipli del rischio), al netto di spread e commissione. È teorico: non sa se hai aperto il CFD. Con meno di circa 30 segnali per strategia non trarre conclusioni.
 
 **Solo registro (👻):** la strategia gira ma non manda segnali. Finisce solo nel registro e nel resoconto e non conta nel rischio totale. Serve a misurarla prima di accenderla.
 
@@ -175,7 +175,8 @@ Railway riavvia il bot da solo quando cambi una variabile.
 | File | Contenuto |
 |---|---|
 | `strategie_config.py` | **catalogo delle strategie**: strumento, nomi, gruppo, costi, regola di chiusura teorica; costi Revolut |
-| `strategies.py` | indicatori e funzioni dei segnali |
+| `strategies.py` | indicatori, regole e funzioni dei segnali (le regole sono le stesse usate dal backtest) |
+| `esiti.py` | esito teorico di un segnale (stop/target, ordine limite, costo in R): comune a registro e backtest |
 | `main.py` | job e orari dei controlli, invio, pausa tra segnali; `main()` avvia il bot |
 | `avvisi.py` | avvisi su Telegram: dati Yahoo assenti o fermi, ritardo dei dati, calendario in scadenza, date degli utili |
 | `notifier.py` · `news_filter.py` | messaggi Telegram · calendario notizie e orari di mercato |
