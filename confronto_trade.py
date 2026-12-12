@@ -28,7 +28,7 @@ e alla fine riassume i trade fuori dai segnali.
  - L'estratto ha solo le date, non gli orari: con più segnali nello stesso giorno e
    direzione l'abbinamento usa il prezzo (indici/azioni) o l'ordine (oro).
  - Il risultato reale usa i prezzi eseguiti (spread già dentro), senza commissioni
-   notturne; quello teorico toglie spread e commissioni stimati (strategie_config.COSTI).
+   notturne; quello teorico toglie lo spread stimato (strategie_config.SPREAD).
  - Le strategie in "ombra" (ORB CAT, ORB AVGO, Ritracciamento Nasdaq) non mandano
    messaggi: compaiono per completezza, segnate con (ombra).
 """

@@ -10,8 +10,7 @@ Strategie (regole identiche a backtest.py, quindi al bot):
    stop massimo 5% del prezzo, long e short;
  - Ritracciamento nel trend (_trades_pullback, uscita all'apertura dopo come il bot):
    giornaliero, tutta la storia disponibile, solo long.
-Costi: spread + commissione di trading delle azioni Revolut (strategie_config.COSTI["azioni"],
-0,54% andata+ritorno; fino al 12/12/2026 solo lo spread, 0,04%) e, per il
+Costi: spread azioni Revolut (strategie_config.SPREAD["azioni"]) e, per il
 ritracciamento, commissione notturna. Risultato di ogni trade in R.
 
 CRITERI, FISSATI PRIMA DI VEDERE I RISULTATI (11/12/2026), sull'insieme dei trade delle
@@ -76,11 +75,11 @@ import pandas as pd
 import yfinance as yf
 
 import backtest as bt
-from strategie_config import COSTI, FINANZIAMENTO_ANNUO
+from strategie_config import SPREAD, FINANZIAMENTO_ANNUO
 
 warnings.filterwarnings("ignore")
 CARTELLA = os.environ.get("CACHE_AZIONI", "cache_azioni")
-SPREAD_AZ = COSTI["azioni"]      # spread + commissione
+SPREAD_AZ = SPREAD["azioni"]
 LIQUIDITA_MIN = 20e6
 GAP_UTILI = 0.04
 R_MAX_PLAUSIBILE = 20

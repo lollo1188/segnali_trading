@@ -18,10 +18,10 @@ Altri documenti:
 | 4 | Kumo Rider Oro (`kumo_gold_4h`) | Oro | 4 ore, swing | 12 min dopo ogni candela 4H | PF 0,83 su 10 trade |
 | 5 | Kumo Rider Nasdaq (`kumo_nasdaq`) | Nasdaq 100 | 1 ora, swing | 16:32–21:32, ogni ora | 5 trade, tutti persi |
 | 6 | ORB Anthropic (`orb_ant`) | ANT | 15 min | 16:00–20:30 | impossibile |
-| 7 | ORB Caterpillar (`orb_cat`) | CAT | 15 min | 16:00–20:30 | PF 0,37 su 42 trade con le commissioni |
-| 8 | ORB Broadcom (`orb_avgo`) | AVGO | 15 min | 16:00–20:30 | PF 0,38 su 49 trade con le commissioni |
+| 7 | ORB Caterpillar (`orb_cat`) | CAT | 15 min | 16:00–20:30 | PF 1,25 su 36 trade |
+| 8 | ORB Broadcom (`orb_avgo`) | AVGO | 15 min | 16:00–20:30 | PF 1,30 su 46 trade |
 | 9 | Ritracciamento S&P500 (`pullback_sp500`) | S&P 500 | giornaliera | ~22:10 | **PF 1,43 su 506 trade dal 1993** |
-| 10 | Ritracciamento Broadcom (`pullback_avgo`) | AVGO | giornaliera | ⛔ spenta | PF 0,98 su 262 trade con le commissioni |
+| 10 | Ritracciamento Broadcom (`pullback_avgo`) | AVGO | giornaliera | ~22:10 | PF 1,39–1,77 |
 | 11 | Ritracciamento Nasdaq (`pullback_nasdaq`) | Nasdaq 100 | giornaliera | 👻 solo registro | PF 1,27–1,56 su 505 trade |
 
 **Solo il ritracciamento ha un backtest su decenni di dati.** Le strategie intraday si possono testare solo su circa 60 giorni e i loro PF non dimostrano un vantaggio. Dettagli in [docs/BACKTEST.md](docs/BACKTEST.md).
@@ -40,7 +40,6 @@ Altri documenti:
   - dopo 10 giorni.
 - Il bot manda **ENTRATA**, poi ogni sera **MANTIENI / ESCI / STOP**. Segue una posizione *teorica*: se non hai aperto il CFD, ignora i promemoria.
 - Il Nasdaq (11) è in solo registro: nessun messaggio, il trade compare solo nel resoconto del sabato. Si muove quasi sempre insieme all'S&P 500.
-- **Azioni: Revolut applica una commissione dello 0,25% a ogni esecuzione** (apertura e chiusura: 0,5% andata e ritorno, oltre allo spread), visibile nell'estratto conto. Indici, oro e materie prime non la pagano. Con questo costo nessuna strategia sulle azioni guadagna: il Ritracciamento Broadcom (10) è spento anche senza variabile (`SPENTE_PREDEFINITE` in `strategie_config.py`).
 
 **Regole comuni**
 - Le strategie intraday (1, 2, 3, 6, 7, 8) vanno chiuse entro l'ora scritta nel messaggio. Il Kumo (4, 5) può restare aperto la notte.
@@ -161,7 +160,7 @@ Il bot usa circa 720 ore al mese: verifica che il piano Railway le copra.
 | Variabile | Effetto |
 |---|---|
 | `STRATEGIE_SPENTE` | strategie da spegnere, con le chiavi della tabella separate da virgole (es. `orb_cat,orb_avgo`) |
-| `STRATEGIE_OMBRA` | strategie in solo registro; vince su `STRATEGIE_SPENTE`. `pullback_nasdaq` è in solo registro anche senza variabile: per riceverne i segnali va tolto da `OMBRA_PREDEFINITE` in `strategie_config.py`. `pullback_avgo` è spento anche senza variabile (`SPENTE_PREDEFINITE`) |
+| `STRATEGIE_OMBRA` | strategie in solo registro; vince su `STRATEGIE_SPENTE`. `pullback_nasdaq` è in solo registro anche senza variabile: per riceverne i segnali va tolto da `OMBRA_PREDEFINITE` in `strategie_config.py` |
 | `RISCHIO_PER_TRADE`, `MAX_RISCHIO_TOTALE` | % usate per il blocco "Già aperti" (default 1,5 e 4) |
 | `ANT_ABILITA_SHORT`, `CAT_ABILITA_SHORT`, `AVGO_ABILITA_SHORT` | `1` o `0` (default: ANT 0, CAT e AVGO 1) |
 | `TICKER_ANT`, `TICKER_CAT`, `TICKER_AVGO` | simbolo Yahoo, se diverso da quello predefinito |

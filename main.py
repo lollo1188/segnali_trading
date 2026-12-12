@@ -64,7 +64,7 @@ from strategies import (
 from notifier import send_telegram, send_startup_message, send_pullback, send_testo
 from news_filter import is_news_window, prossimo_sblocco, motivo_blocco, agenda_del_giorno
 from avvisi import Avvisi
-from strategie_config import STRATEGIE, OMBRA_PREDEFINITE, SPENTE_PREDEFINITE, NOME_STRUMENTO, giornaliere
+from strategie_config import STRATEGIE, OMBRA_PREDEFINITE, NOME_STRUMENTO, giornaliere
 
 # Facoltativi: senza, il bot manda comunque i segnali (memoria, registro, ritardi, buongiorno).
 try:
@@ -135,8 +135,7 @@ def _leggi_elenco(variabile, validi=None):
 
 
 def _leggi_spente():
-    # SPENTE_PREDEFINITE (strategie_config.py) sono spente anche senza variabile
-    return _leggi_elenco("STRATEGIE_SPENTE") | SPENTE_PREDEFINITE
+    return _leggi_elenco("STRATEGIE_SPENTE")
 
 
 # ── Modalità "solo registro" (ombra) ──────────────────────────────────────────

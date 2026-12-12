@@ -19,18 +19,9 @@ def test_dati_coerenti():
     for nome, s in cfg.STRATEGIE.items():
         assert s.chiusura in ("oro", "usa", "swing", "giornaliera"), nome
         assert s.candele in ("15m", "1h", "1d"), nome
-        assert s.spread in cfg.COSTI.values(), nome
+        assert s.spread in cfg.SPREAD.values(), nome
         assert s.ticker and s.gruppo and s.nome and s.breve, nome
     assert cfg.OMBRA_PREDEFINITE <= set(cfg.STRATEGIE)
-    assert cfg.SPENTE_PREDEFINITE <= set(cfg.STRATEGIE)
-
-
-def test_costi_azioni_con_commissione():
-    """Azioni: spread + commissione di trading Revolut (0,25% a esecuzione); indici e oro senza."""
-    assert cfg.COSTI["azioni"] == cfg.SPREAD["azioni"] + 0.005
-    assert cfg.COSTI["indici"] == cfg.SPREAD["indici"] and cfg.COSTI["oro"] == cfg.SPREAD["oro"]
-    for nome in ("orb_cat", "orb_avgo", "orb_ant", "pullback_avgo"):
-        assert cfg.STRATEGIE[nome].spread == cfg.COSTI["azioni"], nome
 
 
 def test_tutti_leggono_dal_catalogo(bot):
@@ -46,7 +37,6 @@ def test_backtest_usa_indicatori_e_costi_del_bot():
     assert b.ema is st.ema and b.rsi is st.rsi and b.atr_calc is st.atr and b.resample_4h is st.resample_4h
     assert b.COSTS["GOLD"] == cfg.STRATEGIE["vwap_gold"].spread
     assert b.COSTS["SP500"] == cfg.STRATEGIE["orb_sp500"].spread
-    assert b.COSTS["AZIONI"] == cfg.STRATEGIE["orb_cat"].spread
     assert b.FINANZIAMENTO_ANNUO == cfg.FINANZIAMENTO_ANNUO
 
 

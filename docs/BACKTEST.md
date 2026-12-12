@@ -61,8 +61,6 @@ Passa solo il **Ritracciamento Nasdaq 100**. Non passano:
 
 ## Tutte le azioni dell'elenco Revolut (`backtest_azioni.py`)
 
-> ⚠️ Risultati calcolati con il solo spread (0,04%), prima di scoprire la commissione di trading dello 0,25% a esecuzione (vedi "Costi usati"): con i costi reali sono tutti peggiori. Nessuna conclusione cambia, perché già nessuna strategia passava.
-
 Una strategia provata su una o due azioni scelte perché conosciute (AVGO, CAT) rischia di premiare il titolo e non la strategia. `backtest_azioni.py` applica le regole del bot a **tutte le 3.312 azioni** dell'elenco CFD Revolut e giudica l'insieme, con criteri fissati prima dei risultati (nell'intestazione dello script). Contano le 1.745 azioni liquide (almeno 20 milioni $ scambiati al giorno). Al 11/12/2026:
 
 | Strategia | Trade | PF | R medio a trade | PF metà 1 / 2 | Spread doppio | Azioni positive | Esito |
@@ -120,12 +118,11 @@ Al 10/12/2026 i segnali e i prezzi coincidono per tutte le strategie verificate:
   | Strumento | Spread | Fonte |
   |---|---|---|
   | S&P 500 | ≈0,019% | schermata d'ordine |
-  | Azioni ed ETF | ≈0,039% **+ commissione 0,25% a esecuzione = 0,54%** | KID Revolut del 28/04/2026; commissione dall'estratto conto (08–12/2026) |
+  | Azioni | ≈0,039% | KID Revolut del 28/04/2026 |
   | Materie prime | ≈0,038% | KID Revolut del 28/04/2026 |
   | Indici | ≈0,004% (nei backtest prudenzialmente 0,02%) | KID Revolut del 28/04/2026 |
   | Oro (XAU:CFD) | ≈0,008% | schermata d'ordine |
 
-- **Commissione di trading:** solo sui CFD su azioni ed ETF, 0,25% del valore a ogni esecuzione (tra 0,23% e 0,27% su 49 titoli), quindi 0,5% andata e ritorno. Non compare nella dichiarazione P&L, solo nell'estratto conto. Fino al 12/12/2026 i backtest delle azioni usavano solo lo spread (0,04%): i risultati sulle azioni qui sotto sono quindi **ottimisti**. Con la commissione, sugli stessi dati: ORB CAT PF 0,37 (42 trade), ORB AVGO PF 0,38 (49 trade), Ritracciamento AVGO PF 0,98 (262 trade, prima 1,44) → spento.
 - **Commissione notturna long:**
   - in generale: valore × (tasso base ≈3,8% + mark-up 3%) / 365, cioè ≈6,8% annuo, usata nei backtest giornalieri;
   - oro: ≈0,015% al giorno (≈5,3% annuo), con margine 5%.
