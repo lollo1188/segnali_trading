@@ -24,11 +24,11 @@ import os
 import warnings
 from contextlib import contextmanager
 warnings.filterwarnings("ignore")
-import numpy as np
 import pandas as pd
 import yfinance as yf
 from datetime import time
-from strategies import indicatori_kumo, regola_kumo, regola_orb, _vwap_giornaliero_et  # regole del bot
+from strategies import (indicatori_kumo, regola_kumo, regola_orb, _vwap_giornaliero_et,  # regole del bot
+                        indicatori_vwap, regola_vwap, regola_london)
 
 # Gli stessi indicatori del bot: se ne cambia uno, bot e backtest restano allineati.
 from strategies import ROME_TZ, ET_TZ, ema, rsi, resample_4h, atr as atr_calc  # noqa: F401
@@ -636,38 +636,15 @@ def backtest_vwap_reversal_oro(ticker="GC=F", label="🟡 VWAP REVERSAL ORO", co
     df = get_data(ticker, "60d", "15m")
     if df is None:
         return None
-    df = _indice_roma(df)
-    df["rsi14"] = rsi(df["Close"], 14)
-    df["atr14"] = atr_calc(df, 14)
-    giorni = df.index.date
-    vw, up, dn = [], [], []
-    for d in pd.unique(giorni):
-        g = df[giorni == d]
-        tp_ = (g["High"] + g["Low"] + g["Close"]) / 3
-        v = (tp_ * g["Volume"]).cumsum() / g["Volume"].cumsum()
-        sd = np.sqrt(((tp_ - v) ** 2 * g["Volume"]).cumsum() / g["Volume"].cumsum())
-        vw.append(v); up.append(v + 2 * sd); dn.append(v - 2 * sd)
-    df["vwap"] = pd.concat(vw).reindex(df.index)
-    df["vb2u"] = pd.concat(up).reindex(df.index)
-    df["vb2d"] = pd.concat(dn).reindex(df.index)
-    df = df.dropna()
-
+    df = indicatori_vwap(_indice_roma(df))
     signals, ultimi = [], {}
     for i in range(1, len(df) - 1):
         curr, prev = df.iloc[i], df.iloc[i - 1]
         ts = df.index[i]
         if not (time(8, 0) <= ts.time() <= time(21, 15)):    # come il bot
             continue
-        entry, a = curr["Close"], curr["atr14"]
-        sig = None
-        if entry < curr["vb2d"] and curr["rsi14"] < 35 and curr["Close"] > prev["Close"]:
-            sl, tp = entry - 1.2 * a, curr["vwap"]
-            if (tp - entry) >= 1.5 * (entry - sl):
-                sig = (1, sl, tp)
-        elif entry > curr["vb2u"] and curr["rsi14"] > 65 and curr["Close"] < prev["Close"]:
-            sl, tp = entry + 1.2 * a, curr["vwap"]
-            if (entry - tp) >= 1.5 * (sl - entry):
-                sig = (-1, sl, tp)
+        entry = curr["Close"]
+        sig = regola_vwap(curr, prev)
         if sig is None or not _pausa_ok(ultimi, sig[0], ts, 4):
             continue
         uscita = _uscita_intraday(df, i, sig[0], sig[1], sig[2])
@@ -711,16 +688,12 @@ def backtest_london_sweep_oro(gestione="semplice", label="🟡 LONDON SWEEP ORO"
             if i < 4:
                 continue
             curr = df.iloc[i]
-            depth = asia_low - curr["Low"]
-            if not (2.0 <= depth <= 5.0) or curr["Close"] <= asia_low:
+            segnale = regola_london(curr, asia_low, asia_high,
+                                    df["sma20"].iloc[i] - df["sma20"].iloc[i - 3])
+            if segnale is None:
                 continue
-            if df["sma20"].iloc[i] - df["sma20"].iloc[i - 3] > 0.5:
-                continue
+            _, sl, tp = segnale
             entry = curr["Close"]
-            sl, tp = curr["Low"] - 3.0, asia_high
-            risk = entry - sl
-            if risk <= 0 or risk > 15:
-                continue
             if gestione == "tp1":
                 dopo = df.iloc[i + 1:]
                 dopo = dopo[(dopo.index.date == ts.date()) & (dopo.index.time < time(21, 45))]

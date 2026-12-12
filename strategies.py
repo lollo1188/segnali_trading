@@ -69,6 +69,10 @@ def adesso_et() -> datetime:
     return datetime.now(ET_TZ)
 
 
+def adesso_it() -> datetime:
+    return datetime.now(ROME_TZ)
+
+
 def in_orario_et(inizio: time, fine: time, ora: Optional[datetime] = None) -> bool:
     """True se l'ora di New York (adesso, o `ora`) è tra inizio e fine compresi."""
     t = (ora.astimezone(ET_TZ) if ora else adesso_et()).time()
@@ -251,15 +255,39 @@ def candle_label(ts, minutes: int) -> str:
 # Prezzo esteso oltre +2σ/−2σ VWAP + RSI estremo + candela di inversione
 # ══════════════════════════════════════════════════════════════════════════════
 
+def indicatori_vwap(df: pd.DataFrame) -> pd.DataFrame:
+    """Indicatori del VWAP Reversal: RSI14, ATR14, VWAP del giorno (ora italiana) con bande ±2σ."""
+    df = df.copy()
+    df["rsi14"] = rsi(df["Close"], 14)
+    df["atr14"] = atr(df, 14)
+    df["vwap"], df["vb2u"], df["vb2d"] = calc_vwap_bands(df)
+    return df.dropna()
+
+
+def regola_vwap(curr: pd.Series, prev: pd.Series) -> Optional[tuple]:
+    """Regola d'ingresso del VWAP Reversal Oro, la stessa per bot e backtest.
+    LONG: chiusura sotto la banda −2σ, RSI < 35, candela in rialzo rispetto alla precedente.
+    SHORT: chiusura sopra la banda +2σ, RSI > 65, candela in ribasso.
+    Stop a 1,2 ATR, target al VWAP; scartato se il target vale meno di 1,5 volte il rischio.
+    Ritorna (lato, stop, target) oppure None."""
+    entry, a = curr["Close"], curr["atr14"]
+    if entry < curr["vb2d"] and curr["rsi14"] < 35 and curr["Close"] > prev["Close"]:
+        lato = 1
+    elif entry > curr["vb2u"] and curr["rsi14"] > 65 and curr["Close"] < prev["Close"]:
+        lato = -1
+    else:
+        return None
+    sl, tp = entry - lato * 1.2 * a, curr["vwap"]
+    if (tp - entry) * lato < 1.5 * (entry - sl) * lato:
+        return None
+    return lato, sl, tp
+
+
 def check_vwap_reversal_gold() -> Optional[dict]:
     df = get_data(TICKER_GOLD, period="5d", interval="15m")
     if df is None or len(df) < 40:
         return None
-
-    df["rsi14"] = rsi(df["Close"], 14)
-    df["atr14"] = atr(df, 14)
-    df["vwap"], df["vb2u"], df["vb2d"] = calc_vwap_bands(df)
-    df = df.dropna()
+    df = indicatori_vwap(df)
     if len(df) < 3:
         return None
 
@@ -271,57 +299,27 @@ def check_vwap_reversal_gold() -> Optional[dict]:
         return None
 
     curr = df.iloc[-2]
-    prev = df.iloc[-3]
-    entry = curr["Close"]
-    a = curr["atr14"]
-
-    # LONG: prezzo sotto -2σ + RSI < 35 + candela verde
-    if (entry < curr["vb2d"] and curr["rsi14"] < 35 and
-            curr["Close"] > prev["Close"]):
-        sl = entry - 1.2 * a
-        tp = curr["vwap"]
-        if (tp - entry) < 1.5 * (entry - sl):
-            return None
-        return {
-            "strategia": "🟡 VWAP REVERSAL ORO",
-            "ordine": "limite",
-            "asset": "Oro (future COMEX GC)",
-            "prezzi_future": True,
-            "timeframe": "15min",
-            "direzione": "LONG",
-            "entry": fmt(entry),
-            "sl": fmt(sl),
-            "tp": fmt(tp),
-            "rr": "~1.8:1",
-            "candela": candle_label(curr.name, 15),
-            "candela_fine": chiusura_candela(curr.name, 15),
-            "note": f"Prezzo sotto VWAP -2σ | RSI {curr['rsi14']:.0f} | Rimbalzo iniziato | Chiudi entro 21:45"
-        }
-
-    # SHORT: prezzo sopra +2σ + RSI > 65 + candela rossa
-    if (entry > curr["vb2u"] and curr["rsi14"] > 65 and
-            curr["Close"] < prev["Close"]):
-        sl = entry + 1.2 * a
-        tp = curr["vwap"]
-        if (entry - tp) < 1.5 * (sl - entry):
-            return None
-        return {
-            "strategia": "🔴 VWAP REVERSAL ORO",
-            "ordine": "limite",
-            "asset": "Oro (future COMEX GC)",
-            "prezzi_future": True,
-            "timeframe": "15min",
-            "direzione": "SHORT",
-            "entry": fmt(entry),
-            "sl": fmt(sl),
-            "tp": fmt(tp),
-            "rr": "~1.8:1",
-            "candela": candle_label(curr.name, 15),
-            "candela_fine": chiusura_candela(curr.name, 15),
-            "note": f"Prezzo sopra VWAP +2σ | RSI {curr['rsi14']:.0f} | Inversione | Chiudi entro 21:45"
-        }
-
-    return None
+    segnale = regola_vwap(curr, df.iloc[-3])
+    if segnale is None:
+        return None
+    lato, sl, tp = segnale
+    motivo = ("Prezzo sotto VWAP -2σ | RSI {:.0f} | Rimbalzo iniziato" if lato > 0
+              else "Prezzo sopra VWAP +2σ | RSI {:.0f} | Inversione").format(curr["rsi14"])
+    return {
+        "strategia": f"{'🟡' if lato > 0 else '🔴'} VWAP REVERSAL ORO",
+        "ordine": "limite",
+        "asset": "Oro (future COMEX GC)",
+        "prezzi_future": True,
+        "timeframe": "15min",
+        "direzione": "LONG" if lato > 0 else "SHORT",
+        "entry": fmt(curr["Close"]),
+        "sl": fmt(sl),
+        "tp": fmt(tp),
+        "rr": "~1.8:1",
+        "candela": candle_label(curr.name, 15),
+        "candela_fine": chiusura_candela(curr.name, 15),
+        "note": f"{motivo} | Chiudi entro 21:45"
+    }
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -329,6 +327,25 @@ def check_vwap_reversal_gold() -> Optional[dict]:
 # Intraday — finestra 08:00-10:00 CET
 # Falso breakdown del range asiatico 06:00-08:00 → entrata LONG
 # ══════════════════════════════════════════════════════════════════════════════
+
+def regola_london(curr: pd.Series, asia_low: float, asia_high: float,
+                  pendenza_sma: float) -> Optional[tuple]:
+    """Regola d'ingresso del London Sweep Oro (solo LONG), la stessa per bot e backtest.
+    curr = candela chiusa; pendenza_sma = SMA20 di curr meno SMA20 di 3 candele prima.
+    Sweep: minimo tra 2 e 5 $ sotto il minimo asiatico e chiusura di nuovo sopra; SMA20
+    piatta o in discesa (≤ 0,5 $); stop 3 $ sotto il minimo della candela, target il
+    massimo asiatico; rischio massimo 15 $. Ritorna (1, stop, target) oppure None."""
+    if not (2.0 <= asia_low - curr["Low"] <= 5.0) or curr["Close"] <= asia_low:
+        return None
+    if pendenza_sma > 0.5:                      # SMA20 piatta o in discesa (trapped shorts)
+        return None
+    entry = curr["Close"]
+    sl, tp = curr["Low"] - 3.0, asia_high
+    risk = entry - sl
+    if risk <= 0 or risk > 15:
+        return None
+    return 1, sl, tp
+
 
 def check_london_sweep_gold() -> Optional[dict]:
     df = get_data(TICKER_GOLD, period="3d", interval="15m")
@@ -339,7 +356,7 @@ def check_london_sweep_gold() -> Optional[dict]:
     df["atr14"] = atr(df, 14)
     df = df.dropna()
 
-    now_cet = datetime.now(ROME_TZ)
+    now_cet = adesso_it()
     if not (time(8, 0) <= now_cet.time() <= time(10, 0)):
         return None
 
@@ -363,28 +380,12 @@ def check_london_sweep_gold() -> Optional[dict]:
 
     # Usa [-2] = ultima candela chiusa, [-1] è ancora in formazione
     curr = window.iloc[-2]
-
-    # Sweep: candela corrente ha toccato sotto asia_low di $2-$5
-    sweep_depth = asia_low - curr["Low"]
-    if not (2.0 <= sweep_depth <= 5.0):
+    segnale = regola_london(curr, asia_low, asia_high,
+                            df["sma20"].iloc[-2] - df["sma20"].iloc[-5])
+    if segnale is None:
         return None
-
-    # Reclaim: chiude sopra asia_low
-    if curr["Close"] <= asia_low:
-        return None
-
-    # SMA20 piatta o in discesa (trapped shorts)
-    sma_slope = df["sma20"].iloc[-2] - df["sma20"].iloc[-5]
-    if sma_slope > 0.5:
-        return None
-
+    _, sl, tp = segnale
     entry = curr["Close"]
-    sl = curr["Low"] - 3.0
-    tp = asia_high
-    risk = entry - sl
-    if risk <= 0 or risk > 15:
-        return None
-
     return {
         "strategia": "🟡 LONDON SWEEP ORO",
         "asset": "Oro (future COMEX GC)",
@@ -394,10 +395,10 @@ def check_london_sweep_gold() -> Optional[dict]:
         "entry": fmt(entry),
         "sl": fmt(sl),
         "tp": fmt(tp),
-        "rr": f"1:{(tp-entry)/risk:.1f}",
+        "rr": f"1:{(tp-entry)/(entry-sl):.1f}",
         "candela": candle_label(curr.name, 15),
         "candela_fine": chiusura_candela(curr.name, 15),
-        "note": f"Sweep ${sweep_depth:.2f} sotto range asiatico | Reclaim"
+        "note": f"Sweep ${asia_low - curr['Low']:.2f} sotto range asiatico | Reclaim"
     }
 
 
