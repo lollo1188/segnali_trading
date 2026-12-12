@@ -1,0 +1,320 @@
+"""
+CONFRONTO TRA I TUOI TRADE E I SEGNALI DEL BOT
+
+Uso:  python3 confronto_trade.py estratto.csv [--tutti]
+      (l'estratto è la "dichiarazione P&L" di Revolut in CSV: trading-pnl-statement_*.csv)
+
+Per ogni segnale del periodo dice:
+ - se l'hai preso (trade sullo stesso strumento, stessa direzione, stesso giorno);
+ - a che prezzo sei entrato rispetto al segnale (solo indici e azioni: l'oro del bot è
+   il future COMEX, su Revolut è spot, i prezzi non sono confrontabili);
+ - il risultato reale in R (rischio = distanza ingresso-stop del segnale) e quello
+   teorico se avessi lasciato lavorare stop e target del segnale;
+e alla fine riassume i trade fuori dai segnali.
+
+⚠️ Limiti:
+ - I segnali sono RICALCOLATI con le regole del backtest (backtest.py, identici al bot:
+   vedi verifica_backtest.py), non letti dal registro su Railway. Con i dati di Yahoo le
+   strategie da 15 minuti coprono solo gli ultimi ~60 giorni: i trade precedenti sono
+   "fuori copertura", non "fuori segnali".
+ - L'estratto ha solo le date, non gli orari: con più segnali nello stesso giorno e
+   direzione l'abbinamento usa il prezzo (indici/azioni) o l'ordine (oro).
+ - Il risultato reale usa i prezzi eseguiti (spread già dentro), senza commissioni
+   notturne; quello teorico toglie lo spread stimato (strategie_config.SPREAD).
+ - Le strategie in "ombra" (ORB CAT, ORB AVGO, Ritracciamento Nasdaq) non mandano
+   messaggi: compaiono per completezza, segnate con (ombra).
+"""
+import csv
+import sys
+from collections import defaultdict
+from datetime import date, timedelta
+
+import pandas as pd
+
+# Strategia → (simbolo Revolut, durata candela, costo, ombra)
+SIMBOLI = {
+    "orb_sp500": "SPX500:CFD", "kumo_nasdaq": "NDQ100:CFD", "pullback_sp500": "SPX500:CFD",
+    "pullback_nasdaq": "NDQ100:CFD", "pullback_avgo": "AVGO:CFD",
+    "vwap_gold": "XAU:CFD", "london_sweep": "XAU:CFD", "kumo_gold_4h": "XAU:CFD",
+    "orb_cat": "CAT:CFD", "orb_avgo": "AVGO:CFD",
+}
+OMBRA = {"orb_cat", "orb_avgo", "pullback_nasdaq"}
+ORO = {"XAU:CFD"}          # prezzi del bot (future) non confrontabili con Revolut (spot)
+BASE_ORO_MAX = 45.0       # differenza massima plausibile future − spot, in $
+GIORNI_TOLLERANZA = {"kumo_gold_4h": 1, "kumo_nasdaq": 1}   # swing: ingresso anche il giorno dopo
+
+
+# ── Estratto Revolut ──────────────────────────────────────────────────────────
+def _num(x):
+    return float(x.replace(",", "")) if x not in ("", None) else 0.0
+
+
+def leggi_estratto(percorso):
+    """(trade chiusi, commissioni) dalla dichiarazione P&L di Revolut in CSV."""
+    trade, commissioni, sezione, intestazione = [], [], None, None
+    with open(percorso, newline="", encoding="utf-8-sig") as f:
+        for riga in csv.reader(f):
+            if not riga or not any(c.strip() for c in riga):
+                continue
+            primo = riga[0].strip()
+            if primo in ("Close trades", "Other income & fees"):
+                sezione, intestazione = primo, None
+                continue
+            if intestazione is None:
+                intestazione = [c.strip() for c in riga]
+                continue
+            r = dict(zip(intestazione, (c.strip() for c in riga)))
+            if sezione == "Close trades" and r.get("Symbol"):
+                trade.append({
+                    "aperto": date.fromisoformat(r["Date opened"][:10]),
+                    "chiuso": date.fromisoformat(r["Date closed"][:10]),
+                    "simbolo": r["Symbol"],
+                    "nome": r.get("Security name", "").replace("&amp;", "&"),
+                    "direzione": 1 if r["Direction"].lower().startswith("buy") else -1,
+                    "quantita": _num(r["Quantity"]),
+                    "apertura": _num(r["Open price"]),
+                    "chiusura": _num(r["Close price"]),
+                    "pnl": _num(r["Gross PnL"]),
+                    "valuta": r.get("Currency", ""),
+                })
+            elif sezione == "Other income & fees" and r.get("Date"):
+                commissioni.append({"data": date.fromisoformat(r["Date"][:10]),
+                                    "descrizione": r.get("Description", ""),
+                                    "simbolo": r.get("Symbol", ""), "importo": _num(r.get("Amount", "0"))})
+    return trade, commissioni
+
+
+# ── Segnali ricalcolati dal backtest ──────────────────────────────────────────
+def _cattura(bt, fn):
+    """Segnali (con prezzo d'uscita teorico) che fn() passa a backtest.simulate."""
+    presi, orig = {}, bt.simulate
+
+    def finto(df, *a, **k):
+        presi.setdefault("df", df)
+        return None
+    bt.simulate = finto
+    bt.print = lambda *a, **k: None
+    try:
+        fn()
+    finally:
+        bt.simulate = orig
+        del bt.print
+    df = presi.get("df")
+    return [] if df is None else df.to_dict("records")
+
+
+def segnali_dal_backtest():
+    """Elenco di segnali: strategia, simbolo, quando (ora italiana di chiusura candela),
+    direzione, entry, sl, tp, uscita (teorica), costo, copertura (primo giorno coperto)."""
+    import backtest as bt
+    from strategie_config import STRATEGIE
+    intraday = {
+        "orb_sp500": (bt.backtest_orb_sp500, 15),
+        "vwap_gold": (bt.backtest_vwap_reversal_oro, 15),
+        "london_sweep": (bt.backtest_london_sweep_oro, 15),
+        "kumo_gold_4h": (bt.backtest_kumo_oro_4h, 240),
+        "kumo_nasdaq": (bt.backtest_kumo_nasdaq_1h, 60),
+        "orb_cat": (lambda: bt.backtest_orb_azione("CAT", "ORB CAT", max_risk_pct=0.03), 15),
+        "orb_avgo": (lambda: bt.backtest_orb_azione("AVGO", "ORB AVGO", max_risk_pct=0.04), 15),
+    }
+    segnali, copertura = [], {}
+    for nome, (fn, minuti) in intraday.items():
+        righe = _cattura(bt, fn)
+        for s in righe:
+            quando = pd.Timestamp(s["ts"]).tz_convert(bt.ROME_TZ) + pd.Timedelta(minutes=minuti)
+            segnali.append({"strategia": nome, "simbolo": SIMBOLI[nome], "quando": quando,
+                            "direzione": int(s["direction"]), "entry": float(s["entry"]),
+                            "sl": float(s["sl"]), "tp": float(s["tp"]), "uscita": float(s["next_close"]),
+                            "costo": STRATEGIE[nome].spread})
+        copertura[nome] = min((pd.Timestamp(s["ts"]).date() for s in righe), default=None)
+    # Yahoo dà le candele da 15 minuti solo per ~60 giorni: per tutte le strategie a 15 minuti
+    # vale il primo giorno con un segnale di una qualsiasi di esse (ORB CAT/AVGO ne danno quasi ogni giorno)
+    quindici = [copertura[n] for n, (_, m) in intraday.items() if m == 15 and copertura[n]]
+    for n, (_, m) in intraday.items():
+        if m == 15 and quindici:
+            copertura[n] = min(quindici)
+    for nome, ticker in (("pullback_sp500", "^GSPC"), ("pullback_nasdaq", "^NDX"), ("pullback_avgo", "AVGO")):
+        df = bt.get_data(ticker, "2y", "1d")
+        if df is None:
+            continue
+        if getattr(df.index, "tz", None) is not None:
+            df.index = df.index.tz_localize(None)
+        for t in bt._trades_pullback(df, uscita_apertura_dopo=True)[0]:
+            if t["motivo"] == "fine dati":
+                continue          # ancora aperto: niente uscita teorica
+            quando = pd.Timestamp(t["entry_date"]).tz_localize(bt.ET_TZ).replace(hour=9, minute=30).tz_convert(bt.ROME_TZ)
+            segnali.append({"strategia": nome, "simbolo": SIMBOLI[nome], "quando": quando,
+                            "direzione": 1, "entry": float(t["entry"]), "sl": float(t["stop"]),
+                            "tp": None, "uscita": float(t["exit"]), "costo": STRATEGIE[nome].spread})
+        copertura[nome] = df.index[0].date() + timedelta(days=300)   # serve la media a 200 giorni
+    return segnali, copertura
+
+
+# ── Abbinamento ───────────────────────────────────────────────────────────────
+def _rischio(s):
+    return abs(s["entry"] - s["sl"])
+
+
+def r_teorico(s):
+    """Risultato in R lasciando lavorare stop e target, al netto dello spread."""
+    r = _rischio(s)
+    return ((s["uscita"] - s["entry"]) * s["direzione"] - s["entry"] * s["costo"]) / r if r > 0 else 0.0
+
+
+def abbina(segnali, trade):
+    """Per ogni segnale (in ordine di tempo) il trade dell'estratto che lo segue, o None.
+    Ogni trade si usa una volta sola. Indici e azioni: prezzo d'apertura entro 1 R
+    dall'ingresso del segnale (il più vicino). Oro: giorno, direzione e prezzo compatibile
+    con la differenza future − spot (0–45$)."""
+    usati, esito = set(), []
+    for s in sorted(segnali, key=lambda x: x["quando"]):
+        giorno = s["quando"].date()
+        tolleranza = GIORNI_TOLLERANZA.get(s["strategia"], 0)
+        candidati = [(i, t) for i, t in enumerate(trade)
+                     if i not in usati and t["simbolo"] == s["simbolo"] and t["direzione"] == s["direzione"]
+                     and 0 <= (t["aperto"] - giorno).days <= tolleranza]
+        if s["simbolo"] in ORO:
+            # future COMEX − spot Revolut: di solito tra 0 e ~45$ (contango). Fuori da lì
+            # (più 1 R di tolleranza) il trade non può essere quel segnale.
+            r = _rischio(s)
+            candidati = [(i, t) for i, t in candidati
+                         if -r - 5 <= s["entry"] - t["apertura"] <= BASE_ORO_MAX + r]
+            candidati.sort(key=lambda it: abs(s["entry"] - it[1]["apertura"] - BASE_ORO_MAX / 2))
+        else:
+            candidati = [(i, t) for i, t in candidati if abs(t["apertura"] - s["entry"]) <= _rischio(s)]
+            candidati.sort(key=lambda it: abs(it[1]["apertura"] - s["entry"]))
+        scelto = candidati[0] if candidati else None
+        if scelto:
+            usati.add(scelto[0])
+        esito.append((s, scelto[1] if scelto else None))
+    fuori = [t for i, t in enumerate(trade) if i not in usati]
+    return esito, fuori
+
+
+def righe_confronto(esito):
+    """Dati per riga: segnale, trade, R reale, R teorico, scarto d'ingresso in R."""
+    righe = []
+    for s, t in esito:
+        r = _rischio(s)
+        riga = {"segnale": s, "trade": t, "r_teorico": r_teorico(s), "r_reale": None, "scarto_ingresso": None}
+        if t is not None and r > 0:
+            riga["r_reale"] = (t["chiusura"] - t["apertura"]) * s["direzione"] / r
+            if s["simbolo"] not in ORO:
+                # positivo = sei entrato a un prezzo migliore del segnale
+                riga["scarto_ingresso"] = (s["entry"] - t["apertura"]) * s["direzione"] / r
+        righe.append(riga)
+    return righe
+
+
+# ── Resoconto ─────────────────────────────────────────────────────────────────
+def copertura_simboli(copertura):
+    """Primo giorno da cui i trade su un simbolo sono confrontabili con TUTTE le sue strategie."""
+    per = {}
+    for nome, giorno in copertura.items():
+        if giorno and nome in SIMBOLI:
+            per[SIMBOLI[nome]] = max(per.get(SIMBOLI[nome], giorno), giorno)
+    return per
+
+
+def _fmt_r(x):
+    return "   –  " if x is None else f"{x:+6.2f}"
+
+
+def resoconto(righe, fuori, trade, copertura, dal, al, tutti=False):
+    out = []
+    p = out.append
+    righe = [r for r in righe if dal <= r["segnale"]["quando"].date() <= al]
+    nascosti = 0
+    p(f"CONFRONTO TRADE ↔ SEGNALI  ({dal:%d/%m/%Y} – {al:%d/%m/%Y})")
+    p("")
+    p(f"{'Data':<12}{'Strategia':<17}{'Dir':<6}{'Entry':>10}{'Tuo':>11}{'Δ ingr':>8}"
+      f"{'R reale':>9}{'R teor':>8}{'Diff':>7}{'P&L':>10}")
+    for r in righe:
+        s, t = r["segnale"], r["trade"]
+        if t is None and s["strategia"] in OMBRA and not tutti:
+            nascosti += 1
+            continue
+        nome = (s["strategia"] + ("*" if s["strategia"] in OMBRA else ""))[:16]
+        tuo = "non preso" if t is None else f"{t['apertura']:.2f}"
+        pnl = "" if t is None else f"{t['pnl']:+.2f}"
+        diff = None if r["r_reale"] is None else r["r_reale"] - r["r_teorico"]
+        dx = "LONG" if s["direzione"] == 1 else "SHORT"
+        ingr = "  n/d " if (t is not None and r["scarto_ingresso"] is None) else _fmt_r(r["scarto_ingresso"])
+        p(f"{s['quando']:%d/%m %H:%M}  {nome:<17}{dx:<6}{s['entry']:>10.2f}{tuo:>11}{ingr:>8}"
+          f"{_fmt_r(r['r_reale']):>9}{_fmt_r(r['r_teorico']):>8}{_fmt_r(diff):>7}{pnl:>10}")
+    p("")
+    p("* = strategia in ombra (nessun messaggio Telegram)."
+      + (f" Nascosti {nascosti} suoi segnali non presi (--tutti per vederli)." if nascosti else ""))
+    p("Δ ingr = quanto meglio (+) o peggio (−) del segnale sei entrato, in R (oro: n/d, future vs spot).")
+    p("R reale = (chiusura − apertura) / rischio del segnale. R teor = tenendo fino a stop/target/chiusura.")
+    p("Diff = R reale − R teor: positivo se la tua gestione ha reso più delle regole del segnale.")
+    p("Oro: abbinato per giorno, direzione e prezzo compatibile (future − spot tra 0 e 45$):")
+    p("     l'estratto non ha gli orari, controlla a mano le righe dell'oro.")
+    p("")
+
+    p("RIEPILOGO PER STRATEGIA")
+    p(f"{'Strategia':<18}{'Segnali':>8}{'Presi':>7}{'R reale':>9}{'R teor. presi':>14}{'R teor. tutti':>14}")
+    per = defaultdict(list)
+    for r in righe:
+        per[r["segnale"]["strategia"]].append(r)
+    for nome, rr in per.items():
+        presi = [r for r in rr if r["trade"] is not None]
+        p(f"{nome:<18}{len(rr):>8}{len(presi):>7}{sum(r['r_reale'] for r in presi):>+9.2f}"
+          f"{sum(r['r_teorico'] for r in presi):>+14.2f}{sum(r['r_teorico'] for r in rr):>+14.2f}")
+    p("R teor. presi = come sarebbero andati i segnali che hai preso, gestiti come da messaggio.")
+    p("")
+
+    p("COPERTURA DEI DATI (prima di queste date i segnali non sono ricalcolabili)")
+    for nome, giorno in sorted(copertura.items()):
+        if giorno:
+            p(f"  {nome:<18} dal {giorno:%d/%m/%Y}")
+    p("")
+
+    p("TRADE FUORI DAI SEGNALI")
+    da = copertura_simboli(copertura)
+    prima = [t for t in fuori if t["simbolo"] in da and t["aperto"] < da[t["simbolo"]]]
+    coperti = [t for t in fuori if t["simbolo"] in da and t["aperto"] >= da[t["simbolo"]]]
+    altri = [t for t in fuori if t["simbolo"] not in da]
+    for titolo, gruppo in (("su strumenti dei segnali, senza segnale", coperti),
+                           ("su altri strumenti", altri)):
+        tot = sum(t["pnl"] for t in gruppo)
+        vinti = sum(t["pnl"] for t in gruppo if t["pnl"] > 0)
+        persi = -sum(t["pnl"] for t in gruppo if t["pnl"] < 0)
+        pf = f"{vinti / persi:.2f}" if persi > 0 else "–"
+        p(f"  {titolo}: {len(gruppo)} trade, P&L {tot:+.2f}, PF {pf}")
+        per_simbolo = defaultdict(list)
+        for t in gruppo:
+            per_simbolo[t["simbolo"]].append(t["pnl"])
+        for simbolo, v in sorted(per_simbolo.items(), key=lambda kv: sum(kv[1])):
+            p(f"     {simbolo:<14}{len(v):>4} trade  {sum(v):>+10.2f}")
+    if prima:
+        p(f"  su strumenti dei segnali ma prima della copertura dei dati: {len(prima)} trade, "
+          f"P&L {sum(t['pnl'] for t in prima):+.2f} (non confrontabili)")
+    presi = [r for r in righe if r["trade"] is not None]
+    p("")
+    p(f"TOTALE: {len(righe)} segnali, {len(presi)} presi; P&L dei trade sui segnali "
+      f"{sum(r['trade']['pnl'] for r in presi):+.2f}; trade nell'estratto {len(trade)}.")
+    return "\n".join(out)
+
+
+def main(argv):
+    if len(argv) < 2:
+        print(__doc__)
+        return 1
+    tutti = "--tutti" in argv
+    argv = [a for a in argv if a != "--tutti"]
+    trade, _ = leggi_estratto(argv[1])
+    if not trade:
+        print("Nessun trade nell'estratto.")
+        return 1
+    dal = min(t["aperto"] for t in trade)
+    al = max(t["aperto"] for t in trade)
+    segnali, copertura = segnali_dal_backtest()
+    segnali = [s for s in segnali if dal <= s["quando"].date() <= al + timedelta(days=1)]
+    esito, fuori = abbina(segnali, trade)
+    print(resoconto(righe_confronto(esito), fuori, trade, copertura, dal, al, tutti))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

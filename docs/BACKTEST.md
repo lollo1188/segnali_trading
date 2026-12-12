@@ -8,6 +8,7 @@ python3 backtest.py trend         # ritracciamento nel trend, S&P500 giornaliero
 python3 backtest.py trend_azioni  # stessa idea su CAT e AVGO
 python3 backtest.py nuovi         # strategie del bot su altri CFD Revolut
 python3 verifica_backtest.py      # controlla che bot e backtest diano gli stessi segnali
+python3 confronto_trade.py estratto.csv   # i tuoi trade Revolut (dichiarazione P&L in CSV) a confronto con i segnali
 python3 backtest.py r_attesi      # R medio a trade per il resoconto del sabato (da copiare in strategie_config.R_ATTESO)
 python3 backtest.py tp1           # metà al TP1 e stop a pareggio (come nei messaggi) contro solo stop e target
 python3 backtest.py limite        # ordine limite al prezzo del segnale contro entrata a mercato (candele da 5 minuti)

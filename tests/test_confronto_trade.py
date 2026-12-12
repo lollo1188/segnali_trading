@@ -1,0 +1,86 @@
+"""Confronto tra i trade dell'estratto Revolut e i segnali (confronto_trade.py), senza rete."""
+from datetime import date
+
+import pandas as pd
+
+import confronto_trade as ct
+
+CSV = """Close trades,,,,,,,,,,,,
+Date opened,Date closed,Symbol,Security name,Direction,Quantity,Leverage,Open price,Close price,Open value,Close value,Gross PnL,Currency
+2026-12-10,2026-12-10,SPX500:CFD,US 500,Sell (Short),1,1:20,7144.21,7120,7144.21,7120,24.21,USD
+2026-12-10,2026-12-10,SPX500:CFD,US 500,Buy (Long),1,1:20,7100,7110,7100,7110,10,USD
+2026-12-11,2026-12-11,XAU:CFD,Gold,Sell (Short),1,1:20,3718.53,3720,3718.53,3720,-1.47,USD
+2026-12-11,2026-12-11,XPD:CFD,Palladium,Buy (Long),1,1:20,1000,990,1000,990,-10,USD
+2026-12-11,2026-12-11,CAT:CFD,Caterpillar &amp; Co,Buy (Long),"1,000",1:5,500,501,500,501,"1,000",USD
+,,,,,,,,,,,,
+Other income & fees,,,,,,,,,,,,
+Date,Description,Symbol,Amount,Currency
+2026-12-10,Overnight fee,SPX500:CFD,-0.5,USD
+"""
+
+
+def _segnale(strategia, quando, d, entry, sl, uscita, tp=None):
+    return {"strategia": strategia, "simbolo": ct.SIMBOLI[strategia],
+            "quando": pd.Timestamp(quando, tz="Europe/Rome"), "direzione": d, "entry": entry,
+            "sl": sl, "tp": tp, "uscita": uscita, "costo": 0.0}
+
+
+def test_legge_estratto(tmp_path):
+    f = tmp_path / "estratto.csv"
+    f.write_text(CSV)
+    trade, comm = ct.leggi_estratto(f)
+    assert len(trade) == 5 and len(comm) == 1
+    assert trade[0]["direzione"] == -1 and trade[1]["direzione"] == 1
+    assert trade[0]["aperto"] == date(2026, 12, 10) and trade[0]["pnl"] == 24.21
+    assert trade[4]["nome"] == "Caterpillar & Co" and trade[4]["quantita"] == 1000
+    assert comm[0]["importo"] == -0.5
+
+
+def test_abbina_per_prezzo_direzione_e_giorno(tmp_path):
+    f = tmp_path / "estratto.csv"
+    f.write_text(CSV)
+    trade, _ = ct.leggi_estratto(f)
+    segnali = [
+        _segnale("orb_sp500", "2026-12-10 16:30", -1, 7158.44, 7175.0, 7145.0),   # preso (short a 7144)
+        _segnale("orb_sp500", "2026-12-10 20:00", 1, 7300.0, 7290.0, 7310.0),     # long troppo lontano
+        _segnale("vwap_gold", "2026-12-11 09:30", -1, 3730.8, 3740.0, 3740.0),    # oro: future > spot
+    ]
+    esito, fuori = ct.abbina(segnali, trade)
+    assert esito[0][1]["apertura"] == 7144.21
+    assert esito[1][1] is None
+    assert esito[2][1]["simbolo"] == "XAU:CFD"
+    assert sorted(t["simbolo"] for t in fuori) == ["CAT:CFD", "SPX500:CFD", "XPD:CFD"]
+
+
+def test_oro_con_prezzo_incompatibile_non_si_abbina():
+    trade = [{"aperto": date(2026, 12, 11), "simbolo": "XAU:CFD", "direzione": 1,
+              "apertura": 3800.0, "chiusura": 3810.0, "pnl": 10.0}]
+    esito, fuori = ct.abbina([_segnale("vwap_gold", "2026-12-11 10:00", 1, 3700.0, 3690.0, 3710.0)], trade)
+    assert esito[0][1] is None and len(fuori) == 1
+
+
+def test_r_reale_teorico_e_scarto_d_ingresso():
+    s = _segnale("orb_sp500", "2026-12-10 16:30", -1, 7160.0, 7170.0, 7135.0)
+    t = {"aperto": date(2026, 12, 10), "simbolo": "SPX500:CFD", "direzione": -1,
+         "apertura": 7162.0, "chiusura": 7150.0, "pnl": 12.0}
+    r = ct.righe_confronto([(s, t)])[0]
+    assert abs(r["r_teorico"] - 2.5) < 1e-9          # target a 2,5 R, costo 0
+    assert abs(r["r_reale"] - 1.2) < 1e-9            # (7162 − 7150) / 10
+    assert abs(r["scarto_ingresso"] - 0.2) < 1e-9    # short 2 punti più in alto: meglio
+    testo = ct.resoconto([r], [], [t], {"orb_sp500": date(2026, 12, 1)}, date(2026, 12, 1), date(2026, 12, 31))
+    assert "orb_sp500" in testo and "+12.00" in testo
+
+
+def test_resoconto_nasconde_ombra_non_prese_e_separa_copertura():
+    s = _segnale("orb_cat", "2026-12-10 16:30", 1, 500.0, 495.0, 505.0)
+    vecchio = {"aperto": date(2026, 9, 1), "simbolo": "SPX500:CFD", "direzione": 1,
+               "apertura": 7000.0, "chiusura": 7010.0, "pnl": 10.0}
+    altro = {"aperto": date(2026, 12, 10), "simbolo": "XPD:CFD", "direzione": 1,
+             "apertura": 1000.0, "chiusura": 990.0, "pnl": -10.0}
+    righe = ct.righe_confronto([(s, None)])
+    cop = {"orb_sp500": date(2026, 10, 1), "orb_cat": date(2026, 10, 1)}
+    testo = ct.resoconto(righe, [vecchio, altro], [vecchio, altro], cop, date(2026, 8, 1), date(2026, 12, 31))
+    assert "Nascosti 1" in testo
+    assert "prima della copertura dei dati: 1 trade" in testo
+    assert "su altri strumenti: 1 trade, P&L -10.00" in testo
+    assert "orb_cat*" in ct.resoconto(righe, [], [], cop, date(2026, 8, 1), date(2026, 12, 31), tutti=True)
