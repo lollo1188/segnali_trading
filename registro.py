@@ -34,6 +34,7 @@ import pandas as pd
 import pytz
 
 import stato
+from esiti import esito_candela, esegui_limite, costo_in_r
 from strategie_config import STRATEGIE, FINANZIAMENTO_ANNUO, SPREAD, R_ATTESO
 
 logger = logging.getLogger(__name__)
@@ -139,7 +140,7 @@ def registra_chiuso(name: str, ticker: str, entry: float, stop: float, uscita: f
                "candela_fine": entrata, "inviato": entrata, "prezzo_invio": None,
                "scadenza": chiuso, "giornaliero": True,
                "esito": esito, "uscita": float(uscita), "chiuso": chiuso,
-               "r": round((uscita - entry) / rischio - costo * entry / rischio, 3)}
+               "r": round((uscita - entry) / rischio - costo_in_r(costo, entry, rischio), 3)}
         if ombra:
             rec["ombra"] = True
         with _lock:
@@ -186,12 +187,10 @@ def _valuta_uno(rec: dict, df: pd.DataFrame, ora: datetime) -> bool:
     barre = barre[barre.index + passo <= ora]
     uscita, esito = None, None
     for ts, b in barre.iterrows():
-        if d == 1:
-            if b["Low"] <= sl: uscita, esito = sl, "STOP"; break
-            if b["High"] >= tp: uscita, esito = tp, "TARGET"; break
-        else:
-            if b["High"] >= sl: uscita, esito = sl, "STOP"; break
-            if b["Low"] <= tp: uscita, esito = tp, "TARGET"; break
+        toccato = esito_candela(b["High"], b["Low"], d, sl, tp)
+        if toccato:
+            esito, uscita = toccato[0].upper(), toccato[1]
+            break
     if esito is None:
         if ora < rec["scadenza"] + passo:
             return False                                 # ancora aperta
@@ -201,7 +200,7 @@ def _valuta_uno(rec: dict, df: pd.DataFrame, ora: datetime) -> bool:
             rec.update(esito="NESSUN DATO", chiuso=ora)
             return True
         uscita, esito = float(barre["Close"].iloc[-1]), "CHIUSURA"
-    costo_r = _spread(rec["strategia"]) * entry / rischio
+    costo_r = costo_in_r(_spread(rec["strategia"]), entry, rischio)
     rec.update(esito=esito, uscita=float(uscita), chiuso=ora,
                r=round((uscita - entry) * d / rischio - costo_r, 3))
     return True
@@ -217,21 +216,22 @@ def _esegui_limite(rec: dict, df: pd.DataFrame, ora: datetime, passo, d: int) ->
     finestra = df[(df.index >= rec["inviato"]) & (df.index < rec["limite_fine"])]
     finestra = finestra[finestra.index + passo <= ora]
     for ts, c in finestra.iterrows():
-        contrario = c["Low"] if d == 1 else c["High"]
-        favorevole = c["High"] if d == 1 else c["Low"]
-        if (contrario - entry) * d <= 0:
-            px = float(c["Open"]) if (c["Open"] - entry) * d < 0 else entry   # apertura oltre: meglio
-            rec.update(eseguito=ts.to_pydatetime(), entry=px)
-            if (contrario - sl) * d <= 0:                # stop nella candela dell'esecuzione
-                rischio = abs(px - sl)
-                costo_r = _spread(rec["strategia"]) * px / rischio if rischio else 0.0
-                rec.update(esito="STOP", uscita=float(sl), chiuso=ora,
-                           r=round((sl - px) * d / rischio - costo_r, 3) if rischio else None)
-                return True
-            return None
-        if (favorevole - tp) * d >= 0:                   # target raggiunto senza di te
+        limite = esegui_limite(c["Open"], c["High"], c["Low"], d, entry, sl, tp)
+        if limite is None:
+            continue
+        stato_ordine, px, stop_subito = limite
+        if stato_ordine == "mancato":                    # target raggiunto senza di te
             rec.update(esito="NON ESEGUITO", chiuso=ora)
             return True
+        px = float(px)                                   # apertura oltre il limite: meglio
+        rec.update(eseguito=ts.to_pydatetime(), entry=px)
+        if stop_subito:                                  # stop nella candela dell'esecuzione
+            rischio = abs(px - sl)
+            costo_r = costo_in_r(_spread(rec["strategia"]), px, rischio) if rischio else 0.0
+            rec.update(esito="STOP", uscita=float(sl), chiuso=ora,
+                       r=round((sl - px) * d / rischio - costo_r, 3) if rischio else None)
+            return True
+        return None
     if ora >= rec["limite_fine"] + passo:                # ordine scaduto
         rec.update(esito="NON ESEGUITO", chiuso=ora)
         return True
