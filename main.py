@@ -416,6 +416,36 @@ def job_valuta_registro():
         logger.error(f"[registro] Errore valutazione: {type(e).__name__}: {e}")
 
 
+def testo_promemoria_chiusura(recs):
+    righe = ["⏰ <b>Chiusura delle posizioni intraday</b>",
+             "Secondo le regole queste posizioni sono ancora aperte: chiudile prima della fine "
+             "della seduta, non tenerle di notte.", ""]
+    for r in sorted(recs, key=lambda r: r["scadenza"]):
+        righe.append(f"• <b>{NOME_BREVE.get(r['strategia'], r['strategia'])} {r['direzione']}</b> "
+                     f"entro le <b>{r['scadenza']:%H:%M}</b> — entry <code>{r['entry']:.2f}</code> · "
+                     f"stop {r['sl']:.2f} · target {r['tp']:.2f}")
+    righe += ["", "<i>Posizione teorica: se l'hai già chiusa o non l'hai aperta, ignora il messaggio.</i>"]
+    return "\n".join(righe)
+
+
+def job_promemoria_chiusura(ora=None):
+    """Dieci minuti prima della chiusura forzata (21:45 italiane per l'oro, 15:45 di New York
+    per gli ORB, prima nelle mezze sedute) ricorda le posizioni intraday ancora aperte."""
+    if registro is None:
+        return
+    try:
+        ora = ora or datetime.now(ROME_TZ)
+        if not registro.da_chiudere(ora):
+            return
+        job_valuta_registro()                   # stop o target toccati nell'ultima mezz'ora
+        recs = registro.da_chiudere(ora)
+        if recs and send_testo(testo_promemoria_chiusura(recs)):
+            registro.segna_promemoria(recs, ora)
+            logger.info(f"[registro] Promemoria di chiusura: {len(recs)} posizioni")
+    except Exception as e:
+        logger.error(f"[registro] Errore promemoria di chiusura: {type(e).__name__}: {e}")
+
+
 def job_resoconto():
     if registro is None:
         return
@@ -560,6 +590,8 @@ def crea_scheduler():
     # Registro, resoconto e avvisi
     sch.add_job(job_valuta_registro, "cron", minute="8,38", id="registro_valuta")
     sch.add_job(job_resoconto, "cron", day_of_week="sat", hour=10, minute=7, id="resoconto")
+    sch.add_job(job_promemoria_chiusura, "cron", day_of_week="mon-fri", hour="16-22", minute="*/5",
+                id="promemoria_chiusura")
     sch.add_job(AV.job_salute_dati, "cron", minute="10,40", id="salute_dati")
     sch.add_job(AV.job_misura_ritardo, "cron", minute="20,50", id="misura_ritardo")
     sch.add_job(AV.job_calendario, "cron", hour=9, minute=5, id="calendario")

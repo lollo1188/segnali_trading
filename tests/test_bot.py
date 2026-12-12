@@ -395,3 +395,35 @@ def test_messaggio_di_avvio_dal_catalogo(monkeypatch):
     assert "Anthropic" not in attive and "ORB CAT" not in attive and "Ritracciamento AVGO" not in attive
     assert "Solo registro</b> (nessun segnale, solo nel resoconto): ORB CAT" in resto
     assert "⏸ <b>Spente:</b> ORB Anthropic PBC, Ritracciamento AVGO" in resto
+
+
+def test_promemoria_chiusura(bot, inviati, monkeypatch, tmp_path):
+    """Dieci minuti prima della chiusura forzata: un solo messaggio con le posizioni intraday
+    ancora aperte; niente se nel frattempo il registro le ha chiuse."""
+    import registro
+    monkeypatch.setenv("STATO_PATH", str(tmp_path / "stato.json"))
+    monkeypatch.setattr(registro, "_registro", None)
+    monkeypatch.setitem(bot, "registro", registro)
+    monkeypatch.setitem(bot, "get_data", lambda *a, **k: None)      # nessuna candela nuova
+    R = bot["ROME_TZ"]
+    fine = R.localize(datetime(2026, 12, 7, 17, 0))
+    sig = {"direzione": "SHORT", "entry": "7227.80", "sl": "7265.63", "tp": "7133.22", "candela_fine": fine}
+    registro.registra("orb_sp500", "^GSPC", sig, fine + timedelta(minutes=2))
+    bot["job_promemoria_chiusura"](R.localize(datetime(2026, 12, 7, 21, 30)))
+    assert inviati == []                                             # troppo presto
+    bot["job_promemoria_chiusura"](R.localize(datetime(2026, 12, 7, 21, 35)))
+    bot["job_promemoria_chiusura"](R.localize(datetime(2026, 12, 7, 21, 40)))
+    assert len(inviati) == 1
+    assert "ORB S&amp;P500 SHORT</b> entro le <b>21:45</b>" in inviati[0] and "<code>7227.80</code>" in inviati[0]
+    # il giorno dopo: posizione chiusa dallo stop prima del promemoria → nessun messaggio
+    fine2 = fine + timedelta(days=1)
+    registro.registra("orb_sp500", "^GSPC", dict(sig, candela_fine=fine2), fine2 + timedelta(minutes=2))
+    registro._tutti()[-1].update(esito="STOP", r=-1.0, chiuso=fine2 + timedelta(hours=1))
+    bot["job_promemoria_chiusura"](R.localize(datetime(2026, 12, 8, 21, 35)))
+    assert len(inviati) == 1
+
+
+def test_promemoria_chiusura_pianificato(bot):
+    sch = bot["crea_scheduler"]()
+    job = sch.get_job("promemoria_chiusura")
+    assert job is not None and "mon-fri" in str(job.trigger) and "*/5" in str(job.trigger)
