@@ -19,6 +19,7 @@ from backtest import (  # noqa: F401
     COSTS, ROME_TZ, ET_TZ, get_data, ema, rsi, atr_calc, resample_4h, simulate,
     _forward_exit, print_results, backtest_orb_sp500,
 )
+from strategies import vwap_giornaliero   # stesso VWAP del bot
 
 
 def bollinger(s, n=20, std=2.2):
@@ -41,17 +42,6 @@ def supertrend(df, n=10, mult=3.0):
         else: trend.iloc[i] = trend.iloc[i-1]
     st = pd.Series(np.where(trend == 1, dn, up), index=df.index)
     return st, trend
-
-
-def calc_vwap(df):
-    typ = (df["High"] + df["Low"] + df["Close"]) / 3
-    df = df.copy()
-    df["_tp"] = typ * df["Volume"]
-    df["_d"] = df.index.date
-    parts = []
-    for d, g in df.groupby("_d"):
-        parts.append(g["_tp"].cumsum() / g["Volume"].cumsum())
-    return pd.concat(parts).reindex(df.index)
 
 
 # ── Strategie storiche ────────────────────────────────────────────────────────
@@ -87,7 +77,7 @@ def backtest_pendolo():
     if df is None: return None
     df["rsi"] = rsi(df["Close"], 14); df["atr"] = atr_calc(df, 14)
     df["bb_mid"], df["bb_up"], df["bb_low"] = bollinger(df["Close"], 20, 2.2)
-    try: df["vwap"] = calc_vwap(df)
+    try: df["vwap"] = vwap_giornaliero(df)
     except: df["vwap"] = df["Close"].rolling(20).mean()
     df = df.dropna()
     signals = []
@@ -113,7 +103,7 @@ def backtest_rompighiaccio():
     df.index = df.index.tz_convert(ET_TZ)
     df["ema21"] = ema(df["Close"], 21); df["ema50"] = ema(df["Close"], 50)
     df["atr"] = atr_calc(df, 14)
-    try: df["vwap"] = calc_vwap(df)
+    try: df["vwap"] = vwap_giornaliero(df)
     except: df["vwap"] = df["Close"].rolling(20).mean()
     df = df.dropna()
     signals = []
@@ -180,11 +170,7 @@ def backtest_liquidity_grab():
     df.index = df.index.tz_convert(ET_TZ)
 
     df["atr14"] = atr_calc(df, 14)
-    parts = []
-    for d, g in df.groupby(df.index.date):
-        tp_val = (g["High"] + g["Low"] + g["Close"]) / 3
-        parts.append((tp_val * g["Volume"]).cumsum() / g["Volume"].cumsum())
-    df["vwap"] = pd.concat(parts).reindex(df.index)
+    df["vwap"] = vwap_giornaliero(df, ET_TZ)    # indice già in ora di New York
     df = df.dropna()
 
     signals = []
@@ -273,11 +259,7 @@ def backtest_initial_balance():
     df["ema20"] = ema(df["Close"], 20)
     df["rsi14"] = rsi(df["Close"], 14)
     df["atr14"] = atr_calc(df, 14)
-    parts = []
-    for d, g in df.groupby(df.index.date):
-        tp_val = (g["High"] + g["Low"] + g["Close"]) / 3
-        parts.append((tp_val * g["Volume"]).cumsum() / g["Volume"].cumsum())
-    df["vwap"] = pd.concat(parts).reindex(df.index)
+    df["vwap"] = vwap_giornaliero(df, ET_TZ)    # indice già in ora di New York
     df = df.dropna()
 
     signals = []
@@ -466,11 +448,7 @@ def backtest_orb_regime():
     df_15m["rsi14"] = rsi(df_15m["Close"], 14)
     df_15m["atr14"] = atr_calc(df_15m, 14)
 
-    parts = []
-    for d, g in df_15m.groupby(df_15m.index.date):
-        tp_val = (g["High"] + g["Low"] + g["Close"]) / 3
-        parts.append((tp_val * g["Volume"]).cumsum() / g["Volume"].cumsum())
-    df_15m["vwap"] = pd.concat(parts).reindex(df_15m.index)
+    df_15m["vwap"] = vwap_giornaliero(df_15m, ET_TZ)    # indice già in ora di New York
     df_15m = df_15m.dropna()
 
     # SMA20 giornaliera S&P500

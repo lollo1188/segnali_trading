@@ -83,6 +83,40 @@ def test_regola_vwap_long_short_e_rapporto():
     assert st.regola_vwap(su, {"Close": 98.0}) is None                # candela non in ribasso
 
 
+def test_esito_pullback_ordine_delle_uscite():
+    E = st.esito_pullback
+    assert E(95.0, 94.0, 99.0, 98.0, 96.0, 1) == ("stop", 95.0)      # gap sotto lo stop: apertura
+    assert E(97.0, 95.5, 99.0, 98.0, 96.0, 1) == ("stop", 96.0)      # stop toccato nel giorno
+    assert E(97.0, 96.5, 99.0, 98.0, 96.0, 1) == ("uscita", 99.0)    # chiusura sopra la media a 5
+    assert E(97.0, 96.5, 97.5, 98.0, 96.0, 10) == ("tempo", 97.5)
+    assert E(97.0, 96.5, 97.5, 98.0, 96.0, 9) is None                # mantieni
+    assert E(97.0, 96.5, 97.5, 98.0, 96.0, 5, max_giorni=5) == ("tempo", 97.5)
+
+
+def test_ingresso_pullback():
+    assert st.ingresso_pullback(101.0, 100.0, 5.0)
+    assert not st.ingresso_pullback(99.0, 100.0, 5.0)                 # sotto la media a 200
+    assert st.ingresso_pullback(99.0, 100.0, 5.0, filtro_trend=False)
+    assert not st.ingresso_pullback(101.0, 100.0, 12.0)
+    assert st.ingresso_pullback(101.0, 100.0, 12.0, rsi_soglia=15)
+
+
+def test_vwap_giornaliero_riparte_nel_fuso_indicato():
+    # 3 candele: 23:00 e 23:30 ora italiana del 1/12, 00:30 del 2/12 (a New York è ancora il 1/12)
+    idx = pd.DatetimeIndex(["2026-12-01 22:00", "2026-12-01 22:30", "2026-12-01 23:30"], tz="UTC")
+    df = pd.DataFrame({"High": [11.0, 21.0, 31.0], "Low": [9.0, 19.0, 29.0],
+                       "Close": [10.0, 20.0, 30.0], "Volume": [1.0, 1.0, 2.0]}, index=idx)
+    ny = st.vwap_giornaliero(df, st.ET_TZ)
+    it = st.vwap_giornaliero(df, st.ROME_TZ)
+    assert list(ny) == [10.0, 15.0, 22.5]                             # un solo giorno a New York
+    assert list(it) == [10.0, 15.0, 30.0]                             # a mezzanotte italiana riparte
+    v, su, giu = st.vwap_giornaliero(df, st.ROME_TZ, bande=True)
+    # varianza con il VWAP progressivo: ((10−10)² + (20−15)²) / 2 = 12,5
+    assert list(v) == list(it)
+    assert su.iloc[1] == pytest.approx(15.0 + 2 * 12.5 ** 0.5) and giu.iloc[1] == pytest.approx(15.0 - 2 * 12.5 ** 0.5)
+    assert su.iloc[2] == giu.iloc[2] == 30.0                          # prima candela del giorno: banda nulla
+
+
 def test_regola_london_sweep():
     c = {"Low": 1997.0, "Close": 2001.0}                              # 3 $ sotto il minimo asiatico 2000
     assert st.regola_london(c, 2000.0, 2010.0, 0.0) == (1, 1994.0, 2010.0)
