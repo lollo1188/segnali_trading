@@ -68,7 +68,28 @@ def test_finestre_new_york():
 def test_tutti_i_segnali_hanno_la_chiusura_della_candela():
     import inspect
     codice = inspect.getsource(st)
-    assert codice.count('"candela": candle_label') == codice.count('"candela_fine": chiusura_candela') == 5
+    # un messaggio intraday per strategia: VWAP Oro, London, ORB e Kumo
+    assert codice.count('"candela": candle_label') == codice.count('"candela_fine": chiusura_candela') == 4
+
+
+def test_regola_vwap_long_short_e_rapporto():
+    prev = {"Close": 100.0}
+    giu = {"Close": 101.0, "atr14": 1.0, "vb2d": 102.0, "vb2u": 110.0, "vwap": 104.0, "rsi14": 30.0}
+    assert st.regola_vwap(giu, prev) == (1, 101.0 - 1.2, 104.0)
+    assert st.regola_vwap(dict(giu, vwap=102.5), prev) is None       # target < 1,5 × rischio
+    assert st.regola_vwap(dict(giu, rsi14=40.0), prev) is None
+    su = {"Close": 99.0, "atr14": 1.0, "vb2d": 90.0, "vb2u": 98.0, "vwap": 96.0, "rsi14": 70.0}
+    assert st.regola_vwap(su, prev) == (-1, 99.0 + 1.2, 96.0)
+    assert st.regola_vwap(su, {"Close": 98.0}) is None                # candela non in ribasso
+
+
+def test_regola_london_sweep():
+    c = {"Low": 1997.0, "Close": 2001.0}                              # 3 $ sotto il minimo asiatico 2000
+    assert st.regola_london(c, 2000.0, 2010.0, 0.0) == (1, 1994.0, 2010.0)
+    assert st.regola_london(c, 2000.0, 2010.0, 0.6) is None           # SMA20 in salita
+    assert st.regola_london(dict(c, Low=1999.0), 2000.0, 2010.0, 0.0) is None   # sweep < 2 $
+    assert st.regola_london(dict(c, Close=1999.5), 2000.0, 2010.0, 0.0) is None # niente reclaim
+    assert st.regola_london(dict(c, Low=1995.5, Close=2013.0), 2000.0, 2010.0, 0.0) is None  # rischio > 15 $
 
 
 def test_regola_orb_long_short_e_rischio():
