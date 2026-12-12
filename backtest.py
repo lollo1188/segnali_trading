@@ -28,10 +28,10 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 from datetime import time
+from strategies import indicatori_kumo, regola_kumo   # Kumo Rider: stessa regola del bot
 
 # Gli stessi indicatori del bot: se ne cambia uno, bot e backtest restano allineati.
 from strategies import ROME_TZ, ET_TZ, ema, rsi, resample_4h, atr as atr_calc  # noqa: F401
-from strategies import indicatori_kumo, regola_kumo
 from strategie_config import SPREAD, FINANZIAMENTO_ANNUO
 
 # Spread andata+ritorno in % del VALORE della posizione (fonti in strategie_config.py)
