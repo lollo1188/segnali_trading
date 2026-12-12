@@ -80,3 +80,19 @@ def test_ingresso_con_ordine_limite():
     assert _simula_ingresso(candele((100.5, 101, 97.5, 98)), 1, 100, 98, 105, ("limite", 2))[3] == 98   # stop
     # a mercato all'apertura della candela dopo: livelli spostati della stessa distanza
     assert _simula_ingresso(candele((101, 107, 100.5, 106)), 1, 100, 98, 105, "apertura") == (101, 99, 106, 106)
+
+
+def test_cattura_segnali_ripristina_il_backtest():
+    """backtest.cattura_segnali: raccoglie i segnali al posto di simulate, usa i dati dati
+    e alla fine rimette tutto com'era."""
+    import pandas as pd
+    import backtest as b
+    simulate, get_data = b.simulate, b.get_data
+    dati = pd.DataFrame({"Close": [1.0]})
+    with b.cattura_segnali(dati=dati, silenzioso=True) as segnali:
+        assert b.get_data("X", "1d", "1m") is not dati and b.get_data("X", "1d", "1m").equals(dati)
+        segnali_df = pd.DataFrame([{"ts": 1, "direction": 1, "entry": 10.0, "sl": 9.0, "tp": 12.0, "next_close": 11.0}])
+        assert b.simulate(segnali_df, 0.0, "prova") is None
+        b.simulate(segnali_df.iloc[:0], 0.0, "metà")          # le metà con dividi=True non contano
+    assert segnali == [{"ts": 1, "direction": 1, "entry": 10.0, "sl": 9.0, "tp": 12.0, "next_close": 11.0}]
+    assert b.simulate is simulate and b.get_data is get_data and "print" not in vars(b)

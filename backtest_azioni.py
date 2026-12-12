@@ -176,24 +176,17 @@ def trade_orb(ticker, df15):
     """R dei trade ORB (spread singolo e doppio), con data e gap d'apertura del giorno."""
     if df15 is None or "Volume" not in df15 or df15["Volume"].sum() == 0:
         return []
-    catturati = {}
-    get_orig, ris_orig = bt.get_data, bt._risultato
-    bt.get_data = lambda *a, **k: df15.copy()
-    bt._risultato = lambda signals, *a, **k: catturati.setdefault("s", signals)
-    bt.print = lambda *a, **k: None
     try:
-        bt.backtest_orb_azione(ticker, ticker)
+        with bt.cattura_segnali(dati=df15, silenzioso=True) as segnali:
+            bt.backtest_orb_azione(ticker, ticker)
     except Exception:
         return []
-    finally:
-        bt.get_data, bt._risultato = get_orig, ris_orig
-        del bt.print
     idx = df15.index.tz_convert(bt.ET_TZ) if df15.index.tz is not None else df15.index.tz_localize("UTC").tz_convert(bt.ET_TZ)
     chiusure = df15["Close"].groupby(idx.date).last()
     aperture = df15["Open"].groupby(idx.date).first()
     gap = (aperture / chiusure.shift(1) - 1).to_dict()
     out = []
-    for s in catturati.get("s", []):
+    for s in segnali:
         rischio = abs(s["entry"] - s["sl"])
         if rischio <= 0:
             continue
