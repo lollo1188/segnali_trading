@@ -61,7 +61,8 @@ from strategies import (
     get_last_price, get_data, fmt, in_orario_et, ET_TZ, chiusura_intraday_et,
     ultimi_ingressi_azioni_et,
 )
-from notifier import send_telegram, send_startup_message, send_pullback, send_testo
+from notifier import send_telegram, send_startup_message, send_pullback, send_testo, send_foto
+from grafico import disegna_segnale
 from news_filter import is_news_window, prossimo_sblocco, motivo_blocco, agenda_del_giorno
 from avvisi import Avvisi
 from strategie_config import STRATEGIE, OMBRA_PREDEFINITE, NOME_STRUMENTO, giornaliere
@@ -256,6 +257,25 @@ def blocco_rischio(name, direzione):
         return ""
 
 
+# Grafico allegato ai segnali di entrata (grafico.py), dopo il messaggio di testo.
+# Per toglierlo senza toccare il codice: su Railway → Variables, GRAFICO_SEGNALI = no
+GRAFICO_SEGNALI = os.environ.get("GRAFICO_SEGNALI", "").strip().lower() not in ("no", "0", "off", "false")
+
+
+def invia_grafico(name, signal):
+    """Manda l'immagine del segnale. Mai bloccante: un errore resta solo nel log."""
+    if not GRAFICO_SEGNALI:
+        return
+    try:
+        png = disegna_segnale(signal)
+        if png is None:
+            logger.info(f"[{name}] Grafico non disegnato: mancano candele o livelli")
+        elif not send_foto(png):
+            logger.warning(f"[{name}] Grafico non inviato")
+    except Exception as e:
+        logger.warning(f"[{name}] Grafico non disegnato: {type(e).__name__}: {e}")
+
+
 def run_check(name, fn, cooldown_h=4):
     if name in STRATEGIE_SPENTE:
         return
@@ -289,6 +309,7 @@ def run_check(name, fn, cooldown_h=4):
                 register(name, signal["direzione"])
                 if registro is not None:
                     registro.registra(name, SIGNAL_TICKER.get(name, ""), signal)
+                invia_grafico(name, signal)
             else:
                 logger.error(f"[{name}] Invio Telegram fallito")
         _esito_job(name)

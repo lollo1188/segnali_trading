@@ -98,6 +98,7 @@ La percentuale di rischio la decidi tu: il bot non conosce il tuo capitale. Rego
 
 | Quando | Messaggio |
 |---|---|
+| Con ogni segnale di entrata | **Grafico del segnale**, subito dopo il messaggio di testo: ultime 14 candele con la zona rossa del rischio e quella verde del target, distanze grandi a destra, in fondo come usare i prezzi su Revolut (per l'oro solo le distanze). Non per i segnali in solo registro. Se il disegno fallisce, il testo è già arrivato |
 | Lun–ven 07:50 | **Buongiorno**: da quanto gira il bot, agenda del giorno (notizie, orari di Wall Street, utili), segnali di ieri con l'esito, posizioni teoriche aperte, errori. **Se non arriva, il bot è fermo**: controlla Railway |
 | Lun–ven, 10 minuti prima della chiusura intraday | **Promemoria di chiusura**: ORB, VWAP e London Oro ancora aperti secondo le regole (niente stop né target toccati), da chiudere entro l'ora indicata: di solito 21:45, 20:45 nelle settimane con l'ora legale sfasata, prima nelle mezze sedute. Solo per i segnali inviati, non per quelli in solo registro né per gli ordini limite non eseguiti |
 | Sabato 10:07 | **Resoconto**: per ogni strategia, segnali, vinti/persi, R totale, PF, R atteso dal backtest sugli stessi trade, ordini limite non eseguiti (VWAP Oro), slittamento e ritardo medio; ritardo dei dati Yahoo per strumento |
@@ -163,6 +164,7 @@ Il bot usa circa 720 ore al mese: verifica che il piano Railway le copra.
 |---|---|
 | `STRATEGIE_SPENTE` | strategie da spegnere, con le chiavi della tabella separate da virgole (es. `orb_cat,orb_avgo`) |
 | `STRATEGIE_OMBRA` | strategie in solo registro; vince su `STRATEGIE_SPENTE`. `pullback_nasdaq` è in solo registro anche senza variabile: per riceverne i segnali va tolto da `OMBRA_PREDEFINITE` in `strategie_config.py` |
+| `GRAFICO_SEGNALI` | `no` per non ricevere il grafico dopo i segnali (default: inviato) |
 | `RISCHIO_PER_TRADE`, `MAX_RISCHIO_TOTALE` | % usate per il blocco "Già aperti" (default 1,5 e 4) |
 | `ANT_ABILITA_SHORT`, `CAT_ABILITA_SHORT`, `AVGO_ABILITA_SHORT` | `1` o `0` (default: ANT 0, CAT e AVGO 1) |
 | `TICKER_ANT`, `TICKER_CAT`, `TICKER_AVGO` | simbolo Yahoo, se diverso da quello predefinito |
@@ -181,6 +183,7 @@ Railway riavvia il bot da solo quando cambi una variabile.
 | `main.py` | job e orari dei controlli, invio, pausa tra segnali; `main()` avvia il bot |
 | `avvisi.py` | avvisi su Telegram: dati Yahoo assenti o fermi, ritardo dei dati, calendario in scadenza, date degli utili |
 | `notifier.py` · `news_filter.py` | messaggi Telegram · calendario notizie e orari di mercato |
+| `grafico.py` | immagine allegata ai segnali di entrata (matplotlib, caricato solo al primo segnale) |
 | `registro.py` · `stato.py` · `ritardi.py` · `buongiorno.py` | esiti teorici · memoria su file · ritardo dei dati · messaggio delle 07:50 |
 | `backtest.py` · `backtest_sperimentale.py` · `verifica_backtest.py` | backtest del bot · strategie non nel bot · confronto bot/backtest |
 
