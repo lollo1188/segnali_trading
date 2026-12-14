@@ -427,3 +427,42 @@ def test_promemoria_chiusura_pianificato(bot):
     sch = bot["crea_scheduler"]()
     job = sch.get_job("promemoria_chiusura")
     assert job is not None and "mon-fri" in str(job.trigger) and "*/5" in str(job.trigger)
+
+
+def _segnale_orb_cat():
+    return {"direzione": "LONG", "entry": "100.00", "sl": "99.00", "tp": "102.50",
+            "strategia": "🟢 ORB CAT", "asset": "CAT", "timeframe": "15min", "rr": "1:2.5",
+            "candela_fine": datetime.now(), "candele": [[99.5, 100.2, 99.4, 100.0]] * 14}
+
+
+def test_grafico_dopo_il_testo(bot, inviati, monkeypatch, tmp_path):
+    """Segnale inviato: prima il testo, poi l'immagine; un errore nel disegno non blocca nulla."""
+    import registro
+    monkeypatch.setenv("STATO_PATH", str(tmp_path / "stato.json"))
+    monkeypatch.setattr(registro, "_registro", None)
+    monkeypatch.setitem(bot, "registro", registro)
+    monkeypatch.setitem(bot, "STRATEGIE_OMBRA", set())
+    monkeypatch.setitem(bot, "STRATEGIE_SPENTE", set())
+    monkeypatch.setitem(bot, "get_last_price", lambda t: None)
+    ordine = []
+    monkeypatch.setitem(bot, "send_telegram", lambda s: ordine.append("testo") or True)
+    monkeypatch.setitem(bot, "send_foto", lambda png: ordine.append(png[:4]) or True)
+
+    monkeypatch.setitem(bot, "last_signals", {})
+    bot["run_check"]("orb_cat", _segnale_orb_cat, 8)
+    assert ordine == ["testo", b"\x89PNG"]
+
+    def rotto(_):
+        raise RuntimeError("disegno")
+    monkeypatch.setitem(bot, "disegna_segnale", rotto)
+    monkeypatch.setitem(bot, "last_signals", {})
+    ordine.clear()
+    bot["run_check"]("orb_cat", _segnale_orb_cat, 8)
+    assert ordine == ["testo"] and len(registro._tutti()) == 2
+
+    monkeypatch.setitem(bot, "disegna_segnale", __import__("grafico").disegna_segnale)
+    monkeypatch.setitem(bot, "GRAFICO_SEGNALI", False)
+    monkeypatch.setitem(bot, "last_signals", {})
+    ordine.clear()
+    bot["run_check"]("orb_cat", _segnale_orb_cat, 8)
+    assert ordine == ["testo"]

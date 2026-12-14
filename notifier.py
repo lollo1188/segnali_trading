@@ -36,6 +36,22 @@ def _send(text: str) -> bool:
     except Exception as e:
         logger.error(f"Telegram error: {e}"); return False
 
+def send_foto(png: bytes) -> bool:
+    """Immagine senza didascalia (il grafico del segnale, dopo il messaggio di testo)."""
+    if not TOKEN or not CHAT_ID:
+        logger.error("TELEGRAM_TOKEN o CHAT_ID mancanti")
+        return False
+    try:
+        r = requests.post(API.replace("/sendMessage", "/sendPhoto"), data={"chat_id": CHAT_ID},
+                          files={"photo": ("segnale.png", png, "image/png")}, timeout=20)
+        if r.status_code != 200:
+            logger.error(f"Telegram foto HTTP {r.status_code}: {r.text[:300]}")
+            return False
+        return True
+    except Exception as e:
+        logger.error(f"Telegram foto: {type(e).__name__}"); return False
+
+
 def send_testo(text: str) -> bool:
     """Messaggio libero (avvisi, resoconti). Testo già in HTML di Telegram."""
     return _send(text)

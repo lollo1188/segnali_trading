@@ -12,7 +12,7 @@ Altri documenti:
 
 | # | Nome (`chiave`) | Strumento | Candele | Segnali (ora italiana) | Backtest |
 |---|---|---|---|---|---|
-| 1 | VWAP Reversal (`vwap_gold`) | Oro | 15 min | 08:27–21:42 | PF 1,71 su 10 trade |
+| 1 | VWAP Reversal (`vwap_gold`) | Oro | 15 min | 08:27–21:42 | PF 1,71 su 10 trade; con l'ordine limite 9 eseguiti su 11 segnali |
 | 2 | London Sweep (`london_sweep`) | Oro | 15 min | 08:42–09:57, solo long | PF 0,69 su 8 trade |
 | 3 | ORB S&P500 (`orb_sp500`) | S&P 500 | 15 min | 16:02–21:32 | PF 1,40 su 59 trade |
 | 4 | Kumo Rider Oro (`kumo_gold_4h`) | Oro | 4 ore, swing | 12 min dopo ogni candela 4H | PF 0,83 su 10 trade |
@@ -22,7 +22,9 @@ Altri documenti:
 | 8 | ORB Broadcom (`orb_avgo`) | AVGO | 15 min | 16:00–20:30 | PF 0,38 su 49 trade con le commissioni |
 | 9 | Ritracciamento S&P500 (`pullback_sp500`) | S&P 500 | giornaliera | ~22:10 | **PF 1,43 su 506 trade dal 1993** |
 | 10 | Ritracciamento Broadcom (`pullback_avgo`) | AVGO | giornaliera | ~22:10 | PF 0,98 su 262 trade con le commissioni (1,44 senza) |
-| 11 | Ritracciamento Nasdaq (`pullback_nasdaq`) | Nasdaq 100 | giornaliera | 👻 solo registro | PF 1,27–1,56 su 505 trade |
+| 11 | Ritracciamento Nasdaq (`pullback_nasdaq`) | Nasdaq 100 | giornaliera | 👻 solo registro | PF 1,27–1,56 su 505 trade (il resoconto del sabato usa 609 trade, da `R_ATTESO`) |
+
+La tabella elenca tutte le strategie del codice: quali sono accese, spente o in solo registro lo decidono le variabili su Railway (vedi [Variabili opzionali](#-installazione-su-railway)) e lo dice il messaggio di avvio.
 
 **Solo il ritracciamento ha un backtest su decenni di dati.** Le strategie intraday si possono testare solo su circa 60 giorni e i loro PF non dimostrano un vantaggio. Dettagli in [docs/BACKTEST.md](docs/BACKTEST.md).
 
@@ -98,6 +100,7 @@ La percentuale di rischio la decidi tu: il bot non conosce il tuo capitale. Rego
 
 | Quando | Messaggio |
 |---|---|
+| Con ogni segnale di entrata | **Grafico del segnale**, subito dopo il messaggio di testo: ultime 14 candele con la zona rossa del rischio e quella verde del target, distanze grandi a destra, in fondo come usare i prezzi su Revolut (per l'oro solo le distanze). Non per i segnali in solo registro. Se il disegno fallisce, il testo è già arrivato |
 | Lun–ven 07:50 | **Buongiorno**: da quanto gira il bot, agenda del giorno (notizie, orari di Wall Street, utili), segnali di ieri con l'esito, posizioni teoriche aperte, errori. **Se non arriva, il bot è fermo**: controlla Railway |
 | Lun–ven, 10 minuti prima della chiusura intraday | **Promemoria di chiusura**: ORB, VWAP e London Oro ancora aperti secondo le regole (niente stop né target toccati), da chiudere entro l'ora indicata: di solito 21:45, 20:45 nelle settimane con l'ora legale sfasata, prima nelle mezze sedute. Solo per i segnali inviati, non per quelli in solo registro né per gli ordini limite non eseguiti |
 | Sabato 10:07 | **Resoconto**: per ogni strategia, segnali, vinti/persi, R totale, PF, R atteso dal backtest sugli stessi trade, ordini limite non eseguiti (VWAP Oro), slittamento e ritardo medio; ritardo dei dati Yahoo per strumento |
@@ -163,6 +166,7 @@ Il bot usa circa 720 ore al mese: verifica che il piano Railway le copra.
 |---|---|
 | `STRATEGIE_SPENTE` | strategie da spegnere, con le chiavi della tabella separate da virgole (es. `orb_cat,orb_avgo`) |
 | `STRATEGIE_OMBRA` | strategie in solo registro; vince su `STRATEGIE_SPENTE`. `pullback_nasdaq` è in solo registro anche senza variabile: per riceverne i segnali va tolto da `OMBRA_PREDEFINITE` in `strategie_config.py` |
+| `GRAFICO_SEGNALI` | `no` per non ricevere il grafico dopo i segnali (default: inviato) |
 | `RISCHIO_PER_TRADE`, `MAX_RISCHIO_TOTALE` | % usate per il blocco "Già aperti" (default 1,5 e 4) |
 | `ANT_ABILITA_SHORT`, `CAT_ABILITA_SHORT`, `AVGO_ABILITA_SHORT` | `1` o `0` (default: ANT 0, CAT e AVGO 1) |
 | `TICKER_ANT`, `TICKER_CAT`, `TICKER_AVGO` | simbolo Yahoo, se diverso da quello predefinito |
@@ -181,8 +185,10 @@ Railway riavvia il bot da solo quando cambi una variabile.
 | `main.py` | job e orari dei controlli, invio, pausa tra segnali; `main()` avvia il bot |
 | `avvisi.py` | avvisi su Telegram: dati Yahoo assenti o fermi, ritardo dei dati, calendario in scadenza, date degli utili |
 | `notifier.py` · `news_filter.py` | messaggi Telegram · calendario notizie e orari di mercato |
+| `grafico.py` | immagine allegata ai segnali di entrata (matplotlib, caricato solo al primo segnale) |
 | `registro.py` · `stato.py` · `ritardi.py` · `buongiorno.py` | esiti teorici · memoria su file · ritardo dei dati · messaggio delle 07:50 |
 | `backtest.py` · `backtest_sperimentale.py` · `verifica_backtest.py` | backtest del bot · strategie non nel bot · confronto bot/backtest |
+| `backtest_azioni.py` | ORB e ritracciamento su tutte le azioni dell'elenco CFD Revolut, con la commissione delle azioni |
 
 **Aggiungere una strategia:**
 1. aggiungi una riga in `STRATEGIE` (`strategie_config.py`);
@@ -208,7 +214,7 @@ Partono anche su GitHub a ogni pull request: se compare la ❌ rossa, non unire 
   - Prezzi e spread del CFD sono diversi: confronta sempre con l'app.
   - Per l'oro il ritardo è di 10 minuti, quindi i controlli girano 12 minuti dopo la chiusura della candela.
   - Gli altri strumenti si controllano 2 minuti dopo; il ritardo reale è misurato nel resoconto.
-- **Posizioni solo teoriche.** Il bot non sa cosa hai aperto davvero e non ti avvisa della chiusura serale.
+- **Posizioni solo teoriche.** Il bot non sa cosa hai aperto davvero. Il promemoria di chiusura (10 minuti prima) vale per le posizioni teoriche: se hai già chiuso, o sei entrato a un prezzo diverso, regolati con quello che hai su Revolut.
 - **Calendario a mano.**
   - Festivi e notizie mancanti non vengono bloccati.
   - Senza date aggiornate, le strategie diverse dagli ORB su azioni possono leggere candele vecchie: ignora quei segnali.

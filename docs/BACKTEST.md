@@ -28,19 +28,19 @@ Il backtest usa gli stessi indicatori e le stesse regole d'ingresso del bot (`st
 |---|---|---|---|
 | Ritracciamento S&P 500 | giornaliero dal 1993 | PF ≈1,43 sia nello sviluppo (70%) sia nella verifica (30%), 506 trade | **la più solida** |
 | Ritracciamento Nasdaq 100 | giornaliero dal 1985 | PF 1,27 sviluppo, 1,56 verifica, 505 trade, 1,22 con costi doppi | candidato, in solo registro |
-| Ritracciamento AVGO | giornaliero dal 2010 | PF 1,39 sviluppo, 1,77 verifica, 270 trade, 1,26 con costi tripli | probabilmente merito del trend del titolo (vedi sotto) |
+| Ritracciamento AVGO | giornaliero dal 2010 | PF 0,98 su 262 trade con la commissione azioni (solo spread: 1,39 sviluppo, 1,77 verifica) | nessun vantaggio dopo i costi; prima sembrava merito del trend del titolo (vedi sotto) |
 | Ritracciamento CAT | giornaliero | PF 0,90 sviluppo, 0,92 verifica | nessun vantaggio, non inclusa |
 | ORB S&P500 | 60 giorni a 15 min | PF 1,40 su 59 trade, 1,22 con costi doppi | non validata: campione piccolo |
-| ORB CAT / AVGO | 60 giorni a 15 min | PF 1,25 (36 trade) / 1,30 (46 trade) | non validate |
+| ORB CAT / AVGO | 60 giorni a 15 min | PF 0,37 (42 trade) / 0,38 (49 trade) con la commissione azioni (solo spread: 1,25 / 1,30) | in perdita, in solo registro |
 | VWAP Reversal Oro | 60 giorni | PF 1,71 su 10 trade | campione troppo piccolo |
 | London Sweep Oro | 60 giorni | PF 0,69 su 8 trade | in perdita |
 | Kumo Rider Oro 4H | 2 anni | PF 0,83 su 10 trade | in perdita |
 | Kumo Rider Nasdaq 1H | 2 anni | 5 trade, tutti in perdita | in perdita |
 | ORB ANT | — | quotata dal 19/11/2026 | backtest impossibile |
 
-Misure del 27/11/2026 (strategie del bot) e del 9/12/2026 (`nuovi`), con i costi Revolut attuali. I PF scritti in passato per le strategie sull'oro e sul Nasdaq (1.84, 1.55, 1.62, 1.51) non sono confermati.
+Misure del 27/11/2026 (strategie del bot) e del 9/12/2026 (`nuovi`); le righe delle azioni sono state ricalcolate il 12/12/2026 con la commissione di trading (vedi "Costi usati"). I PF scritti in passato per le strategie sull'oro e sul Nasdaq (1.84, 1.55, 1.62, 1.51) non sono confermati.
 
-- **AVGO:** il rendimento è piccolo (circa +17% in 16 anni, ≈1% l'anno a rischio 1%, in mercato circa il 15% dei giorni). Funziona anche senza il filtro sulla media a 200 giorni: gran parte del vantaggio può dipendere dal trend eccezionale del titolo, scelto col senno di poi.
+- **AVGO** (con il solo spread; con la commissione azioni il vantaggio sparisce, PF 0,98): il rendimento era piccolo (circa +17% in 16 anni, ≈1% l'anno a rischio 1%, in mercato circa il 15% dei giorni). Funziona anche senza il filtro sulla media a 200 giorni: gran parte del vantaggio può dipendere dal trend eccezionale del titolo, scelto col senno di poi.
 - **ORB:** circa due trade su tre chiudono a fine sessione senza toccare stop né target (37 su 59 per l'S&P 500).
 - **Ritracciamento:** il backtest esce alla chiusura, il bot all'apertura del giorno dopo. La riga "Uscita apertura dopo (live)" di `backtest.py trend` mostra la differenza.
 
@@ -99,17 +99,17 @@ Una strategia provata su una o due azioni scelte perché conosciute (AVGO, CAT) 
 
 `python3 verifica_backtest.py` riesegue le funzioni del bot su ogni controllo storico e le confronta con il backtest. Usa gli stessi orari dello scheduler, gli stessi dati che Yahoo dava in quel momento e le stesse pause tra segnali. Il controllo gira da solo ogni sabato su GitHub (scheda Actions, "Verifica bot e backtest"): se qualcosa non coincide fallisce e GitHub ti manda una mail. Si può anche lanciare a mano con "Run workflow".
 
-Al 10/12/2026 i segnali e i prezzi coincidono per tutte le strategie verificate:
+Al 14/12/2026 i segnali e i prezzi coincidono per tutte le strategie verificate. I conteggi cambiano di settimana in settimana, perché Yahoo dà solo gli ultimi 60 giorni a 15 minuti: fa fede il controllo automatico del sabato.
 
 | Strategia | Segnali uguali |
 |---|---|
-| VWAP Reversal | 8/8 |
+| VWAP Reversal | 10/10 |
 | London Sweep | 7/7 |
 | Kumo Oro | 10/10 |
 | Kumo Nasdaq | 5/5 |
 | ORB S&P500 | 58/58 |
-| ORB CAT (solo registro) | 40/40 |
-| ORB AVGO (solo registro) | 48/48 |
+| ORB CAT (solo registro) | 42/42 |
+| ORB AVGO (solo registro) | 49/49 |
 | Ritracciamento S&P500 | 152/152 eventi in 4 anni |
 
 ## Costi usati
@@ -124,7 +124,7 @@ Al 10/12/2026 i segnali e i prezzi coincidono per tutte le strategie verificate:
   | Indici | ≈0,004% (nei backtest prudenzialmente 0,02%) | KID Revolut del 28/04/2026 |
   | Oro (XAU:CFD) | ≈0,008% | schermata d'ordine |
 
-- **Commissione di trading:** solo sui CFD su azioni ed ETF, 0,25% del valore a ogni esecuzione (tra 0,23% e 0,27% su 49 titoli), quindi 0,5% andata e ritorno. Non compare nella dichiarazione P&L, solo nell'estratto conto. Fino al 12/12/2026 i backtest delle azioni usavano solo lo spread (0,04%): i risultati sulle azioni qui sotto sono quindi **ottimisti**. Con la commissione, sugli stessi dati: ORB CAT PF 0,37 (42 trade), ORB AVGO PF 0,38 (49 trade), Ritracciamento AVGO PF 0,98 (262 trade, prima 1,44).
+- **Commissione di trading:** solo sui CFD su azioni ed ETF, 0,25% del valore a ogni esecuzione (tra 0,23% e 0,27% su 49 titoli), quindi 0,5% andata e ritorno. Non compare nella dichiarazione P&L, solo nell'estratto conto. Fino al 12/12/2026 i backtest delle azioni usavano solo lo spread (0,04%): i risultati sulle azioni calcolati prima di quella data sono **ottimisti**. Con la commissione, sugli stessi dati: ORB CAT PF 0,37 (42 trade), ORB AVGO PF 0,38 (49 trade), Ritracciamento AVGO PF 0,98 (262 trade, prima 1,44).
 - **Commissione notturna long:**
   - in generale: valore × (tasso base ≈3,8% + mark-up 3%) / 365, cioè ≈6,8% annuo, usata nei backtest giornalieri;
   - oro: ≈0,015% al giorno (≈5,3% annuo), con margine 5%.

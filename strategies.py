@@ -233,6 +233,14 @@ def chiusura_candela(ts, minutes: int) -> datetime:
     return (ts + pd.Timedelta(minutes=minutes)).tz_convert(ROME_TZ).to_pydatetime()
 
 
+def candele_segnale(df: pd.DataFrame, ts, n: int = 14) -> list:
+    """Ultime n candele fino a quella del segnale (inclusa), come liste [apertura, massimo,
+    minimo, chiusura]: servono al grafico allegato al messaggio (grafico.py)."""
+    fino = df.loc[:ts].tail(n)
+    return [[float(r["Open"]), float(r["High"]), float(r["Low"]), float(r["Close"])]
+            for _, r in fino.iterrows()]
+
+
 def candle_label(ts, minutes: int) -> str:
     """Orario CET della candela su cui si basa il segnale, es. '16:15–16:30 CET'.
     ts = timestamp di APERTURA della candela (curr.name), minutes = durata."""
@@ -310,6 +318,7 @@ def check_vwap_reversal_gold() -> Optional[dict]:
         "rr": "~1.8:1",
         "candela": candle_label(curr.name, 15),
         "candela_fine": chiusura_candela(curr.name, 15),
+        "candele": candele_segnale(df, curr.name),
         "note": f"{motivo} | Chiudi entro 21:45"
     }
 
@@ -390,6 +399,7 @@ def check_london_sweep_gold() -> Optional[dict]:
         "rr": f"1:{(tp-entry)/(entry-sl):.1f}",
         "candela": candle_label(curr.name, 15),
         "candela_fine": chiusura_candela(curr.name, 15),
+        "candele": candele_segnale(df, curr.name),
         "note": f"Sweep ${asia_low - curr['Low']:.2f} sotto range asiatico | Reclaim"
     }
 
@@ -496,6 +506,7 @@ def _check_orb(ticker: str, nome: str, asset: str, *, inizio: time, fine, or_max
         "rr": "1:2.5",
         "candela": candle_label(curr.name, 15),
         "candela_fine": chiusura_candela(curr.name, 15),
+        "candele": candele_segnale(df, curr.name),
         "chiudi_entro": chiudi,
         "note": f"{motivo} | {extra}Chiudi entro {chiudi}"
     }
@@ -580,6 +591,7 @@ def _check_kumo(df: Optional[pd.DataFrame], *, minuti: int, nome: str, simbolo_l
         "rr": "1:2",
         "candela": candle_label(curr.name, minuti),
         "candela_fine": chiusura_candela(curr.name, minuti),
+        "candele": candele_segnale(df, curr.name),
         "note": note,
     }
 
