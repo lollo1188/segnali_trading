@@ -200,3 +200,17 @@ def test_interruttore(bot, monkeypatch):
     monkeypatch.setattr(bot["threading"], "Thread", lambda **k: partiti.append(k))
     bot["avvia_comandi"]()
     assert partiti == []
+
+
+def test_invio_fallito_senza_token_nei_log(monkeypatch, caplog):
+    """Anche l'invio dei messaggi (già esistente) non scrive il token nei log se Telegram è irraggiungibile."""
+    monkeypatch.setattr(notifier, "TOKEN", "123:segreto")
+    monkeypatch.setattr(notifier, "CHAT_ID", "42")
+    monkeypatch.setattr(notifier, "API", "https://api.telegram.org/bot123:segreto/sendMessage")
+
+    def giu(url, **k):
+        raise notifier.requests.ConnectionError(f"impossibile raggiungere {url}")
+    monkeypatch.setattr(notifier.requests, "post", giu)
+    with caplog.at_level("ERROR"):
+        assert notifier.send_testo("ciao") is False
+    assert "ConnectionError" in caplog.text and "segreto" not in caplog.text

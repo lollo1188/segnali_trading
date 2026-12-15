@@ -34,7 +34,8 @@ def _send(text: str) -> bool:
             return False
         return True
     except Exception as e:
-        logger.error(f"Telegram error: {e}"); return False
+        # solo il tipo: il testo delle eccezioni di requests contiene l'URL con il token
+        logger.error(f"Telegram error: {type(e).__name__}"); return False
 
 def send_foto(png: bytes) -> bool:
     """Immagine senza didascalia (il grafico del segnale, dopo il messaggio di testo)."""
