@@ -105,3 +105,41 @@ def test_cattura_segnali_ripristina_il_backtest():
         b.simulate(segnali_df.iloc[:0], 0.0, "metà")          # le metà con dividi=True non contano
     assert segnali == [{"ts": 1, "direction": 1, "entry": 10.0, "sl": 9.0, "tp": 12.0, "next_close": 11.0}]
     assert b.simulate is simulate and b.get_data is get_data and "print" not in vars(b)
+
+
+def test_pausa_tra_segnali():
+    """Pausa tra due segnali nella stessa direzione: un solo valore per strategia, letto da
+    bot (main.run_check), backtest e verifica_backtest. Le giornaliere non ne hanno."""
+    pause = {k: s.pausa_ore for k, s in cfg.STRATEGIE.items()}
+    assert pause["vwap_gold"] == 4
+    assert pause["london_sweep"] == pause["kumo_gold_4h"] == 12
+    for nome in ("orb_sp500", "orb_ant", "orb_cat", "orb_avgo", "kumo_nasdaq"):
+        assert pause[nome] == 8, nome
+    for nome in cfg.giornaliere():
+        assert pause[nome] == 0, nome
+
+
+def test_run_check_usa_la_pausa_del_catalogo(bot, monkeypatch):
+    pause = []
+    monkeypatch.setitem(bot, "STRATEGIE_SPENTE", set())
+    monkeypatch.setitem(bot, "STRATEGIE_OMBRA", set())
+    monkeypatch.setitem(bot, "is_news_window", lambda name: False)
+    monkeypatch.setitem(bot, "should_send", lambda name, d, ore: pause.append((name, ore)) or False)
+    for nome in ("vwap_gold", "london_sweep", "kumo_gold_4h", "orb_cat"):
+        bot["run_check"](nome, lambda: {"direzione": "LONG"})
+    assert pause == [("vwap_gold", 4), ("london_sweep", 12), ("kumo_gold_4h", 12), ("orb_cat", 8)]
+
+
+def test_orari_oro():
+    """Orari dell'oro in ora italiana, condivisi da bot, backtest e registro."""
+    from datetime import time
+    assert cfg.FINESTRA_VWAP_ORO == (time(8, 0), time(21, 15))
+    assert cfg.FINESTRA_LONDON == (time(8, 0), time(10, 0))
+    assert cfg.RANGE_ASIATICO == (time(6, 0), time(8, 0))
+    assert cfg.CHIUSURA_INTRADAY_ORO == time(21, 45)
+    import backtest
+    import registro
+    assert backtest._uscita_intraday.__defaults__ == (cfg.CHIUSURA_INTRADAY_ORO,)
+    from datetime import datetime
+    fine = registro.ROME_TZ.localize(datetime(2026, 12, 14, 10, 0))
+    assert registro._scadenza("vwap_gold", fine).time() == cfg.CHIUSURA_INTRADAY_ORO

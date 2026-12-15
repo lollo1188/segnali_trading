@@ -19,6 +19,13 @@ import warnings; warnings.filterwarnings("ignore")
 from datetime import datetime, time, timedelta
 import pandas as pd, yfinance as yf
 import strategies as st, backtest as bt
+from strategie_config import STRATEGIE, FINESTRA_LONDON
+
+
+def pausa(chiave):
+    """Pausa tra segnali nella stessa direzione, dal catalogo (come main.run_check)."""
+    return STRATEGIE[chiave].pausa_ore
+
 
 ROME, ET = st.ROME_TZ, st.ET_TZ
 
@@ -117,19 +124,19 @@ def confronta(nome, live, back, dal=None):
 t0 = T.time()
 # 1) VWAP Reversal Oro: ai :12, :27, :42, :57 (come main.py: +10 min di ritardo Yahoo), dati "5d"
 g15 = dati("GC=F", "60d", "15m")
-live = replay("vwap", st.check_vwap_reversal_gold, g15, orari_ogni(g15, 15, 12), 4, max_righe=480)
+live = replay("vwap", st.check_vwap_reversal_gold, g15, orari_ogni(g15, 15, 12), pausa("vwap_gold"), max_righe=480)
 confronta("VWAP REVERSAL ORO", live, backtest_segnali(bt.backtest_vwap_reversal_oro, "GC=F", "60d", "15m"))
 print(f"   ({T.time()-t0:.0f}s)")
 
 # 2) London Sweep: ogni 15 minuti tra 08:00 e 10:00 italiane
-live = replay("london", st.check_london_sweep_gold, g15, orari_ogni(g15, 15, 12), 12,
-              finestra_job=lambda n: time(8, 0) <= n.time() <= time(10, 0), max_righe=300)
+live = replay("london", st.check_london_sweep_gold, g15, orari_ogni(g15, 15, 12), pausa("london_sweep"),
+              finestra_job=lambda n: FINESTRA_LONDON[0] <= n.time() <= FINESTRA_LONDON[1], max_righe=300)
 confronta("LONDON SWEEP ORO", live, backtest_segnali(bt.backtest_london_sweep_oro, "GC=F", "60d", "15m"))
 print(f"   ({T.time()-t0:.0f}s)")
 
 # 3) Kumo Oro 4H: ogni ora ai :12 (come main.py), dati orari "2y"
 g1h = dati("GC=F", "2y", "1h")
-live = replay("kumo_oro", st.check_kumo_gold_4h, g1h, orari_ogni(g1h, 60, 12), 12)
+live = replay("kumo_oro", st.check_kumo_gold_4h, g1h, orari_ogni(g1h, 60, 12), pausa("kumo_gold_4h"))
 back = backtest_segnali(bt.backtest_kumo_oro_4h, "GC=F", "2y", "1h")
 # Confronto per direzione e prezzo (l'orario registrato dal replay è l'ultima candela ORARIA)
 Lk = {(d, round(e, 2)): now for _, d, e, now in live}
@@ -147,14 +154,14 @@ print(f"   ({T.time()-t0:.0f}s)")
 
 # 4) Kumo Nasdaq 1H: ai :32 di ogni ora, finestra 09:30–15:35 di New York (come main.py)
 n1h = dati("^NDX", "2y", "1h")
-live = replay("kumo_ndx", st.check_kumo_nasdaq_1h, n1h, orari_ogni(n1h, 60, 32), 8,
+live = replay("kumo_ndx", st.check_kumo_nasdaq_1h, n1h, orari_ogni(n1h, 60, 32), pausa("kumo_nasdaq"),
               finestra_job=lambda n: time(9, 30) <= n.astimezone(ET).time() <= time(15, 35))
 confronta("KUMO RIDER NASDAQ 1H", live, backtest_segnali(bt.backtest_kumo_nasdaq_1h, "^NDX", "2y", "1h"))
 print(f"   ({T.time()-t0:.0f}s)")
 
 # 5) ORB S&P500: ai :02, :17, :32, :47 tra 09:45 e 15:45 di New York, dati "5d"
 s15 = dati("^GSPC", "60d", "15m")
-live = replay("orb_sp500", st.check_orb_sp500, s15, orari_ogni(s15, 15, 2), 8,
+live = replay("orb_sp500", st.check_orb_sp500, s15, orari_ogni(s15, 15, 2), pausa("orb_sp500"),
               finestra_job=lambda n: time(9, 45) <= n.astimezone(ET).time() <= time(15, 45),
               max_righe=140)
 confronta("ORB S&P500", live, backtest_segnali(bt.backtest_orb_sp500, "^GSPC", "60d", "15m"),
@@ -166,7 +173,7 @@ for chiave, ticker, fn, rischio, short in (
         ("orb_cat", "CAT", st.check_orb_cat, 0.03, st.CAT_ABILITA_SHORT),
         ("orb_avgo", "AVGO", st.check_orb_avgo, 0.04, st.AVGO_ABILITA_SHORT)):
     a15 = dati(ticker, "60d", "15m")
-    live = replay(chiave, fn, a15, orari_ogni(a15, 15, 2), 8,
+    live = replay(chiave, fn, a15, orari_ogni(a15, 15, 2), pausa(chiave),
                   finestra_job=lambda n: time(10, 0) <= n.astimezone(ET).time() <= st.ultimi_ingressi_azioni_et(
                       n.astimezone(ET).date()),
                   max_righe=140)

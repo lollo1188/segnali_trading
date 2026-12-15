@@ -35,7 +35,7 @@ import pytz
 
 import stato
 from esiti import esito_candela, esegui_limite, costo_in_r
-from strategie_config import STRATEGIE, FINANZIAMENTO_ANNUO, SPREAD, R_ATTESO
+from strategie_config import STRATEGIE, FINANZIAMENTO_ANNUO, SPREAD, R_ATTESO, CHIUSURA_INTRADAY_ORO
 
 logger = logging.getLogger(__name__)
 
@@ -92,7 +92,7 @@ def _scadenza(name: str, fine: datetime) -> datetime:
         return ET_TZ.localize(datetime.combine(d, fine_et)).astimezone(ROME_TZ)
     if tipo == "oro":
         d = fine.astimezone(ROME_TZ).date()
-        return ROME_TZ.localize(datetime.combine(d, time(21, 45)))
+        return ROME_TZ.localize(datetime.combine(d, CHIUSURA_INTRADAY_ORO))
     return fine + timedelta(days=GIORNI_SWING)
 
 

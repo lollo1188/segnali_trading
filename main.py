@@ -65,7 +65,7 @@ from notifier import send_telegram, send_startup_message, send_pullback, send_te
 from grafico import disegna_segnale
 from news_filter import is_news_window, prossimo_sblocco, motivo_blocco, agenda_del_giorno
 from avvisi import Avvisi
-from strategie_config import STRATEGIE, OMBRA_PREDEFINITE, NOME_STRUMENTO, giornaliere
+from strategie_config import STRATEGIE, OMBRA_PREDEFINITE, NOME_STRUMENTO, giornaliere, FINESTRA_LONDON
 
 # Facoltativi: senza, il bot manda comunque i segnali (memoria, registro, ritardi, buongiorno).
 try:
@@ -276,9 +276,12 @@ def invia_grafico(name, signal):
         logger.warning(f"[{name}] Grafico non disegnato: {type(e).__name__}: {e}")
 
 
-def run_check(name, fn, cooldown_h=4):
+def run_check(name, fn, cooldown_h=None):
+    """cooldown_h: pausa tra segnali nella stessa direzione; di solito quella del catalogo."""
     if name in STRATEGIE_SPENTE:
         return
+    if cooldown_h is None:
+        cooldown_h = STRATEGIE[name].pausa_ore
     try:
         if is_news_window(name):
             logger.info(f"[{name}] Filtro notizie attivo: {motivo_blocco(name)}")
@@ -320,14 +323,14 @@ def run_check(name, fn, cooldown_h=4):
 
 def job_vwap_gold():
     logger.info("▶ VWAP Reversal Oro")
-    run_check("vwap_gold", check_vwap_reversal_gold, 4)
+    run_check("vwap_gold", check_vwap_reversal_gold)
 
 
 def job_london_sweep():
     now = datetime.now(ROME_TZ)
-    if not (time(8, 0) <= now.time() <= time(10, 0)): return
+    if not (FINESTRA_LONDON[0] <= now.time() <= FINESTRA_LONDON[1]): return
     logger.info("▶ London Sweep Oro")
-    run_check("london_sweep", check_london_sweep_gold, 12)
+    run_check("london_sweep", check_london_sweep_gold)
 
 
 # Strategie USA: finestre in ORA DI NEW YORK (seguono l'apertura di Wall Street
@@ -335,13 +338,13 @@ def job_london_sweep():
 def job_orb_sp500():
     if not in_orario_et(time(9, 45), chiusura_intraday_et()): return   # 15:45–21:45 italiane (mezze sedute: fino alle 18:45)
     logger.info("▶ ORB S&P500")
-    run_check("orb_sp500", check_orb_sp500, 8)
+    run_check("orb_sp500", check_orb_sp500)
 
 
 def _job_orb_azione(name, label, fn):
     if not in_orario_et(time(10, 0), ultimi_ingressi_azioni_et()): return   # 16:00–20:30 italiane
     logger.info(f"▶ ORB {label}")
-    run_check(name, fn, 8)
+    run_check(name, fn)
 
 
 def job_orb_ant():
@@ -414,7 +417,7 @@ def _chiudi_ombra_pb(name, ticker, msg, prima):
 
 def job_kumo_gold_4h():
     logger.info("▶ Kumo Rider Oro 4H")
-    run_check("kumo_gold_4h", check_kumo_gold_4h, 12)
+    run_check("kumo_gold_4h", check_kumo_gold_4h)
 
 
 def job_kumo_nasdaq():
@@ -422,7 +425,7 @@ def job_kumo_nasdaq():
     # Fino alle 15:35 ET così valuta anche la candela 14:30–15:30.
     if not in_orario_et(time(9, 30), time(15, 35)): return      # 15:30–21:35 italiane
     logger.info("▶ Kumo Rider Nasdaq 1H")
-    run_check("kumo_nasdaq", check_kumo_nasdaq_1h, 8)
+    run_check("kumo_nasdaq", check_kumo_nasdaq_1h)
 
 
 # ── Registro segnali e resoconto settimanale ──────────────────────────────────

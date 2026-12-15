@@ -37,7 +37,8 @@ ROME_TZ = pytz.timezone("Europe/Rome")
 ET_TZ = pytz.timezone("America/New_York")
 
 from strategie_config import (  # noqa: E402,F401  (simboli usati anche da main.py)
-    TICKER_GOLD, TICKER_SP500, TICKER_NASDAQ, TICKER_ANT, TICKER_CAT, TICKER_AVGO)
+    TICKER_GOLD, TICKER_SP500, TICKER_NASDAQ, TICKER_ANT, TICKER_CAT, TICKER_AVGO,
+    FINESTRA_VWAP_ORO, RANGE_ASIATICO, FINESTRA_LONDON)
 
 
 # ── Orari di New York ─────────────────────────────────────────────────────────
@@ -292,10 +293,8 @@ def check_vwap_reversal_gold() -> Optional[dict]:
         return None
 
     # Usa [-2] = ultima candela CHIUSA, [-1] è ancora in formazione.
-    # Ultima candela valutata: 21:15 (si chiude alle 21:30), così il segnale arriva
-    # prima delle 21:45, l'ora di chiusura delle intraday.
     last_cet = df.index[-2].tz_convert(ROME_TZ)
-    if not (time(8, 0) <= last_cet.time() <= time(21, 15)):
+    if not (FINESTRA_VWAP_ORO[0] <= last_cet.time() <= FINESTRA_VWAP_ORO[1]):
         return None
 
     curr = df.iloc[-2]
@@ -358,15 +357,15 @@ def check_london_sweep_gold() -> Optional[dict]:
     df = df.dropna()
 
     now_cet = adesso_it()
-    if not (time(8, 0) <= now_cet.time() <= time(10, 0)):
+    if not (FINESTRA_LONDON[0] <= now_cet.time() <= FINESTRA_LONDON[1]):
         return None
 
     today = now_cet.date()
     today_df = df[df.index.date == today]
 
     # Range asiatico 06:00-08:00 CET
-    asia = today_df[(today_df.index.time >= time(6, 0)) &
-                    (today_df.index.time < time(8, 0))]
+    asia = today_df[(today_df.index.time >= RANGE_ASIATICO[0]) &
+                    (today_df.index.time < RANGE_ASIATICO[1])]
     if len(asia) < 3:
         return None
 
@@ -374,7 +373,7 @@ def check_london_sweep_gold() -> Optional[dict]:
     asia_high = asia["High"].max()
 
     # Ultime 2 candele nella finestra operativa
-    window = today_df[(today_df.index.time >= time(8, 0)) &
+    window = today_df[(today_df.index.time >= FINESTRA_LONDON[0]) &
                       (today_df.index.time <= now_cet.time())]
     if len(window) < 3:
         return None
