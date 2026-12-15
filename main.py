@@ -62,6 +62,8 @@ from strategies import (
     ultimi_ingressi_azioni_et,
 )
 from notifier import send_telegram, send_startup_message, send_pullback, send_testo, send_foto
+from notifier import CHAT_ID, leggi_messaggi, imposta_menu, Conflitto, WebhookAttivo
+import comandi
 from grafico import disegna_segnale
 from news_filter import is_news_window, prossimo_sblocco, motivo_blocco, agenda_del_giorno
 from avvisi import Avvisi
@@ -506,6 +508,86 @@ AV = Avvisi(memoria_avvisi, invia=lambda t: send_testo(t), salva=lambda: salva_s
             ritardi=ritardi)
 
 
+# ── Comandi in chat (/stato, /posizioni, /resoconto, /agenda, /aiuto) ─────────
+# Un thread separato legge i messaggi della chat CHAT_ID e risponde (testi in comandi.py).
+# Solo consultazione. Messaggi da altre chat: ignorati. Per spegnerlo senza toccare il codice:
+# su Railway → Variables, COMANDI_TELEGRAM = no
+COMANDI_TELEGRAM = os.environ.get("COMANDI_TELEGRAM", "").strip().lower() not in ("no", "0", "off", "false")
+MAX_ETA_COMANDO = timedelta(minutes=2)   # dopo un riavvio non risponde a comandi più vecchi
+
+
+def _blocchi_notizie():
+    blocchi = {}
+    for k in NOMI_STRATEGIE:
+        if k in STRATEGIE_SPENTE:
+            continue
+        motivo = motivo_blocco(k)
+        if motivo:
+            blocchi[k] = motivo
+    return blocchi
+
+
+def gestori_comandi():
+    attive = [n for n in NOMI_STRATEGIE if n not in STRATEGIE_SPENTE and n not in STRATEGIE_OMBRA]
+    return {
+        "stato": lambda arg: comandi.testo_stato(
+            datetime.now(ROME_TZ), AVVIO, ULTIMO_BATTITO, NOMI_STRATEGIE, NOME_BREVE,
+            STRATEGIE_SPENTE, STRATEGIE_OMBRA, _blocchi_notizie()),
+        "posizioni": lambda arg: comandi.testo_posizioni(
+            datetime.now(ROME_TZ), registro.aperti() if registro is not None else [], posizioni_pb,
+            giornaliere(), NOME_BREVE, STRATEGIE_SPENTE, get_last_price),
+        "resoconto": lambda arg: (registro.riepilogo(comandi.giorni_resoconto(arg))
+                                  if registro is not None else "Registro dei segnali non disponibile."),
+        "agenda": lambda arg: comandi.testo_agenda(
+            datetime.now(ROME_TZ).date(), lambda d: agenda_del_giorno(d, attive, NOME_BREVE)),
+        "aiuto": lambda arg: comandi.testo_aiuto(),
+    }
+
+
+def ciclo_comandi(offset=None, ora=None):
+    """Un giro di ascolto: legge i messaggi nuovi e risponde a quelli della tua chat.
+    Ritorna l'offset per il giro dopo. Conflitto e WebhookAttivo li gestisce ascolta_comandi."""
+    for m in leggi_messaggi(offset):
+        offset = m["update_id"] + 1
+        if m["chat_id"] != str(CHAT_ID).strip():
+            continue                                     # solo la chat del bot
+        adesso = ora or datetime.now(ROME_TZ)
+        if adesso - datetime.fromtimestamp(m["data"], ROME_TZ) > MAX_ETA_COMANDO:
+            continue                                     # comando vecchio (bot spento in quel momento)
+        risposta = comandi.rispondi(m["testo"], gestori_comandi(), logger)
+        if risposta:
+            send_testo(risposta)
+            logger.info(f"[comandi] Risposta a {comandi.interpreta(m['testo'])[0] or '?'}")
+    return offset
+
+
+def ascolta_comandi(pausa=time_module.sleep):
+    """Thread dei comandi: non si ferma mai per un errore (lo scrive nei log e riprova)."""
+    if not imposta_menu(comandi.COMANDI):
+        logger.warning("[comandi] Menu dei comandi non impostato (i comandi funzionano lo stesso)")
+    offset = None
+    while True:
+        try:
+            offset = ciclo_comandi(offset)
+        except WebhookAttivo:
+            logger.error("[comandi] Sul bot è attivo un webhook: Telegram non permette di leggere i "
+                         "messaggi. Comandi in chat disattivati (il resto del bot funziona).")
+            return
+        except Conflitto:
+            pausa(15)                                    # due copie del bot durante un deploy
+        except Exception as e:
+            logger.error(f"[comandi] {type(e).__name__}: {e}")
+            pausa(10)
+
+
+def avvia_comandi():
+    if not COMANDI_TELEGRAM:
+        logger.info("[comandi] Comandi in chat spenti (COMANDI_TELEGRAM)")
+        return
+    threading.Thread(target=ascolta_comandi, daemon=True).start()
+    logger.info("[comandi] In ascolto dei comandi in chat")
+
+
 def job_battito():
     global ULTIMO_BATTITO
     ULTIMO_BATTITO = datetime.now(ROME_TZ)
@@ -660,6 +742,7 @@ def main():
     except Exception as e:
         logger.error(f"Errore startup message: {e}")
     AV.job_calendario()       # avviso subito se il calendario è già in scadenza
+    avvia_comandi()
 
     logger.info("Bot in ascolto...")
     while True:

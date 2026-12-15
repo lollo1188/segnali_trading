@@ -1,0 +1,216 @@
+"""Comandi in chat: testi delle risposte (comandi.py), lettura dei messaggi (notifier) e
+ascolto nel bot (main.ciclo_comandi / ascolta_comandi). Nessuna chiamata di rete."""
+from datetime import date, datetime, timedelta
+
+import pytz
+import pytest
+
+import comandi
+import notifier
+
+R = pytz.timezone("Europe/Rome")
+ORA = R.localize(datetime(2026, 12, 15, 18, 40))
+NOMI = {"vwap_gold": "VWAP Oro", "orb_sp500": "ORB S&amp;P500", "orb_cat": "ORB CAT",
+        "orb_ant": "ORB Anthropic PBC", "pullback_sp500": "Ritracciamento S&amp;P500",
+        "pullback_avgo": "Ritracciamento AVGO"}
+
+
+# ── comandi.py ────────────────────────────────────────────────────────────────
+def test_interpreta():
+    assert comandi.interpreta("/Resoconto@MioBot 30") == ("resoconto", "30")
+    assert comandi.interpreta("  /stato ") == ("stato", "")
+    assert comandi.interpreta("ciao") == ("", "")
+    assert comandi.interpreta("") == ("", "")
+
+
+def test_giorni_resoconto():
+    assert comandi.giorni_resoconto("30") == 30
+    assert comandi.giorni_resoconto("") == 7
+    assert comandi.giorni_resoconto("abc") == 7
+    assert comandi.giorni_resoconto("0") == 7
+    assert comandi.giorni_resoconto("9999") == 7
+    assert comandi.giorni_resoconto("365") == 365
+
+
+def test_aiuto_elenca_tutti_i_comandi():
+    t = comandi.testo_aiuto()
+    for c, _ in comandi.COMANDI:
+        assert f"/{c} — " in t
+
+
+def test_stato():
+    avvio = ORA - timedelta(hours=11, minutes=25)
+    t = comandi.testo_stato(ORA, avvio, ORA - timedelta(minutes=3), list(NOMI), NOMI,
+                            spente={"orb_ant", "pullback_avgo"}, ombra={"orb_cat"},
+                            blocchi={"vwap_gold": "CPI dicembre (08:30 ET)",
+                                     "orb_sp500": "CPI dicembre (08:30 ET)"})
+    assert "Attivo da 11 h 25 min" in t and "ultimo controllo 18:37" in t
+    assert "Segnali su Telegram (3):</b> VWAP Oro · ORB S&amp;P500 · Ritracciamento S&amp;P500" in t
+    assert "Solo registro (1):</b> ORB CAT" in t
+    assert "Spente (2):</b> ORB Anthropic PBC · Ritracciamento AVGO" in t
+    assert "• CPI dicembre (08:30 ET): VWAP Oro · ORB S&amp;P500" in t
+    t = comandi.testo_stato(ORA, ORA, None, list(NOMI), NOMI, set(), set(), {})
+    assert "nessuno in corso" in t and "Solo registro" not in t and "Spente" not in t
+
+
+def _rec(**k):
+    r = {"strategia": "orb_sp500", "ticker": "^GSPC", "direzione": "SHORT", "entry": 6812.4,
+         "sl": 6826.9, "tp": 6776.1, "inviato": ORA.replace(hour=16, minute=2),
+         "scadenza": ORA.replace(hour=21, minute=45), "esito": None}
+    r.update(k)
+    return r
+
+
+def test_posizioni():
+    aperti = [_rec(), _rec(strategia="orb_cat", ticker="CAT", entry=612.3, sl=615.8, tp=603.55,
+                           ombra=True, inviato=ORA.replace(hour=16, minute=17)),
+              _rec(strategia="vwap_gold", ticker="GC=F", direzione="LONG", entry=4300, sl=4290,
+                   tp=4320, ordine="limite", limite_fine=ORA + timedelta(minutes=20))]
+    prezzi = {"^GSPC": 6801.2, "CAT": None}
+    t = comandi.testo_posizioni(ORA, aperti, {"pullback_sp500": {"entry_date": date(2026, 12, 10)}},
+                                ["pullback_sp500", "pullback_avgo"], NOMI, {"pullback_avgo"},
+                                prezzi.get)
+    assert "🔴 <b>ORB S&amp;P500 SHORT</b> · dalle 16:02" in t
+    assert "entrata 6.812,40 · stop 6.826,90 · target 6.776,10" in t
+    assert "ora 6.801,20 (+0,8R)" in t
+    assert "chiusura teorica entro le 21:45" in t
+    assert "ORB CAT SHORT</b> 👻 <i>solo registro</i>" in t
+    assert "ora 612" not in t                                       # prezzo non disponibile
+    assert "ordine limite non ancora eseguito (valido fino alle 19:00)" in t
+    assert "Ritracciamento S&amp;P500</b>: LONG dal 10/12" in t
+    assert "AVGO" not in t                                         # strategia spenta
+
+
+def test_posizioni_vuote_e_prezzo_in_errore():
+    def rotto(ticker):
+        raise RuntimeError("Yahoo giù")
+    t = comandi.testo_posizioni(ORA, [], {"pullback_sp500": {"entry_date": date(2026, 12, 16)}},
+                                ["pullback_sp500"], NOMI, set(), rotto)
+    assert "Nessuna posizione intraday o swing aperta." in t
+    assert "ingresso previsto il 16/12 all'apertura" in t
+    t = comandi.testo_posizioni(ORA, [_rec()], {}, [], NOMI, set(), rotto)
+    assert "entrata 6.812,40" in t and "ora " not in t
+
+
+def test_agenda():
+    agenda = {date(2026, 12, 18): ["⚠️ Evento: strategie bloccate 14:20–15:45"]}
+    t = comandi.testo_agenda(date(2026, 12, 18), lambda d: agenda.get(d, []))
+    assert "<b>Oggi, venerdì 18/12</b>\n⚠️ Evento" in t
+    assert "<b>Domani, sabato 19/12</b>\nWeekend: Wall Street chiusa" in t
+    t = comandi.testo_agenda(date(2026, 12, 15), lambda d: [])
+    assert "Nessun evento particolare" in t
+
+
+def test_rispondi():
+    gestori = {"stato": lambda a: "STATO", "resoconto": lambda a: f"R{comandi.giorni_resoconto(a)}",
+               "rotto": lambda a: 1 / 0, "lungo": lambda a: "x" * 5000}
+    assert comandi.rispondi("/stato", gestori) == "STATO"
+    assert comandi.rispondi("/resoconto 30", gestori) == "R30"
+    assert comandi.rispondi("/boh", gestori) == comandi.testo_aiuto()
+    assert comandi.rispondi("ciao", gestori) is None
+    assert "non è riuscito" in comandi.rispondi("/rotto", gestori)
+    assert len(comandi.rispondi("/lungo", gestori)) <= comandi.MAX_CARATTERI + 2
+
+
+# ── notifier.leggi_messaggi ───────────────────────────────────────────────────
+class _Risposta:
+    def __init__(self, codice, json=None, testo=""):
+        self.status_code, self._json, self.text = codice, json or {}, testo
+
+    def json(self):
+        return self._json
+
+
+def test_leggi_messaggi(monkeypatch):
+    monkeypatch.setattr(notifier, "TOKEN", "123:abc")
+    chiamate = []
+    risultato = {"result": [{"update_id": 7, "message": {"chat": {"id": 42}, "text": "/stato", "date": 100}},
+                            {"update_id": 8, "edited_message": {}}]}
+    monkeypatch.setattr(notifier.requests, "get",
+                        lambda url, params, timeout: chiamate.append(params) or _Risposta(200, risultato))
+    msgs = notifier.leggi_messaggi(offset=7)
+    assert msgs[0] == {"update_id": 7, "chat_id": "42", "testo": "/stato", "data": 100}
+    assert msgs[1]["testo"] == "" and chiamate[0]["offset"] == 7 and chiamate[0]["timeout"] == 25
+
+    monkeypatch.setattr(notifier.requests, "get", lambda *a, **k: _Risposta(409, testo="terminated by other getUpdates"))
+    with pytest.raises(notifier.Conflitto):
+        notifier.leggi_messaggi()
+    monkeypatch.setattr(notifier.requests, "get",
+                        lambda *a, **k: _Risposta(409, testo="can't use getUpdates method while webhook is active"))
+    with pytest.raises(notifier.WebhookAttivo):
+        notifier.leggi_messaggi()
+
+
+def test_errore_di_rete_senza_token_nel_messaggio(monkeypatch):
+    monkeypatch.setattr(notifier, "TOKEN", "123:segreto")
+
+    def giu(url, **k):
+        raise notifier.requests.ConnectionError(f"impossibile raggiungere {url}")
+    monkeypatch.setattr(notifier.requests, "get", giu)
+    with pytest.raises(RuntimeError) as e:
+        notifier.leggi_messaggi()
+    assert "segreto" not in str(e.value)
+
+
+# ── main: ascolto dei comandi ─────────────────────────────────────────────────
+def _msg(uid, testo, chat="42", eta=timedelta(seconds=5)):
+    return {"update_id": uid, "chat_id": chat, "testo": testo, "data": (ORA - eta).timestamp()}
+
+
+def test_ciclo_comandi_solo_la_tua_chat_e_niente_comandi_vecchi(bot, monkeypatch):
+    inviati = []
+    monkeypatch.setitem(bot, "CHAT_ID", "42")
+    monkeypatch.setitem(bot, "send_testo", lambda t: inviati.append(t) or True)
+    monkeypatch.setitem(bot, "leggi_messaggi", lambda offset: [
+        _msg(10, "/aiuto"),
+        _msg(11, "/aiuto", chat="999"),                           # altra chat: ignorata
+        _msg(12, "/aiuto", eta=timedelta(minutes=30)),            # vecchio: ignorato
+        _msg(13, "ciao"),                                         # non è un comando
+    ])
+    assert bot["ciclo_comandi"](None, ora=ORA) == 14
+    assert inviati == [comandi.testo_aiuto()]
+
+
+def test_gestori_rispondono_con_i_dati_del_bot(bot, monkeypatch):
+    monkeypatch.setitem(bot, "get_last_price", lambda t: None)
+    g = bot["gestori_comandi"]()
+    assert set(g) == {c for c, _ in comandi.COMANDI}
+    assert "Stato del bot" in g["stato"]("")
+    assert "Posizioni teoriche aperte" in g["posizioni"]("")
+    assert "Resoconto segnali — ultimi 30 giorni" in g["resoconto"]("30")
+    assert "Agenda" in g["agenda"]("")
+
+
+def test_ascolta_comandi_non_si_ferma(bot, monkeypatch):
+    """Conflitto (deploy) ed errori: attende e riprova. Webhook attivo: si ferma con un errore nei log."""
+    monkeypatch.setitem(bot, "imposta_menu", lambda c: True)
+    eventi = iter([bot["Conflitto"](), RuntimeError("rete"), bot["WebhookAttivo"]()])
+    pause = []
+
+    def ciclo(offset):
+        raise next(eventi)
+    monkeypatch.setitem(bot, "ciclo_comandi", ciclo)
+    bot["ascolta_comandi"](pausa=pause.append)                     # ritorna al WebhookAttivo
+    assert pause == [15, 10]
+
+
+def test_interruttore(bot, monkeypatch):
+    partiti = []
+    monkeypatch.setitem(bot, "COMANDI_TELEGRAM", False)
+    monkeypatch.setattr(bot["threading"], "Thread", lambda **k: partiti.append(k))
+    bot["avvia_comandi"]()
+    assert partiti == []
+
+
+def test_invio_fallito_senza_token_nei_log(monkeypatch, caplog):
+    """Anche l'invio dei messaggi (già esistente) non scrive il token nei log se Telegram è irraggiungibile."""
+    monkeypatch.setattr(notifier, "TOKEN", "123:segreto")
+    monkeypatch.setattr(notifier, "CHAT_ID", "42")
+    monkeypatch.setattr(notifier, "API", "https://api.telegram.org/bot123:segreto/sendMessage")
+
+    def giu(url, **k):
+        raise notifier.requests.ConnectionError(f"impossibile raggiungere {url}")
+    monkeypatch.setattr(notifier.requests, "post", giu)
+    with caplog.at_level("ERROR"):
+        assert notifier.send_testo("ciao") is False
+    assert "ConnectionError" in caplog.text and "segreto" not in caplog.text

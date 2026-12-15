@@ -119,6 +119,26 @@ L'esito è in **R** (multipli del rischio), al netto di spread e commissione. È
 
 ---
 
+## ⌨️ Comandi in chat
+
+Scrivi al bot uno di questi comandi (c'è anche il menu "/" di Telegram) e risponde in pochi secondi:
+
+| Comando | Risposta |
+|---|---|
+| `/stato` | da quanto è attivo e ultimo controllo, strategie attive, in solo registro e spente, blocchi per notizie in corso |
+| `/posizioni` | posizioni teoriche aperte del registro (entrata, stop, target, prezzo attuale in R, chiusura teorica) e ritracciamenti in corso |
+| `/resoconto` | il resoconto del sabato sugli ultimi 7 giorni; `/resoconto 30` per 30 giorni (da 1 a 365) |
+| `/agenda` | agenda di oggi e domani: orari di Wall Street, notizie e utili che bloccano le strategie |
+| `/aiuto` | l'elenco dei comandi (anche per un comando sconosciuto) |
+
+- **Solo consultazione:** nessun comando cambia strategie, segnali o impostazioni.
+- **Solo la tua chat:** risponde ai messaggi della chat `CHAT_ID`; gli altri sono ignorati.
+- Dopo un riavvio non risponde ai comandi scritti più di 2 minuti prima.
+- L'ascolto gira a parte (`main.ascolta_comandi`): se Telegram non risponde, segnali e controlli continuano.
+- Se sul bot è impostato un webhook, Telegram non permette di leggere i messaggi: il bot lo scrive nei log e i comandi restano spenti.
+
+---
+
 ## 🛡️ Filtro notizie (`news_filter.py`)
 
 Il bot salta i controlli nei momenti a rischio, usando **date scritte a mano** in `news_filter.py`:
@@ -167,6 +187,7 @@ Il bot usa circa 720 ore al mese: verifica che il piano Railway le copra.
 | `STRATEGIE_SPENTE` | strategie da spegnere, con le chiavi della tabella separate da virgole (es. `orb_cat,orb_avgo`) |
 | `STRATEGIE_OMBRA` | strategie in solo registro; vince su `STRATEGIE_SPENTE`. `pullback_nasdaq` è in solo registro anche senza variabile: per riceverne i segnali va tolto da `OMBRA_PREDEFINITE` in `strategie_config.py` |
 | `GRAFICO_SEGNALI` | `no` per non ricevere il grafico dopo i segnali (default: inviato) |
+| `COMANDI_TELEGRAM` | `no` per spegnere i comandi in chat (default: attivi) |
 | `RISCHIO_PER_TRADE`, `MAX_RISCHIO_TOTALE` | % usate per il blocco "Già aperti" (default 1,5 e 4) |
 | `ANT_ABILITA_SHORT`, `CAT_ABILITA_SHORT`, `AVGO_ABILITA_SHORT` | `1` o `0` (default: ANT 0, CAT e AVGO 1) |
 | `TICKER_ANT`, `TICKER_CAT`, `TICKER_AVGO` | simbolo Yahoo, se diverso da quello predefinito |
@@ -184,8 +205,9 @@ Railway riavvia il bot da solo quando cambi una variabile.
 | `esiti.py` | esito teorico di un segnale (stop/target, ordine limite, costo in R): comune a registro e backtest |
 | `main.py` | job e orari dei controlli, invio, applica la pausa tra segnali del catalogo; `main()` avvia il bot |
 | `avvisi.py` | avvisi su Telegram: dati Yahoo assenti o fermi, ritardo dei dati, calendario in scadenza, date degli utili |
-| `notifier.py` · `news_filter.py` | messaggi Telegram · calendario notizie e orari di mercato |
+| `notifier.py` · `news_filter.py` | messaggi Telegram e lettura dei comandi · calendario notizie e orari di mercato |
 | `grafico.py` | immagine allegata ai segnali di entrata (matplotlib, caricato solo al primo segnale) |
+| `comandi.py` | risposte ai comandi in chat (`/stato`, `/posizioni`, `/resoconto`, `/agenda`, `/aiuto`) |
 | `registro.py` · `stato.py` · `ritardi.py` · `buongiorno.py` | esiti teorici · memoria su file · ritardo dei dati · messaggio delle 07:50 |
 | `backtest.py` · `backtest_sperimentale.py` · `verifica_backtest.py` | backtest del bot · strategie non nel bot · confronto bot/backtest |
 | `backtest_azioni.py` | ORB e ritracciamento su tutte le azioni dell'elenco CFD Revolut, con la commissione delle azioni |
