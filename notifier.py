@@ -57,6 +57,63 @@ def send_testo(text: str) -> bool:
     return _send(text)
 
 
+# ── Comandi in chat: lettura dei messaggi (getUpdates) ───────────────────────
+# Nei log solo il tipo di errore: il testo delle eccezioni di requests contiene l'URL,
+# e quindi il token del bot.
+class Conflitto(Exception):
+    """Un'altra copia del bot sta leggendo i messaggi (succede per pochi secondi durante un deploy)."""
+
+
+class WebhookAttivo(Exception):
+    """Sul bot è impostato un webhook: Telegram non permette getUpdates finché resta attivo."""
+
+
+def leggi_messaggi(offset=None, attesa: int = 25) -> list:
+    """Messaggi nuovi ricevuti dal bot: [{update_id, chat_id, testo, data}] (data = secondi UNIX).
+    La richiesta resta aperta fino a `attesa` secondi se non arriva nulla (long polling).
+    Con offset = ultimo update_id + 1 Telegram considera letti i messaggi precedenti."""
+    if not TOKEN:
+        raise RuntimeError("TELEGRAM_TOKEN mancante")
+    params = {"timeout": attesa, "allowed_updates": '["message"]'}
+    if offset is not None:
+        params["offset"] = offset
+    try:
+        r = requests.get(f"https://api.telegram.org/bot{TOKEN}/getUpdates", params=params,
+                         timeout=attesa + 10)
+    except requests.RequestException as e:
+        raise RuntimeError(f"Telegram non raggiungibile ({type(e).__name__})") from None
+    if r.status_code == 409:
+        if "webhook" in r.text.lower():
+            raise WebhookAttivo()
+        raise Conflitto()
+    if r.status_code != 200:
+        raise RuntimeError(f"Telegram getUpdates HTTP {r.status_code}")
+    messaggi = []
+    for u in r.json().get("result", []):
+        m = u.get("message") or {}
+        messaggi.append({"update_id": u.get("update_id", 0),
+                         "chat_id": str((m.get("chat") or {}).get("id", "")),
+                         "testo": m.get("text") or "", "data": m.get("date", 0)})
+    return messaggi
+
+
+def imposta_menu(comandi) -> bool:
+    """Elenco dei comandi nel menu "/" di Telegram (setMyCommands). comandi: [(nome, descrizione)]."""
+    if not TOKEN:
+        return False
+    try:
+        r = requests.post(f"https://api.telegram.org/bot{TOKEN}/setMyCommands",
+                          json={"commands": [{"command": c, "description": d} for c, d in comandi]},
+                          timeout=10)
+        if r.status_code != 200:
+            logger.error(f"Telegram setMyCommands HTTP {r.status_code}: {r.text[:200]}")
+            return False
+        return True
+    except requests.RequestException as e:
+        logger.error(f"Telegram setMyCommands: {type(e).__name__}")
+        return False
+
+
 def _num(x: float) -> str:
     return f"{x:.2f}"
 
