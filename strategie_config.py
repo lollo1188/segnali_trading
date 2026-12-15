@@ -11,6 +11,7 @@ Un test (tests/test_config.py) controlla che ogni strategia abbia il suo job.
 """
 import os
 from dataclasses import dataclass
+from datetime import time
 from typing import Dict
 
 # ── Strumenti (simboli Yahoo Finance) ─────────────────────────────────────────
@@ -20,6 +21,15 @@ TICKER_NASDAQ = "^NDX"
 TICKER_ANT = os.environ.get("TICKER_ANT", "ANT")     # Anthropic PBC, Nasdaq (da giovedì 19/11/2026)
 TICKER_CAT = os.environ.get("TICKER_CAT", "CAT")     # Caterpillar, NYSE
 TICKER_AVGO = os.environ.get("TICKER_AVGO", "AVGO")  # Broadcom, Nasdaq
+
+# ── Orari dell'oro (ora italiana) ─────────────────────────────────────────────
+# Usati da bot (strategies.py, main.py), backtest, registro e verifica: cambiali solo qui.
+CHIUSURA_INTRADAY_ORO = time(21, 45)   # chiusura forzata delle intraday sull'oro
+# VWAP Reversal: candele chiuse con inizio 08:00–21:15 (l'ultima si chiude alle 21:30,
+# così il segnale arriva prima delle 21:45)
+FINESTRA_VWAP_ORO = (time(8, 0), time(21, 15))
+RANGE_ASIATICO = (time(6, 0), time(8, 0))    # London Sweep: range da rompere
+FINESTRA_LONDON = (time(8, 0), time(10, 0))  # London Sweep: controlli del bot
 
 # ── Costi Revolut ─────────────────────────────────────────────────────────────
 # Spread andata+ritorno in % del VALORE della posizione.
@@ -53,25 +63,27 @@ class Strategia:
                          #   "oro" 21:45 italiane · "usa" 15:45 New York · "swing" dopo
                          #   14 giorni · "giornaliera" regole del ritracciamento
     descrizione: str = ""  # timeframe e note brevi, nel messaggio di avvio
+    pausa_ore: int = 0   # ore prima di riproporre un segnale nella stessa direzione
+                         # (bot e backtest); 0 = strategia giornaliera, senza pausa
 
 
 STRATEGIE: Dict[str, Strategia] = {
     "vwap_gold": Strategia("VWAP Reversal Oro", "VWAP Oro", TICKER_GOLD, "oro",
-                           COSTI["oro"], "15m", "oro", "15min · ordine limite"),
+                           COSTI["oro"], "15m", "oro", "15min · ordine limite", pausa_ore=4),
     "london_sweep": Strategia("London Sweep Oro", "London Sweep", TICKER_GOLD, "oro",
-                              COSTI["oro"], "15m", "oro", "15min · 08–10"),
+                              COSTI["oro"], "15m", "oro", "15min · 08–10", pausa_ore=12),
     "orb_sp500": Strategia("ORB S&amp;P500", "ORB S&amp;P500", TICKER_SP500, "azionario USA",
-                           COSTI["indici"], "15m", "usa", "15min"),
+                           COSTI["indici"], "15m", "usa", "15min", pausa_ore=8),
     "kumo_gold_4h": Strategia("Kumo Oro 4H", "Kumo Oro", TICKER_GOLD, "oro",
-                              COSTI["oro"], "1h", "swing", "swing"),
+                              COSTI["oro"], "1h", "swing", "swing", pausa_ore=12),
     "kumo_nasdaq": Strategia("Kumo Nasdaq 1H", "Kumo Nasdaq", TICKER_NASDAQ, "azionario USA",
-                             COSTI["indici"], "1h", "swing", "swing"),
+                             COSTI["indici"], "1h", "swing", "swing", pausa_ore=8),
     "orb_ant": Strategia("ORB Anthropic PBC", "ORB Anthropic PBC", TICKER_ANT, "azionario USA",
-                         COSTI["azioni"], "15m", "usa", "15min"),
+                         COSTI["azioni"], "15m", "usa", "15min", pausa_ore=8),
     "orb_cat": Strategia("ORB CAT", "ORB CAT", TICKER_CAT, "azionario USA",
-                         COSTI["azioni"], "15m", "usa", "15min"),
+                         COSTI["azioni"], "15m", "usa", "15min", pausa_ore=8),
     "orb_avgo": Strategia("ORB AVGO", "ORB AVGO", TICKER_AVGO, "azionario USA",
-                          COSTI["azioni"], "15m", "usa", "15min"),
+                          COSTI["azioni"], "15m", "usa", "15min", pausa_ore=8),
     "pullback_sp500": Strategia("Ritracciamento S&amp;P500", "Ritracciamento S&amp;P500", TICKER_SP500,
                                 "azionario USA", COSTI["indici"], "1d", "giornaliera", "giornaliero, solo long"),
     "pullback_avgo": Strategia("Ritracciamento AVGO", "Ritracciamento AVGO", TICKER_AVGO,

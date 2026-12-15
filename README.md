@@ -179,10 +179,10 @@ Railway riavvia il bot da solo quando cambi una variabile.
 
 | File | Contenuto |
 |---|---|
-| `strategie_config.py` | **catalogo delle strategie**: strumento, nomi, gruppo, costi, regola di chiusura teorica; costi Revolut |
+| `strategie_config.py` | **catalogo delle strategie**: strumento, nomi, gruppo, costi, regola di chiusura teorica, pausa tra segnali; costi Revolut; orari dell'oro (finestre VWAP e London, chiusura delle 21:45) |
 | `strategies.py` | indicatori, regole e funzioni dei segnali (le regole sono le stesse usate dal backtest) |
 | `esiti.py` | esito teorico di un segnale (stop/target, ordine limite, costo in R): comune a registro e backtest |
-| `main.py` | job e orari dei controlli, invio, pausa tra segnali; `main()` avvia il bot |
+| `main.py` | job e orari dei controlli, invio, applica la pausa tra segnali del catalogo; `main()` avvia il bot |
 | `avvisi.py` | avvisi su Telegram: dati Yahoo assenti o fermi, ritardo dei dati, calendario in scadenza, date degli utili |
 | `notifier.py` · `news_filter.py` | messaggi Telegram · calendario notizie e orari di mercato |
 | `grafico.py` | immagine allegata ai segnali di entrata (matplotlib, caricato solo al primo segnale) |

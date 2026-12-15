@@ -18,7 +18,7 @@ python3 backtest_sperimentale.py      # 4 strategie storiche, non nel bot (Surfi
 python3 backtest_sperimentale.py orb  # varianti ORB non nel bot (Liquidity Grab, Initial Balance, Gap Fill, Regime)
 ```
 
-Il backtest usa gli stessi indicatori e le stesse regole d'ingresso del bot (`strategies.py`), le stesse regole d'uscita del registro (`esiti.py`) e gli stessi costi (`strategie_config.py`).
+Il backtest usa gli stessi indicatori e le stesse regole d'ingresso del bot (`strategies.py`), le stesse regole d'uscita del registro (`esiti.py`) e gli stessi costi, orari dell'oro e pause tra segnali (`strategie_config.py`).
 
 **Profit Factor (PF)** = profitti netti / perdite nette su tutti i trade, costi inclusi, compresi quelli chiusi a fine sessione senza toccare stop né target (colonna `Open`). Con meno di circa 100 trade il PF non è affidabile.
 

@@ -229,11 +229,6 @@ def prossimo_sblocco(strategia: Optional[str] = None, ora: Optional[datetime] = 
     return fine
 
 
-def is_trading_day() -> bool:
-    """True se oggi è un giorno lavorativo (Lun–Ven). Non usata dal bot."""
-    return datetime.now(ROME_TZ).weekday() < 5
-
-
 # ── Funzioni per le strategie giornaliere (ritracciamento) ────────────────────
 def prossimo_giorno_usa(d: date) -> date:
     """Primo giorno di borsa USA dopo d (salta weekend e chiusure in GIORNI_USA_CHIUSI)."""

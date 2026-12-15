@@ -33,7 +33,8 @@ from strategies import (indicatori_kumo, regola_kumo, regola_orb, vwap_giornalie
 
 # Gli stessi indicatori del bot: se ne cambia uno, bot e backtest restano allineati.
 from strategies import ROME_TZ, ET_TZ, ema, rsi, resample_4h, atr as atr_calc  # noqa: F401
-from strategie_config import SPREAD, COSTI, FINANZIAMENTO_ANNUO
+from strategie_config import (SPREAD, COSTI, FINANZIAMENTO_ANNUO, STRATEGIE, CHIUSURA_INTRADAY_ORO,
+                              FINESTRA_VWAP_ORO, RANGE_ASIATICO)
 from esiti import esito_candela, esegui_limite, costo_in_r   # stesse regole del registro
 
 # Spread andata+ritorno in % del VALORE della posizione (fonti in strategie_config.py)
@@ -197,14 +198,14 @@ def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52
                        ticker="^GSPC", costo=None, dividi=False, volume_da=None,
                        or_mult=2.5, max_risk_pct=None, permetti_short=True,
                        primo_controllo=time(9, 45), ultimo_controllo=None, simbolo="🟢",
-                       gestione="semplice"):
+                       gestione="semplice", pausa_ore=STRATEGIE["orb_sp500"].pausa_ore):
     """ORB S&P500 con le stesse regole e gli stessi orari del bot (strategies.check_orb_sp500):
      - opening range = candela delle 09:30 di New York (non 15:30 italiane: corretto nelle
        settimane con ora legale sfasata);
      - candele valutate 09:45–15:15 ET: il bot controlla ai :02/:17/:32/:47 tra 09:45 e
        15:45 ET, l'ultimo controllo (15:32) legge la candela delle 15:15;
      - filtro ampiezza OR con l'ATR medio delle sole candele già disponibili (niente lookahead);
-     - pausa come main.should_send: stessa direzione non riproposta per 8 ore, quindi può
+     - pausa come main.should_send: stessa direzione non riproposta per pausa_ore (8 ore), quindi può
        esserci un LONG e uno SHORT nello stesso giorno;
      - uscita: stop o target, altrimenti chiusura alle 15:45 ET (ora indicata nel messaggio).
     TP1 e break-even non simulati.
@@ -257,7 +258,7 @@ def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52
                 continue
             lato, sl, tp = segnale
             ts = day.index[k]
-            if ultimo and ultimo[0] == lato and ts - ultimo[1] < pd.Timedelta(hours=8):
+            if ultimo and ultimo[0] == lato and ts - ultimo[1] < pd.Timedelta(hours=pausa_ore):
                 continue
             entry = curr["Close"]
             sig = {"direction": lato, "entry": entry, "sl": sl, "tp": tp}
@@ -394,6 +395,7 @@ def backtest_orb_azione(ticker, label, max_risk_pct=0.05, permetti_short=True, g
     return backtest_orb_sp500(
         label, ticker=ticker, costo=COSTS["AZIONI"], or_mult=3.0, max_risk_pct=max_risk_pct,
         permetti_short=permetti_short, primo_controllo=time(10, 0), simbolo="🏭", gestione=gestione,
+        pausa_ore=STRATEGIE.get(f"orb_{ticker.lower()}", STRATEGIE["orb_cat"]).pausa_ore,
         ultimo_controllo=lambda d, chiusura: min(ULTIMI_INGRESSI_AZIONI_ET, chiusura))
 
 
@@ -606,7 +608,7 @@ def _pausa_ok(ultimi, direzione, ts, ore):
     return prec is None or (ts - prec) >= pd.Timedelta(hours=ore)
 
 
-def _uscita_intraday(df, i, direzione, sl, tp, fine=time(21, 45)):
+def _uscita_intraday(df, i, direzione, sl, tp, fine=CHIUSURA_INTRADAY_ORO):
     """Candele dopo la i-esima, fino alle 21:45 italiane dello stesso giorno."""
     giorno = df.index[i].date()
     dopo = df.iloc[i + 1:]
@@ -628,11 +630,11 @@ def backtest_vwap_reversal_oro(ticker="GC=F", label="🟡 VWAP REVERSAL ORO", co
     for i in range(1, len(df) - 1):
         curr, prev = df.iloc[i], df.iloc[i - 1]
         ts = df.index[i]
-        if not (time(8, 0) <= ts.time() <= time(21, 15)):    # come il bot
+        if not (FINESTRA_VWAP_ORO[0] <= ts.time() <= FINESTRA_VWAP_ORO[1]):    # come il bot
             continue
         entry = curr["Close"]
         sig = regola_vwap(curr, prev)
-        if sig is None or not _pausa_ok(ultimi, sig[0], ts, 4):
+        if sig is None or not _pausa_ok(ultimi, sig[0], ts, STRATEGIE["vwap_gold"].pausa_ore):
             continue
         uscita = _uscita_intraday(df, i, sig[0], sig[1], sig[2])
         if uscita is None:
@@ -661,7 +663,7 @@ def backtest_london_sweep_oro(gestione="semplice", label="🟡 LONDON SWEEP ORO"
     signals = []
     for d in sorted(set(df.index.date)):
         oggi = df[df.index.date == d]
-        asia = oggi[(oggi.index.time >= time(6, 0)) & (oggi.index.time < time(8, 0))]
+        asia = oggi[(oggi.index.time >= RANGE_ASIATICO[0]) & (oggi.index.time < RANGE_ASIATICO[1])]
         if len(asia) < 3:
             continue
         asia_low, asia_high = asia["Low"].min(), asia["High"].max()
@@ -683,7 +685,7 @@ def backtest_london_sweep_oro(gestione="semplice", label="🟡 LONDON SWEEP ORO"
             entry = curr["Close"]
             if gestione == "tp1":
                 dopo = df.iloc[i + 1:]
-                dopo = dopo[(dopo.index.date == ts.date()) & (dopo.index.time < time(21, 45))]
+                dopo = dopo[(dopo.index.date == ts.date()) & (dopo.index.time < CHIUSURA_INTRADAY_ORO)]
                 uscita = _uscita_tp1(dopo, 1, entry, sl, tp, tp1=tp, trailing=4.0)
             else:
                 uscita = _uscita_intraday(df, i, 1, sl, tp)
@@ -698,7 +700,7 @@ def backtest_london_sweep_oro(gestione="semplice", label="🟡 LONDON SWEEP ORO"
     return simulate(pd.DataFrame(signals), COSTS["GOLD"], label)
 
 
-def _segnali_kumo(df, filtro_orario=None, pausa_ore=12, max_candele=60):
+def _segnali_kumo(df, pausa_ore, filtro_orario=None, max_candele=60):
     """Kumo Rider con gli indicatori e la regola del bot (strategies.indicatori_kumo e
     regola_kumo). df già con indice italiano. filtro_orario(ts) -> bool sulle candele valutabili."""
     df = indicatori_kumo(df)
@@ -726,7 +728,7 @@ def backtest_kumo_oro_4h(ticker="GC=F", label="🟡 KUMO RIDER ORO 4H", costo=No
         return None
     df = resample_4h(_indice_roma(df_1h))
     # uscita forzata dopo 60 candele 4H (~10 giorni di borsa)
-    signals = _segnali_kumo(df, pausa_ore=12, max_candele=60)
+    signals = _segnali_kumo(df, pausa_ore=STRATEGIE["kumo_gold_4h"].pausa_ore, max_candele=60)
     if not signals:
         print("  Nessun segnale")
         return None
@@ -746,7 +748,7 @@ def backtest_kumo_nasdaq_1h():
         t = ts.tz_convert(ET_TZ).time()
         return time(9, 30) <= t <= time(15, 0)
     # uscita forzata dopo 70 candele 1H (~10 sedute)
-    signals = _segnali_kumo(df, filtro_orario=orario, pausa_ore=8, max_candele=70)
+    signals = _segnali_kumo(df, filtro_orario=orario, pausa_ore=STRATEGIE["kumo_nasdaq"].pausa_ore, max_candele=70)
     if not signals:
         print("  Nessun segnale")
         return None
@@ -852,7 +854,7 @@ STRATEGIE_LIMITE = {
                 ("et", time(15, 45))),
     "ORB AVGO": (lambda: backtest_orb_azione("AVGO", "ORB AVGO", max_risk_pct=0.04), "AVGO", COSTS["AZIONI"], 5,
                  ("et", time(15, 45))),
-    "VWAP ORO": (backtest_vwap_reversal_oro, "GC=F", COSTS["GOLD"], 15, ("it", time(21, 45))),
+    "VWAP ORO": (backtest_vwap_reversal_oro, "GC=F", COSTS["GOLD"], 15, ("it", CHIUSURA_INTRADAY_ORO)),
 }
 
 
