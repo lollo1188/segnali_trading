@@ -124,13 +124,14 @@ class _Risposta:
 def test_leggi_messaggi(monkeypatch):
     monkeypatch.setattr(notifier, "TOKEN", "123:abc")
     chiamate = []
-    risultato = {"result": [{"update_id": 7, "message": {"chat": {"id": 42}, "text": "/stato", "date": 100}},
+    risultato = {"result": [{"update_id": 7, "message": {"chat": {"id": 42}, "text": "/stato", "date": 100,
+                                                         "from": {"language_code": "it-IT"}}},
                             {"update_id": 8, "edited_message": {}}]}
     monkeypatch.setattr(notifier.requests, "get",
                         lambda url, params, timeout: chiamate.append(params) or _Risposta(200, risultato))
     msgs = notifier.leggi_messaggi(offset=7)
-    assert msgs[0] == {"update_id": 7, "chat_id": "42", "testo": "/stato", "data": 100}
-    assert msgs[1]["testo"] == "" and chiamate[0]["offset"] == 7 and chiamate[0]["timeout"] == 25
+    assert msgs[0] == {"update_id": 7, "chat_id": "42", "testo": "/stato", "data": 100, "lingua": "it"}
+    assert msgs[1]["testo"] == "" and msgs[1]["lingua"] == "" and chiamate[0]["offset"] == 7 and chiamate[0]["timeout"] == 25
 
     monkeypatch.setattr(notifier.requests, "get", lambda *a, **k: _Risposta(409, testo="terminated by other getUpdates"))
     with pytest.raises(notifier.Conflitto):
@@ -150,6 +151,47 @@ def test_errore_di_rete_senza_token_nel_messaggio(monkeypatch):
     with pytest.raises(RuntimeError) as e:
         notifier.leggi_messaggi()
     assert "segreto" not in str(e.value)
+
+
+# ── notifier.imposta_menu ─────────────────────────────────────────────────────
+def test_imposta_menu_ovunque(monkeypatch):
+    """Lo stesso elenco nell'elenco generale, nelle chat private e nella tua chat, senza lingua e in
+    italiano; poi il pulsante del menu della chat torna sui comandi."""
+    monkeypatch.setattr(notifier, "TOKEN", "123:abc")
+    chiamate = []
+    monkeypatch.setattr(notifier.requests, "post",
+                        lambda url, json, timeout: chiamate.append((url.rsplit("/", 1)[1], json)) or _Risposta(200))
+    assert notifier.imposta_menu(comandi.COMANDI, "42") is True
+    menu = [(d["scope"]["type"], d.get("language_code", "")) for m, d in chiamate if m == "setMyCommands"]
+    assert menu == [("default", ""), ("default", "it"), ("all_private_chats", ""), ("all_private_chats", "it"),
+                    ("chat", ""), ("chat", "it")]
+    elenco = [c["command"] for c in chiamate[0][1]["commands"]]
+    assert elenco == [c for c, _ in comandi.COMANDI]
+    assert all(d["commands"] == chiamate[0][1]["commands"] for m, d in chiamate if m == "setMyCommands")
+    assert chiamate[4][1]["scope"] == {"type": "chat", "chat_id": "42"}
+    assert chiamate[-1] == ("setChatMenuButton", {"chat_id": "42", "menu_button": {"type": "commands"}})
+
+
+def test_imposta_menu_errori_nei_log_senza_token(monkeypatch, caplog):
+    monkeypatch.setattr(notifier, "TOKEN", "123:segreto")
+
+    def giu(url, **k):
+        if "default" not in str(k["json"].get("scope")):
+            raise notifier.requests.ConnectionError(f"impossibile raggiungere {url}")
+        return _Risposta(200)
+    monkeypatch.setattr(notifier.requests, "post", giu)
+    assert notifier.imposta_menu(comandi.COMANDI, "42") is True       # l'elenco generale è a posto
+    assert "segreto" not in caplog.text and "ConnectionError" in caplog.text
+    monkeypatch.setattr(notifier.requests, "post", lambda *a, **k: _Risposta(400, testo="Bad Request"))
+    assert notifier.imposta_menu(comandi.COMANDI) is False
+    monkeypatch.setattr(notifier, "TOKEN", "")
+    assert notifier.imposta_menu(comandi.COMANDI) is False
+
+
+def test_lingua_breve():
+    assert notifier.lingua_breve("it") == "it"
+    assert notifier.lingua_breve("pt-BR") == "pt"
+    assert notifier.lingua_breve(None) == "" and notifier.lingua_breve("1") == ""
 
 
 # ── main: ascolto dei comandi ─────────────────────────────────────────────────
@@ -183,7 +225,7 @@ def test_gestori_rispondono_con_i_dati_del_bot(bot, monkeypatch):
 
 def test_ascolta_comandi_non_si_ferma(bot, monkeypatch):
     """Conflitto (deploy) ed errori: attende e riprova. Webhook attivo: si ferma con un errore nei log."""
-    monkeypatch.setitem(bot, "imposta_menu", lambda c: True)
+    monkeypatch.setitem(bot, "imposta_menu", lambda c, chat=None: True)
     eventi = iter([bot["Conflitto"](), RuntimeError("rete"), bot["WebhookAttivo"]()])
     pause = []
 
@@ -214,3 +256,17 @@ def test_invio_fallito_senza_token_nei_log(monkeypatch, caplog):
     with caplog.at_level("ERROR"):
         assert notifier.send_testo("ciao") is False
     assert "ConnectionError" in caplog.text and "segreto" not in caplog.text
+
+
+def test_menu_nella_lingua_della_tua_app(bot, monkeypatch):
+    """Al primo messaggio in una lingua nuova il bot imposta il menu anche in quella lingua, una volta."""
+    menu = []
+    monkeypatch.setitem(bot, "CHAT_ID", "42")
+    monkeypatch.setitem(bot, "LINGUE_MENU", {"", "it"})
+    monkeypatch.setitem(bot, "send_testo", lambda t: True)
+    monkeypatch.setitem(bot, "imposta_menu", lambda c, chat, lingue: menu.append((chat, lingue)))
+    messaggi = [dict(_msg(1, "/aiuto"), lingua="en"), dict(_msg(2, "/aiuto"), lingua="en"),
+                dict(_msg(3, "/aiuto"), lingua="it"), dict(_msg(4, "/aiuto", chat="999"), lingua="de")]
+    monkeypatch.setitem(bot, "leggi_messaggi", lambda offset: messaggi)
+    bot["ciclo_comandi"](None, ora=ORA)
+    assert menu == [("42", ("en",))]

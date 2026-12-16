@@ -70,7 +70,8 @@ class WebhookAttivo(Exception):
 
 
 def leggi_messaggi(offset=None, attesa: int = 25) -> list:
-    """Messaggi nuovi ricevuti dal bot: [{update_id, chat_id, testo, data}] (data = secondi UNIX).
+    """Messaggi nuovi ricevuti dal bot: [{update_id, chat_id, testo, data, lingua}] (data = secondi
+    UNIX, lingua = lingua dell'app di chi scrive, due lettere o "").
     La richiesta resta aperta fino a `attesa` secondi se non arriva nulla (long polling).
     Con offset = ultimo update_id + 1 Telegram considera letti i messaggi precedenti."""
     if not TOKEN:
@@ -94,25 +95,53 @@ def leggi_messaggi(offset=None, attesa: int = 25) -> list:
         m = u.get("message") or {}
         messaggi.append({"update_id": u.get("update_id", 0),
                          "chat_id": str((m.get("chat") or {}).get("id", "")),
-                         "testo": m.get("text") or "", "data": m.get("date", 0)})
+                         "testo": m.get("text") or "", "data": m.get("date", 0),
+                         "lingua": lingua_breve((m.get("from") or {}).get("language_code"))})
     return messaggi
 
 
-def imposta_menu(comandi) -> bool:
-    """Elenco dei comandi nel menu "/" di Telegram (setMyCommands). comandi: [(nome, descrizione)]."""
-    if not TOKEN:
-        return False
+def _chiama(metodo: str, dati: dict) -> bool:
+    """Una chiamata all'API di Telegram; True se riuscita. Nei log mai l'URL (contiene il token)."""
     try:
-        r = requests.post(f"https://api.telegram.org/bot{TOKEN}/setMyCommands",
-                          json={"commands": [{"command": c, "description": d} for c, d in comandi]},
-                          timeout=10)
+        r = requests.post(f"https://api.telegram.org/bot{TOKEN}/{metodo}", json=dati, timeout=10)
         if r.status_code != 200:
-            logger.error(f"Telegram setMyCommands HTTP {r.status_code}: {r.text[:200]}")
+            logger.error(f"Telegram {metodo} HTTP {r.status_code}: {r.text[:200]}")
             return False
         return True
     except requests.RequestException as e:
-        logger.error(f"Telegram setMyCommands: {type(e).__name__}")
+        logger.error(f"Telegram {metodo}: {type(e).__name__}")
         return False
+
+
+def lingua_breve(codice) -> str:
+    """'it', 'pt-br' → 'it', 'pt': Telegram accetta per il menu solo codici di due lettere."""
+    codice = (codice or "").strip().lower()[:2]
+    return codice if len(codice) == 2 and codice.isalpha() else ""
+
+
+def imposta_menu(comandi, chat_id=None, lingue=("", "it")) -> bool:
+    """Elenco dei comandi nel menu "/" di Telegram (setMyCommands). comandi: [(nome, descrizione)].
+    Telegram mostra in chat l'elenco più specifico che trova (la chat prima delle chat private,
+    prima dell'elenco generale; una lingua prima di "nessuna lingua"): per non lasciare in vista
+    un vecchio elenco impostato altrove, scrive lo stesso elenco in ognuno di questi posti, per
+    ogni lingua di `lingue` ("" = tutte), e rimette il pulsante del menu della chat sui comandi.
+    True se l'elenco generale è stato impostato; gli altri errori finiscono solo nei log."""
+    if not TOKEN:
+        return False
+    elenco = [{"command": c, "description": d} for c, d in comandi]
+    ambiti = [{"type": "default"}, {"type": "all_private_chats"}]
+    if chat_id:
+        ambiti.append({"type": "chat", "chat_id": chat_id})
+    riuscite = []
+    for ambito in ambiti:
+        for lingua in lingue:
+            dati = {"commands": elenco, "scope": ambito}
+            if lingua:
+                dati["language_code"] = lingua
+            riuscite.append((ambito["type"], lingua, _chiama("setMyCommands", dati)))
+    if chat_id:
+        _chiama("setChatMenuButton", {"chat_id": chat_id, "menu_button": {"type": "commands"}})
+    return any(ok for tipo, lingua, ok in riuscite if tipo == "default")
 
 
 def _num(x: float) -> str:
