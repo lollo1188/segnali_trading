@@ -544,6 +544,9 @@ def gestori_comandi():
     }
 
 
+LINGUE_MENU = {"", "it"}      # lingue in cui il menu "/" è già stato impostato (vedi imposta_menu)
+
+
 def ciclo_comandi(offset=None, ora=None):
     """Un giro di ascolto: legge i messaggi nuovi e risponde a quelli della tua chat.
     Ritorna l'offset per il giro dopo. Conflitto e WebhookAttivo li gestisce ascolta_comandi."""
@@ -554,6 +557,10 @@ def ciclo_comandi(offset=None, ora=None):
         adesso = ora or datetime.now(ROME_TZ)
         if adesso - datetime.fromtimestamp(m["data"], ROME_TZ) > MAX_ETA_COMANDO:
             continue                                     # comando vecchio (bot spento in quel momento)
+        lingua = m.get("lingua", "")
+        if lingua and lingua not in LINGUE_MENU:            # menu anche nella lingua della tua app
+            LINGUE_MENU.add(lingua)
+            imposta_menu(comandi.COMANDI, CHAT_ID, lingue=(lingua,))
         risposta = comandi.rispondi(m["testo"], gestori_comandi(), logger)
         if risposta:
             send_testo(risposta)
@@ -563,7 +570,7 @@ def ciclo_comandi(offset=None, ora=None):
 
 def ascolta_comandi(pausa=time_module.sleep):
     """Thread dei comandi: non si ferma mai per un errore (lo scrive nei log e riprova)."""
-    if not imposta_menu(comandi.COMANDI):
+    if not imposta_menu(comandi.COMANDI, str(CHAT_ID).strip() or None):
         logger.warning("[comandi] Menu dei comandi non impostato (i comandi funzionano lo stesso)")
     offset = None
     while True:
