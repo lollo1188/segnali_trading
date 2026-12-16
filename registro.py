@@ -27,7 +27,7 @@ slittamento medio al momento dell'invio e ritardo medio rispetto alla chiusura d
 import logging
 import os
 import threading
-from datetime import datetime, time, timedelta
+from datetime import datetime, timedelta
 from typing import Callable, List, Optional
 
 import pandas as pd
@@ -35,6 +35,7 @@ import pytz
 
 import stato
 from esiti import esito_candela, esegui_limite, costo_in_r
+from news_filter import chiusura_intraday_et
 from strategie_config import STRATEGIE, FINANZIAMENTO_ANNUO, SPREAD, R_ATTESO, CHIUSURA_INTRADAY_ORO
 
 logger = logging.getLogger(__name__)
@@ -83,13 +84,7 @@ def _scadenza(name: str, fine: datetime) -> datetime:
     tipo = STRATEGIE[name].chiusura if name in STRATEGIE else "swing"
     if tipo == "usa":
         d = fine.astimezone(ET_TZ).date()
-        try:
-            from news_filter import MEZZE_SEDUTE_USA
-            chiusura = MEZZE_SEDUTE_USA.get(d)
-        except Exception:
-            chiusura = None
-        fine_et = (datetime.combine(d, chiusura) - timedelta(minutes=15)).time() if chiusura else time(15, 45)
-        return ET_TZ.localize(datetime.combine(d, fine_et)).astimezone(ROME_TZ)
+        return ET_TZ.localize(datetime.combine(d, chiusura_intraday_et(d))).astimezone(ROME_TZ)
     if tipo == "oro":
         d = fine.astimezone(ROME_TZ).date()
         return ROME_TZ.localize(datetime.combine(d, CHIUSURA_INTRADAY_ORO))

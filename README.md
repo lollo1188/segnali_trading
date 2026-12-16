@@ -201,12 +201,12 @@ Railway riavvia il bot da solo quando cambi una variabile.
 
 | File | Contenuto |
 |---|---|
-| `strategie_config.py` | **catalogo delle strategie**: strumento, nomi, gruppo, costi, regola di chiusura teorica, pausa tra segnali; costi Revolut; orari dell'oro (finestre VWAP e London, chiusura delle 21:45) |
+| `strategie_config.py` | **catalogo delle strategie**: strumento, nomi, gruppo, costi, regola di chiusura teorica, pausa tra segnali; costi Revolut; orari dell'oro (finestre VWAP e London, chiusura delle 21:45) e delle strategie USA in ora di New York (inizio degli ORB, finestra del Kumo Nasdaq, chiusura delle 15:45) |
 | `strategies.py` | indicatori, regole e funzioni dei segnali (le regole sono le stesse usate dal backtest) |
 | `esiti.py` | esito teorico di un segnale (stop/target, ordine limite, costo in R): comune a registro e backtest |
 | `main.py` | job e orari dei controlli, invio, applica la pausa tra segnali del catalogo; `main()` avvia il bot |
 | `avvisi.py` | avvisi su Telegram: dati Yahoo assenti o fermi, ritardo dei dati, calendario in scadenza, date degli utili |
-| `notifier.py` · `news_filter.py` | messaggi Telegram e lettura dei comandi · calendario notizie e orari di mercato |
+| `notifier.py` · `news_filter.py` | messaggi Telegram e lettura dei comandi · calendario notizie e orari di mercato (anche la chiusura anticipata delle intraday nelle mezze sedute) |
 | `grafico.py` | immagine allegata ai segnali di entrata (matplotlib, caricato solo al primo segnale) |
 | `comandi.py` | risposte ai comandi in chat (`/stato`, `/posizioni`, `/resoconto`, `/agenda`, `/aiuto`) |
 | `registro.py` · `stato.py` · `ritardi.py` · `buongiorno.py` | esiti teorici · memoria su file · ritardo dei dati · messaggio delle 07:50 |

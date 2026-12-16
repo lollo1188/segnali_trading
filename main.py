@@ -67,7 +67,8 @@ import comandi
 from grafico import disegna_segnale
 from news_filter import is_news_window, prossimo_sblocco, motivo_blocco, agenda_del_giorno
 from avvisi import Avvisi
-from strategie_config import STRATEGIE, OMBRA_PREDEFINITE, NOME_STRUMENTO, giornaliere, FINESTRA_LONDON
+from strategie_config import (STRATEGIE, OMBRA_PREDEFINITE, NOME_STRUMENTO, giornaliere, FINESTRA_LONDON,
+                              INIZIO_ORB_SP500_ET, INIZIO_ORB_AZIONI_ET, FINESTRA_KUMO_NASDAQ_ET)
 
 # Facoltativi: senza, il bot manda comunque i segnali (memoria, registro, ritardi, buongiorno).
 try:
@@ -338,13 +339,13 @@ def job_london_sweep():
 # Strategie USA: finestre in ORA DI NEW YORK (seguono l'apertura di Wall Street
 # anche nelle settimane con ora legale USA/Europa sfasata).
 def job_orb_sp500():
-    if not in_orario_et(time(9, 45), chiusura_intraday_et()): return   # 15:45–21:45 italiane (mezze sedute: fino alle 18:45)
+    if not in_orario_et(INIZIO_ORB_SP500_ET, chiusura_intraday_et()): return   # 15:45–21:45 italiane (mezze sedute: fino alle 18:45)
     logger.info("▶ ORB S&P500")
     run_check("orb_sp500", check_orb_sp500)
 
 
 def _job_orb_azione(name, label, fn):
-    if not in_orario_et(time(10, 0), ultimi_ingressi_azioni_et()): return   # 16:00–20:30 italiane
+    if not in_orario_et(INIZIO_ORB_AZIONI_ET, ultimi_ingressi_azioni_et()): return   # 16:00–20:30 italiane
     logger.info(f"▶ ORB {label}")
     run_check(name, fn)
 
@@ -425,7 +426,7 @@ def job_kumo_gold_4h():
 def job_kumo_nasdaq():
     # Gira ai :32 (le candele orarie del Nasdaq si chiudono alle :30 di New York).
     # Fino alle 15:35 ET così valuta anche la candela 14:30–15:30.
-    if not in_orario_et(time(9, 30), time(15, 35)): return      # 15:30–21:35 italiane
+    if not in_orario_et(*FINESTRA_KUMO_NASDAQ_ET): return      # 15:30–21:35 italiane
     logger.info("▶ Kumo Rider Nasdaq 1H")
     run_check("kumo_nasdaq", check_kumo_nasdaq_1h)
 

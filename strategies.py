@@ -38,27 +38,17 @@ ET_TZ = pytz.timezone("America/New_York")
 
 from strategie_config import (  # noqa: E402,F401  (simboli usati anche da main.py)
     TICKER_GOLD, TICKER_SP500, TICKER_NASDAQ, TICKER_ANT, TICKER_CAT, TICKER_AVGO,
-    FINESTRA_VWAP_ORO, RANGE_ASIATICO, FINESTRA_LONDON)
+    FINESTRA_VWAP_ORO, RANGE_ASIATICO, FINESTRA_LONDON,
+    APERTURA_USA_ET, ULTIMI_INGRESSI_AZIONI_ET,
+    INIZIO_ORB_SP500_ET, INIZIO_ORB_AZIONI_ET, CANDELE_KUMO_NASDAQ_ET)
+from news_filter import chiusura_intraday_et as _chiusura_del_giorno  # noqa: E402
 
 
-# ── Orari di New York ─────────────────────────────────────────────────────────
-APERTURA_USA_ET = time(9, 30)      # prima candela 15 min = opening range
-CHIUSURA_INTRADAY_ET = time(15, 45)  # chiudi le intraday USA 15 min prima della chiusura
-ULTIMI_INGRESSI_AZIONI_ET = time(14, 30)
-
-
+# ── Orari di New York (costanti in strategie_config.py) ───────────────────────
 def chiusura_intraday_et(giorno=None) -> time:
-    """Ora (New York) entro cui chiudere le intraday USA: 15 minuti prima della chiusura
-    della borsa. Nelle mezze sedute (MEZZE_SEDUTE_USA del calendario, es. 13:00) è 12:45."""
-    d = giorno or adesso_et().date()
-    try:
-        from news_filter import MEZZE_SEDUTE_USA
-        chiusura = MEZZE_SEDUTE_USA.get(d)
-    except Exception:
-        chiusura = None
-    if chiusura is None:
-        return CHIUSURA_INTRADAY_ET
-    return (datetime.combine(d, chiusura) - timedelta(minutes=15)).time()
+    """Ora (New York) entro cui chiudere le intraday USA (default: oggi): 15:45, 12:45
+    nelle mezze sedute. Calcolo in news_filter.chiusura_intraday_et."""
+    return _chiusura_del_giorno(giorno or adesso_et().date())
 
 
 def ultimi_ingressi_azioni_et(giorno=None) -> time:
@@ -513,7 +503,7 @@ def _check_orb(ticker: str, nome: str, asset: str, *, inizio: time, fine, or_max
 
 def check_orb_sp500() -> Optional[dict]:
     return _check_orb(TICKER_SP500, "ORB S&P500", "S&P 500",
-                      inizio=time(9, 45), fine=chiusura_intraday_et, or_max_atr=2.5)
+                      inizio=INIZIO_ORB_SP500_ET, fine=chiusura_intraday_et, or_max_atr=2.5)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -615,7 +605,7 @@ def check_kumo_nasdaq_1h() -> Optional[dict]:
     return _check_kumo(get_data(TICKER_NASDAQ, period="2y", interval="1h"), minuti=60,
                        nome="KUMO RIDER NASDAQ 1H", simbolo_long="🔵",
                        campi={"asset": "Nasdaq 100", "timeframe": "1H (swing)"},
-                       orario=lambda ts: in_orario_et(APERTURA_USA_ET, time(15, 0), ts))
+                       orario=lambda ts: in_orario_et(*CANDELE_KUMO_NASDAQ_ET, ts))
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -643,7 +633,7 @@ AVGO_ABILITA_SHORT = os.environ.get("AVGO_ABILITA_SHORT", "1") == "1"
 
 def _check_orb_azione(ticker: str, nome: str, asset: str, short_ok: bool,
                       max_risk_pct: float, nota_extra: str) -> Optional[dict]:
-    return _check_orb(ticker, nome, asset, inizio=time(10, 0), fine=ultimi_ingressi_azioni_et,
+    return _check_orb(ticker, nome, asset, inizio=INIZIO_ORB_AZIONI_ET, fine=ultimi_ingressi_azioni_et,
                       or_max_atr=3.0, short_ok=short_ok, max_risk_pct=max_risk_pct,
                       solo_dati_freschi=True, nota_extra=nota_extra)
 

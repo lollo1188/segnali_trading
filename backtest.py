@@ -34,8 +34,10 @@ from strategies import (indicatori_kumo, regola_kumo, regola_orb, vwap_giornalie
 # Gli stessi indicatori del bot: se ne cambia uno, bot e backtest restano allineati.
 from strategies import ROME_TZ, ET_TZ, ema, rsi, resample_4h, atr as atr_calc  # noqa: F401
 from strategie_config import (SPREAD, COSTI, FINANZIAMENTO_ANNUO, STRATEGIE, CHIUSURA_INTRADAY_ORO,
-                              FINESTRA_VWAP_ORO, RANGE_ASIATICO)
+                              FINESTRA_VWAP_ORO, RANGE_ASIATICO, INIZIO_ORB_SP500_ET, INIZIO_ORB_AZIONI_ET,
+                              ULTIMI_INGRESSI_AZIONI_ET, CANDELE_KUMO_NASDAQ_ET, APERTURA_USA_ET)
 from esiti import esito_candela, esegui_limite, costo_in_r   # stesse regole del registro
+from news_filter import chiusura_intraday_et                 # 15:45 ET, 12:45 nelle mezze sedute
 
 # Spread andata+ritorno in % del VALORE della posizione (fonti in strategie_config.py)
 COSTS = {"SP500": SPREAD["indici"], "GOLD": SPREAD["oro"], "NASDAQ": SPREAD["indici"],
@@ -182,12 +184,7 @@ def _finestra_orb(giorno, primo_controllo, ultimo_controllo=None):
     minuti prima): si valutano le candele il cui controllo cade nella sua finestra oraria.
     ORB S&P500: candele 09:30–15:15 ET (12:15 nelle mezze sedute); quella delle 09:30 è
     l'opening range e non può dare segnale."""
-    try:
-        from news_filter import MEZZE_SEDUTE_USA
-        mezza = MEZZE_SEDUTE_USA.get(giorno)
-    except Exception:
-        mezza = None
-    chiusura = (pd.Timestamp.combine(giorno, mezza) - pd.Timedelta(minutes=15)).time() if mezza else time(15, 45)
+    chiusura = chiusura_intraday_et(giorno)
     limite = ultimo_controllo(giorno, chiusura) if ultimo_controllo else chiusura
     prima = (pd.Timestamp.combine(giorno, primo_controllo) - pd.Timedelta(minutes=17)).time()
     ultima = (pd.Timestamp.combine(giorno, limite) - pd.Timedelta(minutes=17)).floor("15min").time()
@@ -197,7 +194,7 @@ def _finestra_orb(giorno, primo_controllo, ultimo_controllo=None):
 def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52, rsi_short=48,
                        ticker="^GSPC", costo=None, dividi=False, volume_da=None,
                        or_mult=2.5, max_risk_pct=None, permetti_short=True,
-                       primo_controllo=time(9, 45), ultimo_controllo=None, simbolo="🟢",
+                       primo_controllo=INIZIO_ORB_SP500_ET, ultimo_controllo=None, simbolo="🟢",
                        gestione="semplice", pausa_ore=STRATEGIE["orb_sp500"].pausa_ore):
     """ORB S&P500 con le stesse regole e gli stessi orari del bot (strategies.check_orb_sp500):
      - opening range = candela delle 09:30 di New York (non 15:30 italiane: corretto nelle
@@ -232,7 +229,7 @@ def backtest_orb_sp500(label="ORB BASE", atr_buf=0.1, vol_mult=None, rsi_long=52
     for d in pd.unique(idx_et.date):
         day = df[idx_et.date == d]
         t_et = day.index.tz_convert(ET_TZ).time
-        or_bar = day[t_et == time(9, 30)]
+        or_bar = day[t_et == APERTURA_USA_ET]
         if len(or_bar) == 0:
             continue
         or_high, or_low = or_bar["High"].iloc[0], or_bar["Low"].iloc[0]
@@ -391,10 +388,9 @@ def print_results(results):
 # strategies._check_orb_azione: OR fino a 3 × ATR, stop massimo in % del prezzo,
 # controlli 10:00–14:30 ET (candele 09:45–14:00), spread azioni.
 def backtest_orb_azione(ticker, label, max_risk_pct=0.05, permetti_short=True, gestione="semplice"):
-    from strategies import ULTIMI_INGRESSI_AZIONI_ET
     return backtest_orb_sp500(
         label, ticker=ticker, costo=COSTS["AZIONI"], or_mult=3.0, max_risk_pct=max_risk_pct,
-        permetti_short=permetti_short, primo_controllo=time(10, 0), simbolo="🏭", gestione=gestione,
+        permetti_short=permetti_short, primo_controllo=INIZIO_ORB_AZIONI_ET, simbolo="🏭", gestione=gestione,
         pausa_ore=STRATEGIE.get(f"orb_{ticker.lower()}", STRATEGIE["orb_cat"]).pausa_ore,
         ultimo_controllo=lambda d, chiusura: min(ULTIMI_INGRESSI_AZIONI_ET, chiusura))
 
@@ -746,7 +742,7 @@ def backtest_kumo_nasdaq_1h():
         # Il bot controlla alle :32 di ogni ora fino alle 15:35 di New York, subito dopo la
         # chiusura delle candele orarie (:30): valuta le candele con inizio 09:30–14:30.
         t = ts.tz_convert(ET_TZ).time()
-        return time(9, 30) <= t <= time(15, 0)
+        return CANDELE_KUMO_NASDAQ_ET[0] <= t <= CANDELE_KUMO_NASDAQ_ET[1]
     # uscita forzata dopo 70 candele 1H (~10 sedute)
     signals = _segnali_kumo(df, filtro_orario=orario, pausa_ore=STRATEGIE["kumo_nasdaq"].pausa_ore, max_candele=70)
     if not signals:
@@ -847,14 +843,15 @@ def _segnali_di(fn):
 
 MODI_LIMITE = [("mercato", "apertura"), ("limite 15m", ("limite", 3)), ("limite 30m", ("limite", 6)),
                ("limite 1h", ("limite", 12)), ("limite sessione", ("limite", None))]
-# nome, backtest, ticker, costo, minuti di attesa, fine sessione (ora italiana o ET)
+# nome, backtest, ticker, costo, minuti di attesa, (fuso, fine sessione del giorno: funzione della data)
+# ORB: 15:45 ET, 12:45 nelle mezze sedute (come il bot); VWAP oro: 21:45 italiane.
 STRATEGIE_LIMITE = {
-    "ORB S&P500": (backtest_orb_sp500, "^GSPC", COSTS["SP500"], 5, ("et", time(15, 45))),
+    "ORB S&P500": (backtest_orb_sp500, "^GSPC", COSTS["SP500"], 5, ("et", chiusura_intraday_et)),
     "ORB CAT": (lambda: backtest_orb_azione("CAT", "ORB CAT", max_risk_pct=0.03), "CAT", COSTS["AZIONI"], 5,
-                ("et", time(15, 45))),
+                ("et", chiusura_intraday_et)),
     "ORB AVGO": (lambda: backtest_orb_azione("AVGO", "ORB AVGO", max_risk_pct=0.04), "AVGO", COSTS["AZIONI"], 5,
-                 ("et", time(15, 45))),
-    "VWAP ORO": (backtest_vwap_reversal_oro, "GC=F", COSTS["GOLD"], 15, ("it", CHIUSURA_INTRADAY_ORO)),
+                 ("et", chiusura_intraday_et)),
+    "VWAP ORO": (backtest_vwap_reversal_oro, "GC=F", COSTS["GOLD"], 15, ("it", lambda giorno: CHIUSURA_INTRADAY_ORO)),
 }
 
 
@@ -873,7 +870,7 @@ def _r_ingressi(nome, modi):
     base = []        # (d, entry, sl, tp, candele da quando si può inserire l'ordine, dalla chiusura)
     for ts, d, entry, sl, tp in segnali:
         chiusa = ts.tz_convert(tz) + pd.Timedelta(minutes=15)
-        sessione = m5[(m5.index.date == chiusa.date()) & (m5.index.time < fine)]
+        sessione = m5[(m5.index.date == chiusa.date()) & (m5.index.time < fine(chiusa.date()))]
         dopo = sessione[sessione.index >= chiusa + pd.Timedelta(minutes=attesa)]
         if len(dopo):
             base.append((d, entry, sl, tp, dopo, sessione[sessione.index >= chiusa]))

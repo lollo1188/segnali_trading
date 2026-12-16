@@ -19,7 +19,8 @@ import warnings; warnings.filterwarnings("ignore")
 from datetime import datetime, time, timedelta
 import pandas as pd, yfinance as yf
 import strategies as st, backtest as bt
-from strategie_config import STRATEGIE, FINESTRA_LONDON
+from strategie_config import (STRATEGIE, FINESTRA_LONDON, INIZIO_ORB_SP500_ET, INIZIO_ORB_AZIONI_ET,
+                              FINESTRA_KUMO_NASDAQ_ET as KUMO_NDX)
 
 
 def pausa(chiave):
@@ -155,14 +156,15 @@ print(f"   ({T.time()-t0:.0f}s)")
 # 4) Kumo Nasdaq 1H: ai :32 di ogni ora, finestra 09:30–15:35 di New York (come main.py)
 n1h = dati("^NDX", "2y", "1h")
 live = replay("kumo_ndx", st.check_kumo_nasdaq_1h, n1h, orari_ogni(n1h, 60, 32), pausa("kumo_nasdaq"),
-              finestra_job=lambda n: time(9, 30) <= n.astimezone(ET).time() <= time(15, 35))
+              finestra_job=lambda n: KUMO_NDX[0] <= n.astimezone(ET).time() <= KUMO_NDX[1])
 confronta("KUMO RIDER NASDAQ 1H", live, backtest_segnali(bt.backtest_kumo_nasdaq_1h, "^NDX", "2y", "1h"))
 print(f"   ({T.time()-t0:.0f}s)")
 
 # 5) ORB S&P500: ai :02, :17, :32, :47 tra 09:45 e 15:45 di New York, dati "5d"
 s15 = dati("^GSPC", "60d", "15m")
 live = replay("orb_sp500", st.check_orb_sp500, s15, orari_ogni(s15, 15, 2), pausa("orb_sp500"),
-              finestra_job=lambda n: time(9, 45) <= n.astimezone(ET).time() <= time(15, 45),
+              finestra_job=lambda n: INIZIO_ORB_SP500_ET <= n.astimezone(ET).time() <= st.chiusura_intraday_et(
+                  n.astimezone(ET).date()),
               max_righe=140)
 confronta("ORB S&P500", live, backtest_segnali(bt.backtest_orb_sp500, "^GSPC", "60d", "15m"),
           dal=s15.index[60])          # dal 3° giorno di dati
@@ -174,7 +176,7 @@ for chiave, ticker, fn, rischio, short in (
         ("orb_avgo", "AVGO", st.check_orb_avgo, 0.04, st.AVGO_ABILITA_SHORT)):
     a15 = dati(ticker, "60d", "15m")
     live = replay(chiave, fn, a15, orari_ogni(a15, 15, 2), pausa(chiave),
-                  finestra_job=lambda n: time(10, 0) <= n.astimezone(ET).time() <= st.ultimi_ingressi_azioni_et(
+                  finestra_job=lambda n: INIZIO_ORB_AZIONI_ET <= n.astimezone(ET).time() <= st.ultimi_ingressi_azioni_et(
                       n.astimezone(ET).date()),
                   max_righe=140)
     confronta(f"ORB {ticker}", live, backtest_segnali(

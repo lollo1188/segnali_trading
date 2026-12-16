@@ -143,3 +143,51 @@ def test_orari_oro():
     from datetime import datetime
     fine = registro.ROME_TZ.localize(datetime(2026, 12, 14, 10, 0))
     assert registro._scadenza("vwap_gold", fine).time() == cfg.CHIUSURA_INTRADAY_ORO
+
+
+def test_orari_usa():
+    """Orari delle strategie USA (ora di New York), condivisi da bot, backtest e verifica."""
+    from datetime import time
+    assert cfg.APERTURA_USA_ET == time(9, 30)
+    assert cfg.CHIUSURA_INTRADAY_ET == time(15, 45)
+    assert cfg.ULTIMI_INGRESSI_AZIONI_ET == time(14, 30)
+    assert cfg.INIZIO_ORB_SP500_ET == time(9, 45)
+    assert cfg.INIZIO_ORB_AZIONI_ET == time(10, 0)
+    assert cfg.FINESTRA_KUMO_NASDAQ_ET == (time(9, 30), time(15, 35))
+    assert cfg.CANDELE_KUMO_NASDAQ_ET == (time(9, 30), time(15, 0))
+
+
+def test_chiusura_intraday_unica():
+    """Una sola regola per la chiusura delle intraday USA: bot, backtest e registro."""
+    from datetime import date, datetime, time
+    import news_filter as nf
+    import strategies as st
+    import backtest
+    import registro
+    for giorno in nf.MEZZE_SEDUTE_USA:                 # mezze sedute: chiusura 13:00 → 12:45
+        assert nf.chiusura_intraday_et(giorno) == time(12, 45)
+    assert nf.chiusura_intraday_et(date(2026, 12, 23)) == cfg.CHIUSURA_INTRADAY_ET
+    vigilia = date(2026, 12, 24)
+    assert st.chiusura_intraday_et(vigilia) == time(12, 45)
+    assert backtest._finestra_orb(vigilia, cfg.INIZIO_ORB_SP500_ET)[0] == time(12, 45)
+    inizio = registro.ET_TZ.localize(datetime(2026, 12, 24, 10, 0))
+    assert registro._scadenza("orb_sp500", inizio).strftime("%H:%M") == "18:45"   # ora italiana
+    inizio = registro.ET_TZ.localize(datetime(2026, 12, 23, 10, 0))
+    assert registro._scadenza("orb_sp500", inizio).strftime("%H:%M") == "21:45"
+
+
+def test_ordine_limite_rispetta_le_mezze_sedute(monkeypatch):
+    """Analisi `backtest.py limite`: nelle mezze sedute la sessione dell'ORB finisce alle 12:45 ET."""
+    import pandas as pd
+    import backtest
+    et = "America/New_York"
+    # segnale LONG sulla candela 12:00–12:15 ET della vigilia di Natale (mezza seduta)
+    ts = pd.Timestamp("2026-12-24 12:00", tz=et)
+    monkeypatch.setattr(backtest, "_segnali_di", lambda fn: [(ts, 1, 100.0, 99.0, 102.5)])
+    indice = pd.date_range("2026-12-24 12:15", "2026-12-24 15:55", freq="5min", tz=et)
+    m5 = pd.DataFrame({"Open": 100.0, "High": 100.2, "Low": 99.8, "Close": 100.0}, index=indice)
+    m5.loc[m5.index >= pd.Timestamp("2026-12-24 13:30", tz=et), "High"] = 103.0   # target dopo le 12:45
+    monkeypatch.setattr(backtest, "get_data", lambda *a, **k: m5.copy())
+    rr, n = backtest._r_ingressi("ORB S&P500", [("prezzo segnale", None)])["prezzo segnale"]
+    assert n == 1 and len(rr) == 1
+    assert abs(rr[0]) < 0.1          # chiusa a pareggio alle 12:45, il target delle 13:30 non conta
