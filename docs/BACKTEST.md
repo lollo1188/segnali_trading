@@ -18,7 +18,7 @@ python3 backtest_sperimentale.py      # 4 strategie storiche, non nel bot (Surfi
 python3 backtest_sperimentale.py orb  # varianti ORB non nel bot (Liquidity Grab, Initial Balance, Gap Fill, Regime)
 ```
 
-Il backtest usa gli stessi indicatori e le stesse regole d'ingresso del bot (`strategies.py`), le stesse regole d'uscita del registro (`esiti.py`) e gli stessi costi, orari dell'oro e pause tra segnali (`strategie_config.py`).
+Il backtest usa gli stessi indicatori e le stesse regole d'ingresso del bot (`strategies.py`), le stesse regole d'uscita del registro (`esiti.py`) e gli stessi costi, orari (oro e strategie USA) e pause tra segnali (`strategie_config.py`), con la stessa chiusura anticipata nelle mezze sedute (`news_filter.py`).
 
 **Profit Factor (PF)** = profitti netti / perdite nette su tutti i trade, costi inclusi, compresi quelli chiusi a fine sessione senza toccare stop né target (colonna `Open`). Con meno di circa 100 trade il PF non è affidabile.
 
@@ -146,7 +146,7 @@ Per l'ORB la differenza è rumore: 38 trade su 60 si chiudono a fine giornata se
 
 ## Ordine limite o a mercato?
 
-Su Revolut take profit e stop loss si impostano solo dopo l'esecuzione dell'ordine. `python3 backtest.py limite` prende i segnali del backtest e simula cosa succede dopo con candele da 5 minuti, da quando puoi davvero inserire l'ordine: 5 minuti dopo la chiusura della candela per l'ORB, 15 minuti per l'oro (i dati dell'oro arrivano con circa 10 minuti di ritardo). Al 11/12/2026, in R a segnale, spread incluso:
+Su Revolut take profit e stop loss si impostano solo dopo l'esecuzione dell'ordine. `python3 backtest.py limite` prende i segnali del backtest e simula cosa succede dopo con candele da 5 minuti, da quando puoi davvero inserire l'ordine: 5 minuti dopo la chiusura della candela per l'ORB, 15 minuti per l'oro (i dati dell'oro arrivano con circa 10 minuti di ritardo). La sessione finisce alle 15:45 ET per l'ORB (12:45 nelle mezze sedute, come il bot, dal 16/12/2026) e alle 21:45 italiane per l'oro. Al 11/12/2026, in R a segnale, spread incluso:
 
 | Strategia | Prezzo del segnale (teorico) | A mercato | Limite 15 min | Limite 1 ora | Limite fino a chiusura | Segnali |
 |---|---|---|---|---|---|---|
@@ -171,7 +171,7 @@ Su Revolut take profit e stop loss si impostano solo dopo l'esecuzione dell'ordi
   - opening range alle 09:30 di New York;
   - candele valutate 09:45–15:15 ET;
   - al massimo un LONG e uno SHORT al giorno;
-  - chiusura alle 15:45 ET.
+  - chiusura alle 15:45 ET (12:45 nelle mezze sedute).
 - **ORB azioni** (`backtest.py azioni`) usa lo stesso codice dell'ORB BASE con i parametri del bot per le azioni:
   - OR fino a 3 × ATR;
   - stop massimo 3% (CAT) e 4% (AVGO);

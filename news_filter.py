@@ -25,6 +25,8 @@ from datetime import datetime, date, time, timedelta
 from typing import Optional, List, Tuple
 import pytz
 
+from strategie_config import CHIUSURA_INTRADAY_ET
+
 ROME_TZ = pytz.timezone("Europe/Rome")
 ET_TZ = pytz.timezone("America/New_York")
 
@@ -112,6 +114,15 @@ MEZZE_SEDUTE_USA = {
     date(2026, 12, 24): time(13, 0),   # vigilia di Natale
     date(2027, 11, 26): time(13, 0),   # giorno dopo Thanksgiving (unica mezza seduta 2027)
 }
+
+def chiusura_intraday_et(giorno: date) -> time:
+    """Ora (New York) entro cui chiudere le intraday USA il giorno `giorno`: 15 minuti prima
+    della chiusura della borsa, cioè 15:45, o 12:45 nelle mezze sedute (chiusura alle 13:00)."""
+    mezza = MEZZE_SEDUTE_USA.get(giorno)
+    if mezza is None:
+        return CHIUSURA_INTRADAY_ET
+    return (datetime.combine(giorno, mezza) - timedelta(minutes=15)).time()
+
 
 # Giorni in cui il mercato dell'oro è sostanzialmente chiuso. APPROSSIMAZIONE: verifica
 # gli orari del tuo CFD su Revolut.
