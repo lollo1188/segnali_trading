@@ -69,8 +69,8 @@ R:R 1:2.5 · chiudi entro le 21:45
 Rischio max 1,5% · prezzi Yahoo: confronta con Revolut · 23/11 16:32
 ```
 
-- Nell'app i numeri compaiono **in evidenza** (carattere monospazio colorato): un tocco li copia. Per stop e target viene **prima la distanza** dall'ingresso, poi il livello.
-- **Tutti i prezzi sono di Yahoo Finance**, non di Revolut. Su Revolut usa le **distanze** (−125.30, +313.25) applicate al tuo prezzo d'ingresso.
+- Nell'app i numeri compaiono **in evidenza** (carattere monospazio colorato): un tocco li copia. Per stop e target viene **prima la distanza** dall'ingresso, poi la stessa distanza **in percentuale** e infine il livello.
+- **Tutti i prezzi sono di Yahoo Finance**, non di Revolut. Su Revolut usa le **distanze** (−125.30, +313.25) applicate al tuo prezzo d'ingresso, oppure la **percentuale** (es. `(0.34%)`) con l'opzione **Distance** di stop e take profit: vale uguale da qualunque prezzo entri. Controlla che il "Price" mostrato da Revolut sia vicino al livello atteso.
   - Esempio: entri a 7280,00, quindi lo stop va a 7280,00 − 125,30 = 7154,70.
 - **Oro:** il bot legge il future COMEX (`GC=F`), mentre Revolut usa lo spot (XAU). I prezzi differiscono di decine di dollari, quindi i messaggi dell'oro mostrano **solo le distanze** dal tuo prezzo d'ingresso. Il prezzo Yahoo dell'oro è anche in ritardo di circa 10 minuti.
 - **VWAP Oro: ordine limite.** Invece della tabella dello slittamento il messaggio dice di mettere un **ordine limite** (es. "compra 3.50 sotto il prezzo che vedi ora su Revolut"), valido 1 ora: se non viene eseguito, annullalo. Revolut accetta stop e target solo a ordine eseguito, quindi impostali subito dopo con le distanze indicate. Se il prezzo è già pari o migliore dell'ingresso, il messaggio dice di entrare a mercato. Nel backtest l'entrata a mercato annulla il vantaggio di questa strategia ([docs/BACKTEST.md](docs/BACKTEST.md)).

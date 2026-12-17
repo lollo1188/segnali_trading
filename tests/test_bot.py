@@ -99,8 +99,8 @@ def test_messaggio_mostra_il_rischio(bot, monkeypatch):
     notifier.send_telegram(sig)
     assert "Già aperti" in testi[0]
     assert "🔴 <b>SHORT</b>" not in testi[0] and "🟢 <b>LONG</b> · <b>ORB S&amp;P500</b>" in testi[0]
-    assert "🛑 <b>STOP</b>  <code>-1.00</code> → <code>99.00</code>" in testi[0]
-    assert "✅ <b>TARGET</b>  <code>+2.50</code> → <code>102.50</code>" in testi[0]
+    assert "🛑 <b>STOP</b>  <code>-1.00</code> (1.00%) → <code>99.00</code>" in testi[0]
+    assert "✅ <b>TARGET</b>  <code>+2.50</code> (2.50%) → <code>102.50</code>" in testi[0]
 
 
 def test_messaggio_compatto(monkeypatch):
@@ -114,18 +114,19 @@ def test_messaggio_compatto(monkeypatch):
                             "note": "Breakout OR high 99.50 | Sopra VWAP | Chiudi entro 18:45"})
     t = testi[0]
     assert "▶️ <b>ENTRA</b>  <code>100.00</code>" in t and "TP1" not in t and "pareggio" not in t
-    assert "🛑 <b>STOP</b>  <code>-2.00</code> → <code>98.00</code>" in t
-    assert "✅ <b>TARGET</b>  <code>+5.00</code> → <code>105.00</code>" in t
+    assert "🛑 <b>STOP</b>  <code>-2.00</code> (2.00%) → <code>98.00</code>" in t
+    assert "✅ <b>TARGET</b>  <code>+5.00</code> (5.00%) → <code>105.00</code>" in t
     assert "R:R 1:2.5 · chiudi entro le 18:45" in t
     assert "📝 Breakout OR high 99.50 · Sopra VWAP\n" in t                 # chiusura non ripetuta
     assert "🔴 Ora <code>100.60</code>" in t and "30% del rischio contro di te" in t   # 0,60/2 = 30%: forte
-    assert "↪️ Entrando ora: stop <code>98.60</code>" in t
+    assert "↪️ Entrando ora: stop <code>98.60</code> (1.99%) · target <code>105.60</code> (4.97%)" in t
     notifier.send_telegram({"strategia": "🟡 VWAP REVERSAL ORO", "asset": "Oro (future COMEX GC)", "prezzi_future": True,
                             "timeframe": "15min", "direzione": "SHORT", "entry": "3650.00", "sl": "3661.60",
                             "tp": "3628.80", "rr": "~1.8:1", "prezzo_attuale": "3700.00", "note": ""})
     t = testi[1]
     assert "🔴 <b>SHORT</b>" in t and "usa le <b>distanze</b>" in t
-    assert "🛑 <b>STOP</b>  <code>+11.60</code> dall'ingresso" in t and "✅ <b>TARGET</b>  <code>-21.20</code>" in t
+    assert "🛑 <b>STOP</b>  <code>+11.60</code> (0.32%) dall'ingresso" in t
+    assert "✅ <b>TARGET</b>  <code>-21.20</code> (0.58%) dall'ingresso" in t
     assert "⛔ <b>NON ENTRARE</b>: prezzo ora <code>+50.00</code>" in t and "📝" not in t
     assert "3650.00" not in t and "3661.60" not in t and "3700.00" not in t   # nessun prezzo del future
     notifier.send_telegram({"strategia": "🟢 LONDON SWEEP ORO", "asset": "Oro (future COMEX GC)",
@@ -151,7 +152,7 @@ def test_vwap_oro_ordine_limite(monkeypatch):
     t = testi[-1]
     assert "📌 <b>Ordine LIMITE</b>" in t and "compra <code>3.50</code> sotto il prezzo che vedi ora" in t
     assert "valido fino alle <b>" in t and "annullalo" in t
-    assert "<b>stop</b> <code>-11.60</code> · <b>target</b> <code>+21.20</code>" in t
+    assert "<b>stop</b> <code>-11.60</code> (0.32%) · <b>target</b> <code>+21.20</code> (0.58%)" in t
     assert "Entrando ora" not in t and "slittamento" not in t
     notifier.send_telegram(_vwap("SHORT", "3650.00", "3661.60", "3628.80", "3655.00"))
     assert "entra a mercato" in testi[-1] and "Ordine LIMITE" not in testi[-1] and "3655" not in testi[-1]
@@ -466,3 +467,22 @@ def test_grafico_dopo_il_testo(bot, inviati, monkeypatch, tmp_path):
     ordine.clear()
     bot["run_check"]("orb_cat", _segnale_orb_cat, 8)
     assert ordine == ["testo"]
+
+
+def test_distanze_in_percentuale():
+    """Percentuale per l'opzione "Distance" di Revolut: col punto, 2 decimali, senza segno."""
+    import notifier
+    assert notifier._perc(-24, 7007) == " (0.34%)"
+    assert notifier._perc(60, 7007) == " (0.86%)"
+    assert notifier._perc(5, 0) == ""
+
+
+def test_ritracciamento_stop_in_percentuale(monkeypatch):
+    import notifier
+    from datetime import date
+    testi = []
+    monkeypatch.setattr(notifier, "_send", lambda t: testi.append(t) or True)
+    notifier.send_pullback({"nome": "S&amp;P 500", "tipo": "ENTRATA", "data": date(2027, 3, 15),
+                            "ingresso": date(2027, 3, 16), "rsi2": 5.0, "close": 7000.0, "sma200": 6500.0,
+                            "sma5": 7050.0, "stop_dist": 210.0})
+    assert "<code>-210.00</code> (3.00%) dal prezzo d'ingresso" in testi[0]
