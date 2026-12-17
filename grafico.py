@@ -2,7 +2,8 @@
 
 A sinistra le ultime candele fino a quella del segnale, con la zona rossa del rischio e
 quella verde del target; a destra le distanze dall'ingresso scritte grandi, all'altezza
-dei livelli; in fondo, in evidenza, come usare i prezzi su Revolut.
+dei livelli, sotto la stessa distanza in % (opzione "Distance" di Revolut) e il livello;
+in fondo, in evidenza, come usare i prezzi su Revolut.
 
 matplotlib si carica solo al primo disegno (il bot senza segnali non usa memoria in più).
 Il messaggio di testo parte sempre prima: se il disegno fallisce, il segnale è già arrivato.
@@ -17,8 +18,8 @@ SFONDO, TESTO, TENUE = "#17212b", "#e6edf3", "#7d8b99"
 VERDE, ROSSO, BLU, GIALLO = "#2ecc71", "#ff5c5c", "#4ea8ff", "#ffd166"
 FASCIA = "#24384a"
 
-PIEDE_YAHOO = "Prezzi Yahoo: su Revolut puoi usare livello o distanza"
-PIEDE_FUTURE = "Oro: distanze dal tuo prezzo di esecuzione su Revolut"
+PIEDE_YAHOO = "Prezzi Yahoo: su Revolut usa livello, distanza o % (Distance)"
+PIEDE_FUTURE = "Oro: distanza o % (Distance) dal tuo prezzo su Revolut"
 
 
 def _nome(signal: dict) -> str:
@@ -139,9 +140,10 @@ def disegna_segnale(signal: dict) -> Optional[bytes]:
             else:
                 col_dx.text(0.36, p, f"{v - entry:+.2f}", color=col, fontsize=22, fontweight="bold",
                             va="center", family="monospace")
-                if not solo_distanze:
-                    col_dx.text(0.36, p - altezza * 0.075, f"→ {v:.2f}", color=TENUE, fontsize=11,
-                                va="center", family="monospace")
+                perc = f"{abs(v - entry) / entry * 100:.2f}%"     # per "Distance" su Revolut
+                sotto = perc if solo_distanze else f"{perc} · → {v:.2f}"
+                col_dx.text(0.36, p - altezza * 0.075, sotto, color=TENUE, fontsize=11,
+                            va="center", family="monospace")
 
         # piede in evidenza: fascia chiara a tutta larghezza, testo giallo
         fig.patches.append(Rectangle((0, 0), 1, 0.1, transform=fig.transFigure, color=FASCIA,

@@ -63,3 +63,26 @@ def test_send_foto(monkeypatch):
     url, k = chiamate[0]
     assert url.endswith("/sendPhoto") and k["data"] == {"chat_id": "42"}
     assert k["files"]["photo"] == ("segnale.png", b"png", "image/png")
+
+
+def _testi(monkeypatch, sig):
+    """Testi scritti nell'immagine del segnale."""
+    import matplotlib
+    matplotlib.use("Agg")
+    from matplotlib.axes import Axes
+    scritti = []
+    originale = Axes.text
+    monkeypatch.setattr(Axes, "text", lambda self, x, y, s, *a, **k: scritti.append(s) or originale(self, x, y, s, *a, **k))
+    assert grafico.disegna_segnale(sig) is not None
+    return scritti
+
+
+def test_percentuale_sotto_le_distanze(monkeypatch):
+    """Sotto stop e target la distanza in % (opzione "Distance" di Revolut); per l'oro senza livello."""
+    t = _testi(monkeypatch, _orb(entry="7007.00", sl="6983.00", tp="7067.00",
+                                 candele=[[7000, 7008, 6995, 7005]] * 14))
+    assert "0.34% · → 6983.00" in t and "0.86% · → 7067.00" in t
+    t = _testi(monkeypatch, _orb(entry="4200.00", sl="4189.50", tp="4218.40", prezzi_future=True,
+                                 candele=[[4195, 4202, 4190, 4199]] * 14))
+    assert "0.25%" in t and "0.44%" in t and not any("4189.50" in s for s in t)
+    assert "Distance" in grafico.PIEDE_YAHOO and "Distance" in grafico.PIEDE_FUTURE

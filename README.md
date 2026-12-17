@@ -59,22 +59,24 @@ La tabella elenca tutte le strategie del codice: quali sono accese, spente o in 
 🟢 LONG · ORB S&P500
 S&P 500 · 15min · candela 16:15–16:30
 ▶️ ENTRA  7277.96
-🛑 STOP  -125.30 → 7152.66
-✅ TARGET  +313.25 → 7591.21
+🛑 STOP  -125.30 (1.72%) → 7152.66
+✅ TARGET  +313.25 (4.30%) → 7591.21
 R:R 1:2.5 · chiudi entro le 21:45
 
 🟡 Ora 7295.00 (+17.04, 14% del rischio contro di te): slittamento moderato · R:R ora 1:2.1
-↪️ Entrando ora: stop 7169.70 · target 7608.25
+↪️ Entrando ora: stop 7169.70 (1.72%) · target 7608.25 (4.29%)
 📝 Breakout OR high 7260.17 · Sopra VWAP
 Rischio max 1,5% · prezzi Yahoo: confronta con Revolut · 23/11 16:32
 ```
 
-- Nell'app i numeri compaiono **in evidenza** (carattere monospazio colorato): un tocco li copia. Per stop e target viene **prima la distanza** dall'ingresso, poi il livello.
-- **Tutti i prezzi sono di Yahoo Finance**, non di Revolut. Su Revolut usa le **distanze** (−125.30, +313.25) applicate al tuo prezzo d'ingresso.
+- Nell'app i numeri compaiono **in evidenza** (carattere monospazio colorato): un tocco li copia. Per stop e target viene **prima la distanza** dall'ingresso, poi la stessa distanza **in percentuale** e infine il livello.
+- **Tutti i prezzi sono di Yahoo Finance**, non di Revolut. Su Revolut usa le **distanze** (−125.30, +313.25) applicate al tuo prezzo d'ingresso, oppure la **percentuale** (es. `(1.72%)`) con l'opzione **Distance** di stop e take profit: vale uguale da qualunque prezzo entri. Controlla che il "Price" mostrato da Revolut sia vicino al livello atteso.
   - Esempio: entri a 7280,00, quindi lo stop va a 7280,00 − 125,30 = 7154,70.
 - **Oro:** il bot legge il future COMEX (`GC=F`), mentre Revolut usa lo spot (XAU). I prezzi differiscono di decine di dollari, quindi i messaggi dell'oro mostrano **solo le distanze** dal tuo prezzo d'ingresso. Il prezzo Yahoo dell'oro è anche in ritardo di circa 10 minuti.
 - **VWAP Oro: ordine limite.** Invece della tabella dello slittamento il messaggio dice di mettere un **ordine limite** (es. "compra 3.50 sotto il prezzo che vedi ora su Revolut"), valido 1 ora: se non viene eseguito, annullalo. Revolut accetta stop e target solo a ordine eseguito, quindi impostali subito dopo con le distanze indicate. Se il prezzo è già pari o migliore dell'ingresso, il messaggio dice di entrare a mercato. Nel backtest l'entrata a mercato annulla il vantaggio di questa strategia ([docs/BACKTEST.md](docs/BACKTEST.md)).
 - **Riga "Ora": slittamento** rispetto all'entry, misurato al momento dell'invio.
+  - Tra parentesi: di quanti punti si è spostato il prezzo e quanto vale in % del rischio (entry − stop). "Contro di te" = entreresti a un prezzo peggiore (più alto per un LONG, più basso per uno SHORT); "a tuo favore" = migliore.
+  - **R:R ora**: rapporto rischio/rendimento entrando al prezzo attuale e tenendo **gli stessi livelli** di stop e target del segnale. Es. 1:3.1 = il target è 3,1 volte più lontano dello stop. Se invece metti stop e target alle distanze dal tuo ingresso, resta quello del segnale (1:2.5 per l'ORB).
 
   | Indicatore | Slittamento | Cosa fare |
   |---|---|---|
@@ -83,7 +85,9 @@ Rischio max 1,5% · prezzi Yahoo: confronta con Revolut · 23/11 16:32
   | 🔴 | oltre il 25% | meglio aspettare |
   | ⛔ | stop o target già superati, o R:R sotto 1 | non entrare |
 
-- **"Entrando ora"** riporta stop e target alle stesse distanze, partendo dal prezzo attuale.
+- **"Entrando ora"** riporta stop e target alle stesse distanze, partendo dal prezzo attuale. Compare solo se lo slittamento è contro di te per più del 10% del rischio.
+- **📝 Motivo del segnale.** ORB: "Breakout OR high" = la candela ha chiuso sopra il massimo della prima candela di Wall Street (09:30–09:45 di New York, 15:30–15:45 italiane di solito), "Sopra VWAP" = il prezzo è sopra la media della giornata pesata per i volumi (per lo SHORT: sotto il minimo e sotto il VWAP). VWAP Oro: prezzo oltre 2 deviazioni standard dal VWAP, RSI e inizio del rimbalzo.
+- **Riga finale:** "Rischio max 1,5%" = non rischiare più dell'1,5% del capitale su questo segnale (vedi la size qui sotto); "prezzi Yahoo: confronta con Revolut" = i livelli sono di Yahoo, su Revolut possono differire di qualche punto; infine data e ora di invio (di solito 2 minuti dopo la chiusura della candela).
 - **Già aperti / rischio totale:** se ci sono altre posizioni teoriche aperte, il messaggio lo dice. Avvisa quando il rischio supera il limite (`MAX_RISCHIO_TOTALE`, default 4%) e quando le posizioni nello stesso gruppo vanno nella stessa direzione. I gruppi sono oro e azionario USA.
 
 **Come eseguire su Revolut**
@@ -100,7 +104,7 @@ La percentuale di rischio la decidi tu: il bot non conosce il tuo capitale. Rego
 
 | Quando | Messaggio |
 |---|---|
-| Con ogni segnale di entrata | **Grafico del segnale**, subito dopo il messaggio di testo: ultime 14 candele con la zona rossa del rischio e quella verde del target, distanze grandi a destra, in fondo come usare i prezzi su Revolut (per l'oro solo le distanze). Non per i segnali in solo registro. Se il disegno fallisce, il testo è già arrivato |
+| Con ogni segnale di entrata | **Grafico del segnale**, subito dopo il messaggio di testo: ultime 14 candele con la zona rossa del rischio e quella verde del target, distanze grandi a destra con sotto la percentuale e il livello (per l'oro distanza e percentuale), in fondo come usare i prezzi su Revolut. Non per i segnali in solo registro. Se il disegno fallisce, il testo è già arrivato |
 | Lun–ven 07:50 | **Buongiorno**: da quanto gira il bot, agenda del giorno (notizie, orari di Wall Street, utili), segnali di ieri con l'esito, posizioni teoriche aperte, errori. **Se non arriva, il bot è fermo**: controlla Railway |
 | Lun–ven, 10 minuti prima della chiusura intraday | **Promemoria di chiusura**: ORB, VWAP e London Oro ancora aperti secondo le regole (niente stop né target toccati), da chiudere entro l'ora indicata: di solito 21:45, 20:45 nelle settimane con l'ora legale sfasata, prima nelle mezze sedute. Solo per i segnali inviati, non per quelli in solo registro né per gli ordini limite non eseguiti |
 | Sabato 10:07 | **Resoconto**: per ogni strategia, segnali, vinti/persi, R totale, PF, R atteso dal backtest sugli stessi trade, ordini limite non eseguiti (VWAP Oro), slittamento e ritardo medio; ritardo dei dati Yahoo per strumento |

@@ -158,6 +158,14 @@ def _dist(x: float) -> str:
     return f"<code>{x:+.2f}</code>"
 
 
+def _perc(distanza: float, base: float) -> str:
+    """Distanza in % del prezzo, per l'opzione "Distance" di stop e take profit su Revolut:
+    vale uguale da qualunque prezzo si entri. Punto decimale, come la scrive Revolut."""
+    if not base:
+        return ""
+    return f" ({abs(distanza) / abs(base) * 100:.2f}%)"
+
+
 def _livelli(signal: dict):
     """(entry, sl, tp, is_long) dal segnale, o None se mancano dati."""
     try:
@@ -176,11 +184,11 @@ def _blocco_livelli(signal: dict) -> str:
     entry, sl, tp, _ = lv
     if signal.get("prezzi_future"):            # oro: i livelli del future su Revolut non valgono
         return (f"▶️ <b>ENTRA</b> al tuo prezzo su Revolut\n"
-                f"🛑 <b>STOP</b>  {_dist(sl - entry)} dall'ingresso\n"
-                f"✅ <b>TARGET</b>  {_dist(tp - entry)} dall'ingresso\n")
+                f"🛑 <b>STOP</b>  {_dist(sl - entry)}{_perc(sl - entry, entry)} dall'ingresso\n"
+                f"✅ <b>TARGET</b>  {_dist(tp - entry)}{_perc(tp - entry, entry)} dall'ingresso\n")
     return (f"▶️ <b>ENTRA</b>  {_px(entry)}\n"
-            f"🛑 <b>STOP</b>  {_dist(sl - entry)} → {_px(sl)}\n"
-            f"✅ <b>TARGET</b>  {_dist(tp - entry)} → {_px(tp)}\n")
+            f"🛑 <b>STOP</b>  {_dist(sl - entry)}{_perc(sl - entry, entry)} → {_px(sl)}\n"
+            f"✅ <b>TARGET</b>  {_dist(tp - entry)}{_perc(tp - entry, entry)} → {_px(tp)}\n")
 
 
 def _scaduto(px: float, sl: float, tp: float, is_long: bool) -> bool:
@@ -233,7 +241,8 @@ def _blocco_slittamento(signal: dict) -> str:
     riga = (f"{icona} Ora {quanto} del rischio {lato}): "
             f"slittamento {giudizio} · R:R ora 1:{rr_ora:.1f}\n")
     if perc > 10 and not signal.get("prezzi_future"):   # livelli ricalcolati solo se servono davvero
-        riga += f"↪️ Entrando ora: stop {_px(px + sl - entry)} · target {_px(px + tp - entry)}\n"
+        riga += (f"↪️ Entrando ora: stop {_px(px + sl - entry)}{_perc(sl - entry, px)} · "
+                 f"target {_px(px + tp - entry)}{_perc(tp - entry, px)}\n")
     return riga
 
 
@@ -250,7 +259,8 @@ def _blocco_limite(signal: dict, adesso: datetime) -> str:
         return f"⛔ <b>NON ENTRARE</b>: prezzo ora {_ora(signal, px, entry)}, stop o target già superati\n"
     verbo, lato = ("compra", "sotto") if is_long else ("vendi", "sopra")
     dopo = (f"Appena eseguito imposta, dal prezzo di esecuzione: "
-            f"<b>stop</b> {_dist(sl - entry)} · <b>target</b> {_dist(tp - entry)}\n")
+            f"<b>stop</b> {_dist(sl - entry)}{_perc(sl - entry, entry)} · "
+            f"<b>target</b> {_dist(tp - entry)}{_perc(tp - entry, entry)}\n")
     if px is not None:
         scarto = (px - entry) if is_long else (entry - px)   # quanto il prezzo si è allontanato
         if scarto <= 0:
@@ -336,7 +346,7 @@ def send_pullback(m: dict) -> bool:
             f"RSI(2) <b>{m['rsi2']:.1f}</b> (soglia 10) | chiusura <code>{m['close']:.2f}</code> "
             f"sopra la media a 200 giorni (<code>{m['sma200']:.2f}</code>)\n\n"
             f"➡️ <b>ENTRA LONG all'apertura USA del {_fmt_d(m['ingresso'])}</b> ({_apertura_usa_it(m['ingresso'])} italiane)\n"
-            f"🛑 <b>STOP</b>  <code>-{m['stop_dist']:.2f}</code> dal prezzo d'ingresso (3×ATR). "
+            f"🛑 <b>STOP</b>  <code>-{m['stop_dist']:.2f}</code>{_perc(m['stop_dist'], m['close'])} dal prezzo d'ingresso (3×ATR). "
             f"Con ingresso a <code>{m['close']:.2f}</code> sarebbe ≈ <code>{m['close'] - m['stop_dist']:.2f}</code>\n"
             f"🎯 <b>USCITA</b>: quando la chiusura supera la media a 5 giorni (ora <code>{m['sma5']:.2f}</code>), "
             f"si vende all'apertura del giorno dopo. Massimo 10 giorni.\n"
