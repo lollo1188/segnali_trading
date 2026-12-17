@@ -65,6 +65,10 @@ class Conflitto(Exception):
     """Un'altra copia del bot sta leggendo i messaggi (succede per pochi secondi durante un deploy)."""
 
 
+class NonRaggiungibile(RuntimeError):
+    """Connessione a Telegram interrotta o non riuscita: di solito dura pochi secondi."""
+
+
 class WebhookAttivo(Exception):
     """Sul bot è impostato un webhook: Telegram non permette getUpdates finché resta attivo."""
 
@@ -83,7 +87,7 @@ def leggi_messaggi(offset=None, attesa: int = 25) -> list:
         r = requests.get(f"https://api.telegram.org/bot{TOKEN}/getUpdates", params=params,
                          timeout=attesa + 10)
     except requests.RequestException as e:
-        raise RuntimeError(f"Telegram non raggiungibile ({type(e).__name__})") from None
+        raise NonRaggiungibile(f"Telegram non raggiungibile ({type(e).__name__})") from None
     if r.status_code == 409:
         if "webhook" in r.text.lower():
             raise WebhookAttivo()

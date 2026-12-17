@@ -270,3 +270,36 @@ def test_menu_nella_lingua_della_tua_app(bot, monkeypatch):
     monkeypatch.setitem(bot, "leggi_messaggi", lambda offset: messaggi)
     bot["ciclo_comandi"](None, ora=ORA)
     assert menu == [("42", ("en",))]
+
+
+def test_connessione_interrotta_solo_avviso(bot, monkeypatch, caplog):
+    """Interruzioni brevi: WARNING, non contate dal buongiorno. Dal 5° tentativo fallito di fila:
+    un solo ERROR, poi un messaggio quando Telegram torna raggiungibile."""
+    import logging
+    import buongiorno
+    monkeypatch.setitem(bot, "imposta_menu", lambda c, chat=None: True)
+    rete = bot["NonRaggiungibile"]("Telegram non raggiungibile (ConnectionError)")
+    eventi = iter([rete] * 4 + [None] + [rete] * 6 + [None, bot["WebhookAttivo"]()])
+
+    def ciclo(offset):
+        e = next(eventi)
+        if e is not None:
+            raise e
+        return offset
+    monkeypatch.setitem(bot, "ciclo_comandi", ciclo)
+    conta = buongiorno.ContaErrori()
+    logging.getLogger().addHandler(conta)
+    pause = []
+    try:
+        with caplog.at_level(logging.INFO):
+            bot["ascolta_comandi"](pausa=pause.append)
+    finally:
+        logging.getLogger().removeHandler(conta)
+    errori = [r.getMessage() for r in caplog.records if r.levelno >= logging.ERROR]
+    assert errori[0] == "[comandi] Telegram non raggiungibile (ConnectionError): 5 tentativi falliti di fila"
+    assert len(errori) == 2 and "webhook" in errori[1]                  # il secondo è quello del webhook
+    avvisi = [r for r in caplog.records if r.levelno == logging.WARNING and "non raggiungibile" in r.getMessage()]
+    assert len(avvisi) == 4 + 5
+    assert sum("di nuovo raggiungibile" in r.getMessage() for r in caplog.records) == 1
+    assert pause == [10] * 10
+    assert conta.preleva() == 2                     # il buongiorno conta solo i 2 errori veri
