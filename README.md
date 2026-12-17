@@ -139,6 +139,7 @@ Scrivi al bot uno di questi comandi (c'è anche il menu "/" di Telegram) e rispo
 - **Solo la tua chat:** risponde ai messaggi della chat `CHAT_ID`; gli altri sono ignorati.
 - Dopo un riavvio non risponde ai comandi scritti più di 2 minuti prima.
 - L'ascolto gira a parte (`main.ascolta_comandi`): se Telegram non risponde, segnali e controlli continuano.
+- Le brevi interruzioni della connessione con Telegram (capitano più volte al giorno) finiscono nei log solo come avviso e il bot riprova dopo 10 secondi; diventano un errore, contato nel buongiorno, dopo 5 tentativi falliti di fila.
 - **Menu "/":** all'avvio il bot scrive i 5 comandi nell'elenco generale, in quello delle chat private e in quello della tua chat, senza lingua e in italiano, e rimette il pulsante del menu della chat sui comandi. Al primo messaggio da un'app in un'altra lingua lo scrive anche in quella. Così nessun vecchio elenco (es. impostato a mano con BotFather per una lingua) resta in vista al posto di quello giusto. Dopo un deploy, se il menu non si aggiorna, chiudi e riapri la chat.
 - Se sul bot è impostato un webhook, Telegram non permette di leggere i messaggi: il bot lo scrive nei log e i comandi restano spenti.
 

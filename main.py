@@ -62,7 +62,7 @@ from strategies import (
     ultimi_ingressi_azioni_et,
 )
 from notifier import send_telegram, send_startup_message, send_pullback, send_testo, send_foto
-from notifier import CHAT_ID, leggi_messaggi, imposta_menu, Conflitto, WebhookAttivo
+from notifier import CHAT_ID, leggi_messaggi, imposta_menu, Conflitto, WebhookAttivo, NonRaggiungibile
 import comandi
 from grafico import disegna_segnale
 from news_filter import is_news_window, prossimo_sblocco, motivo_blocco, agenda_del_giorno
@@ -569,14 +569,31 @@ def ciclo_comandi(offset=None, ora=None):
     return offset
 
 
+# Connessione a Telegram interrotta: capita più volte al giorno e si risolve al tentativo
+# dopo, quindi è solo un avviso (WARNING), non contato tra gli errori del buongiorno.
+# Diventa un errore se fallisce RETE_KO_DI_FILA volte di fila (da 1 a 3 minuti circa).
+RETE_KO_DI_FILA = 5
+
+
 def ascolta_comandi(pausa=time_module.sleep):
     """Thread dei comandi: non si ferma mai per un errore (lo scrive nei log e riprova)."""
     if not imposta_menu(comandi.COMANDI, str(CHAT_ID).strip() or None):
         logger.warning("[comandi] Menu dei comandi non impostato (i comandi funzionano lo stesso)")
     offset = None
+    rete_ko = 0
     while True:
         try:
             offset = ciclo_comandi(offset)
+            if rete_ko >= RETE_KO_DI_FILA:
+                logger.info("[comandi] Telegram di nuovo raggiungibile")
+            rete_ko = 0
+        except NonRaggiungibile as e:
+            rete_ko += 1
+            if rete_ko == RETE_KO_DI_FILA:
+                logger.error(f"[comandi] {e}: {rete_ko} tentativi falliti di fila")
+            else:
+                logger.warning(f"[comandi] {e} (tentativo {rete_ko}), riprovo")
+            pausa(10)
         except WebhookAttivo:
             logger.error("[comandi] Sul bot è attivo un webhook: Telegram non permette di leggere i "
                          "messaggi. Comandi in chat disattivati (il resto del bot funziona).")
