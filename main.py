@@ -432,15 +432,58 @@ def job_kumo_nasdaq():
 
 
 # ── Registro segnali e resoconto settimanale ──────────────────────────────────
-def job_valuta_registro():
+def job_valuta_registro(ora=None, solo_intraday=False):
+    """Chiude le posizioni teoriche concluse e avvisa su Telegram dei segnali conclusi.
+    solo_intraday: solo i segnali intraday inviati (controllo ogni 5 minuti)."""
     if registro is None:
         return
     try:
-        chiusi = registro.valuta(get_data)
+        ora = ora or datetime.now(ROME_TZ)
+        filtro = registro.intraday_inviato if solo_intraday else None
+        chiusi = registro.valuta(get_data, ora, filtro)
         if chiusi:
             logger.info(f"[registro] {len(chiusi)} posizioni teoriche chiuse")
+        for rec in registro.da_avvisare(chiusi, ora):
+            if send_testo(testo_segnale_concluso(rec, ora)):
+                logger.info(f"[registro] Segnale concluso: {rec['strategia']} {rec['esito']}")
     except Exception as e:
         logger.error(f"[registro] Errore valutazione: {type(e).__name__}: {e}")
+
+
+def job_segnali_conclusi():
+    job_valuta_registro(solo_intraday=True)
+
+
+def _orario(t, ora):
+    return f"{t:%H:%M}" if t.date() == ora.date() else f"{t:%d/%m %H:%M}"
+
+
+def testo_segnale_concluso(rec, ora):
+    """Messaggio quando la posizione teorica di un segnale inviato si chiude."""
+    nome = f"<b>{NOME_BREVE.get(rec['strategia'], rec['strategia'])} {rec['direzione']}</b>"
+    inviato = f"delle {_orario(rec['inviato'], ora)}"
+    toccato, quando = rec.get("toccato"), ""
+    if toccato is not None:
+        fine = toccato + registro.durata_candela(rec["strategia"])
+        quando = f"tra le {_orario(toccato, ora)} e le {fine:%H:%M}"
+    esito = rec["esito"]
+    r = f" · risultato teorico <b>{registro._num(rec['r'])} R</b>" if rec.get("r") is not None else ""
+    if esito == "STOP":
+        righe = [f"🛑 {nome} {inviato}: <b>stop toccato</b> {quando}{r}"]
+    elif esito == "TARGET":
+        righe = [f"🎯 {nome} {inviato}: <b>target raggiunto</b> {quando}{r}"]
+    elif esito == "NON ESEGUITO":
+        righe = [f"⌛ {nome} {inviato}: <b>ordine limite non eseguito</b>",
+                 "Se l'hai inserito su Revolut, cancellalo."]
+    else:
+        righe = [f"🔚 {nome} {inviato}: <b>chiusura</b> secondo le regole alle "
+                 f"{_orario(rec['scadenza'], ora)}{r}"]
+    if esito != "NON ESEGUITO":
+        righe.append("Segnale concluso: se non sei ancora entrato, non entrare più. "
+                     "Se sei ancora dentro, per le regole la posizione è chiusa.")
+    if rec.get("ticker", "").endswith("=F"):
+        righe.append("<i>Oro: prezzi del future, su Revolut lo spot può differire di poco.</i>")
+    return "\n".join(righe)
 
 
 def testo_promemoria_chiusura(recs):
@@ -473,13 +516,18 @@ def job_promemoria_chiusura(ora=None):
         logger.error(f"[registro] Errore promemoria di chiusura: {type(e).__name__}: {e}")
 
 
+PROMEMORIA_ESTRATTO = ("\n\n📤 <b>Estratti Revolut</b>: esporta in CSV il trading P&amp;L statement "
+                       "e l'account statement della settimana e caricali in una sessione Claude "
+                       "per il confronto con i segnali.")
+
+
 def job_resoconto():
     if registro is None:
         return
     job_valuta_registro()
     try:
         extra = ritardi.blocco_resoconto(7) if ritardi is not None else ""
-        if send_testo(registro.riepilogo(7) + extra):
+        if send_testo(registro.riepilogo(7) + extra + PROMEMORIA_ESTRATTO):
             logger.info("[registro] Resoconto settimanale inviato")
     except Exception as e:
         logger.error(f"[registro] Errore resoconto: {type(e).__name__}: {e}")
@@ -720,6 +768,8 @@ def crea_scheduler():
             sch.add_job(funzione, "cron", id=nome, **orario)
     # Registro, resoconto e avvisi
     sch.add_job(job_valuta_registro, "cron", minute="8,38", id="registro_valuta")
+    sch.add_job(job_segnali_conclusi, "cron", day_of_week="mon-fri", hour="8-22",
+                minute="2-59/5", id="segnali_conclusi")
     sch.add_job(job_resoconto, "cron", day_of_week="sat", hour=10, minute=7, id="resoconto")
     sch.add_job(job_promemoria_chiusura, "cron", day_of_week="mon-fri", hour="16-22", minute="*/5",
                 id="promemoria_chiusura")

@@ -155,3 +155,34 @@ def test_da_chiudere_esclude_le_posizioni_gia_chiuse():
     scad = registro._tutti()[0]["scadenza"]
     registro._tutti()[0].update(esito="STOP", r=-1.0, chiuso=scad - timedelta(hours=1))
     assert registro.da_chiudere(scad - timedelta(minutes=10)) == []
+
+
+def test_ora_del_tocco_e_da_avvisare():
+    """Stop o target: si salva l'inizio della candela che li tocca. Avvisi solo per i segnali
+    inviati, non per solo registro, chiusure già ricordate o esiti troppo vecchi."""
+    inviato = FINE + timedelta(minutes=2)
+    registro.registra("orb_sp500", "^GSPC", _sig("LONG", 100, 99, 102.5), inviato)
+    registro.registra("orb_sp500", "^GSPC", _sig("LONG", 100, 99, 102.5), inviato, ombra=True)
+    registro.registra("orb_cat", "CAT", _sig("SHORT", 100, 101, 97.5), inviato)
+    ora = ET.localize(datetime(2027, 3, 16, 16, 30)).astimezone(ROME)
+    chiusi = registro.valuta(_finto, ora)
+    sp = registro._tutti()[0]
+    assert sp["esito"] == "TARGET" and sp["toccato"] == FINE + timedelta(hours=1, minutes=15)   # massimo 102,5 alle 16:15
+    assert len(chiusi) == 3
+    registro._tutti()[2]["promemoria"] = ora - timedelta(minutes=20)              # CAT già ricordata
+    assert [(r["strategia"], r["esito"]) for r in registro.da_avvisare(chiusi, ora)] == [("orb_sp500", "TARGET")]
+    assert registro.da_avvisare(chiusi, sp["toccato"] + timedelta(hours=13)) == []   # troppo vecchio
+
+
+def test_valuta_solo_intraday_inviati():
+    inviato = FINE + timedelta(minutes=2)
+    registro.registra("orb_sp500", "^GSPC", _sig("LONG", 100, 99, 102.5), inviato)
+    registro.registra("orb_cat", "CAT", _sig("SHORT", 100, 101, 97.5), inviato, ombra=True)
+    registro.registra("kumo_nasdaq", "^NDX", _sig("LONG", 100, 98, 99.9), inviato)
+    scaricati = []
+    def scarica(t, p, i):
+        scaricati.append(t)
+        return _finto(t, p, i)
+    ora = ET.localize(datetime(2027, 3, 16, 16, 30)).astimezone(ROME)
+    chiusi = registro.valuta(scarica, ora, registro.intraday_inviato)
+    assert scaricati == ["^GSPC"] and [r["strategia"] for r in chiusi] == ["orb_sp500"]
