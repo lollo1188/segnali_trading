@@ -57,6 +57,9 @@ Passa solo il **Ritracciamento Nasdaq 100**. Non passano:
 - ORB Russell 2000: PF 1,36 su 65 trade, ma 0,96 nella prima metà. I volumi sono quelli di IWM, perché Yahoo non li dà per `^RUT`;
 - Ritracciamento US 30 (PF 1,15 e 1,13) e Russell 2000 (0,90 e 1,07);
 - VWAP Reversal su argento e platino, Kumo 4H su argento, platino, WTI, Brent e Treasury 10 anni: 6–17 trade ciascuno, troppo pochi.
+- ORB Nasdaq 100 (prova a parte del 16/12/2026, stesse regole dell'ORB S&P500, 60 giorni dal 24/09 al 15/12): PF 1,17 su 56 trade, 0,90 nella prima metà e 1,69 nella seconda, 1,08 con costi doppi. **Scartato al 16/12, da ripetere con dati nuovi.** L'89% dei suoi segnali arriva lo stesso giorno e nella stessa direzione dell'ORB S&P500, quindi anche se passasse aggiungerebbe pochi segnali davvero diversi.
+
+Da ripetere a metà marzo 2027, quando Yahoo avrà 60 giorni di dati nuovi: l'ORB Nasdaq 100 e le varianti più larghe del VWAP Oro (RSI 40/60 invece di 35/65, target ad almeno 1,2 volte il rischio invece di 1,5). Al 16/12 il VWAP più largo passava i criteri, ma con solo 1–3 trade in più in due mesi: troppo pochi per cambiare il bot.
 
 ## Tutte le azioni dell'elenco Revolut (`backtest_azioni.py`)
 
