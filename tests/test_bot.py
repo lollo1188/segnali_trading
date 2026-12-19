@@ -486,3 +486,56 @@ def test_ritracciamento_stop_in_percentuale(monkeypatch):
                             "ingresso": date(2027, 3, 16), "rsi2": 5.0, "close": 7000.0, "sma200": 6500.0,
                             "sma5": 7050.0, "stop_dist": 210.0})
     assert "<code>-210.00</code> (3.00%) dal prezzo d'ingresso" in testi[0]
+
+
+def test_avviso_segnale_concluso(bot, inviati, monkeypatch, tmp_path):
+    """Quando la posizione teorica di un segnale inviato tocca lo stop arriva un messaggio;
+    una sola volta, e niente per i segnali solo registro."""
+    import pandas as pd
+    import registro
+    monkeypatch.setenv("STATO_PATH", str(tmp_path / "stato.json"))
+    monkeypatch.setattr(registro, "_registro", None)
+    monkeypatch.setitem(bot, "registro", registro)
+    R = bot["ROME_TZ"]
+    fine = R.localize(datetime(2026, 12, 18, 9, 15))
+    idx = pd.date_range(fine - timedelta(hours=8), periods=40, freq="15min")
+    c = [3000.0] * 40
+    df = pd.DataFrame({"Open": c, "High": c, "Low": c, "Close": c, "Volume": 1}, index=idx)
+    df.loc[R.localize(datetime(2026, 12, 18, 10, 30)), "Low"] = 2990.0         # stop toccato
+    monkeypatch.setitem(bot, "get_data", lambda *a, **k: df)
+    sig = {"direzione": "LONG", "entry": "3000", "sl": "2992.9", "tp": "3017.75", "candela_fine": fine}
+    registro.registra("london_sweep", "GC=F", sig, fine + timedelta(minutes=12))
+    registro.registra("london_sweep", "GC=F", sig, fine + timedelta(minutes=13), ombra=True)
+    ora = R.localize(datetime(2026, 12, 18, 10, 47))
+    bot["job_valuta_registro"](ora, solo_intraday=True)
+    bot["job_valuta_registro"](ora + timedelta(minutes=5), solo_intraday=True)
+    assert len(inviati) == 1
+    t = inviati[0]
+    assert "🛑" in t and "LONG</b> delle 09:27" in t and "stop toccato</b> tra le 10:30 e le 10:45" in t
+    assert "-1,0" in t and "non entrare più" in t and "future" in t
+
+
+def test_testo_segnale_concluso_limite_e_chiusura(bot):
+    R = bot["ROME_TZ"]
+    ora = R.localize(datetime(2026, 12, 18, 15, 0))
+    base = {"strategia": "vwap_gold", "ticker": "GC=F", "direzione": "SHORT",
+            "inviato": ora - timedelta(hours=2), "scadenza": ora, "r": None}
+    t = bot["testo_segnale_concluso"](dict(base, esito="NON ESEGUITO"), ora)
+    assert "ordine limite non eseguito" in t and "cancellalo" in t and "non entrare più" not in t
+    kumo = dict(base, strategia="kumo_nasdaq", ticker="^NDX", esito="CHIUSURA", r=0.4,
+                inviato=ora - timedelta(days=14))
+    t = bot["testo_segnale_concluso"](kumo, ora)
+    assert "🔚" in t and "delle 04/12" in t and "+0,40 R" in t and "future" not in t
+
+
+def test_segnali_conclusi_pianificato_e_promemoria_estratto(bot, inviati, monkeypatch):
+    job = bot["crea_scheduler"]().get_job("segnali_conclusi")
+    assert job is not None and "mon-fri" in str(job.trigger) and "2-59/5" in str(job.trigger)
+    class Finto:
+        def valuta(self, *a): return []
+        def da_avvisare(self, *a): return []
+        def riepilogo(self, giorni): return "📊 resoconto"
+    monkeypatch.setitem(bot, "registro", Finto())
+    monkeypatch.setitem(bot, "ritardi", None)
+    bot["job_resoconto"]()
+    assert inviati[0].startswith("📊 resoconto") and "Estratti Revolut" in inviati[0]
