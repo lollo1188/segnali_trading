@@ -127,7 +127,9 @@ Al 14/12/2026 i segnali e i prezzi coincidono per tutte le strategie verificate.
 - **Commissione di trading:** solo sui CFD su azioni ed ETF, 0,25% del valore a ogni esecuzione (tra 0,23% e 0,27% su 49 titoli), quindi 0,5% andata e ritorno. Non compare nella dichiarazione P&L, solo nell'estratto conto. Fino al 12/12/2026 i backtest delle azioni usavano solo lo spread (0,04%): i risultati sulle azioni calcolati prima di quella data sono **ottimisti**. Con la commissione, sugli stessi dati: ORB CAT PF 0,37 (42 trade), ORB AVGO PF 0,38 (49 trade), Ritracciamento AVGO PF 0,98 (262 trade, prima 1,44).
 - **Commissione notturna long:**
   - in generale: valore × (tasso base ≈3,8% + mark-up 3%) / 365, cioè ≈6,8% annuo, usata nei backtest giornalieri;
-  - oro: ≈0,015% al giorno (≈5,3% annuo), con margine 5%.
+  - oro: ≈0,015% al giorno (≈5,3% annuo), con margine 5%;
+  - **quando:** il KID non indica l'orario. Nell'estratto conto (agosto–dicembre 2026, 63 addebiti) 53 compaiono tra le 17:40 e le 18:10 di New York, cioè di solito 23:40–00:10 italiane (un'ora prima nelle settimane con l'ora legale sfasata): Revolut segue la chiusura della giornata di New York, probabilmente il rollover delle 17:00 (23:00 italiane), orario non confermato. Gli addebiti del venerdì sono in media 2–3 volte più grandi: probabilmente includono il weekend. Gli altri 10 sono di giorno, senza ordini vicini: conguagli;
+  - quindi le intraday chiuse entro le 21:45 italiane, come dicono i messaggi, non la pagano. Il registro la conta per ogni giorno di calendario in posizione (quindi solo Kumo e Ritracciamento), il backtest solo per il Ritracciamento (vedi "Limiti").
 
 Spread e tassi variano per orario e strumento: ricontrollali nell'app.
 
