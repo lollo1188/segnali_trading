@@ -25,7 +25,7 @@ from datetime import datetime, date, time, timedelta
 from typing import Optional, List, Tuple
 import pytz
 
-from strategie_config import CHIUSURA_INTRADAY_ET
+from strategie_config import APERTURA_USA_ET, CHIUSURA_USA_ET, CHIUSURA_INTRADAY_ET
 
 ROME_TZ = pytz.timezone("Europe/Rome")
 ET_TZ = pytz.timezone("America/New_York")
@@ -272,10 +272,10 @@ def agenda_del_giorno(d: date, strategie=None, nomi=None) -> List[str]:
         if d in GIORNI_USA_CHIUSI:
             righe.append("🇺🇸 Wall Street chiusa (festività): niente strategie USA")
         elif d in MEZZE_SEDUTE_USA:
-            righe.append(f"🇺🇸 Mezza seduta: Wall Street {_et(d, time(9, 30)):%H:%M}–"
+            righe.append(f"🇺🇸 Mezza seduta: Wall Street {_et(d, APERTURA_USA_ET):%H:%M}–"
                          f"{_et(d, MEZZE_SEDUTE_USA[d]):%H:%M}")
         else:
-            righe.append(f"🇺🇸 Wall Street {_et(d, time(9, 30)):%H:%M}–{_et(d, time(16, 0)):%H:%M}")
+            righe.append(f"🇺🇸 Wall Street {_et(d, APERTURA_USA_ET):%H:%M}–{_et(d, CHIUSURA_USA_ET):%H:%M}")
     if d in GIORNI_ORO_CHIUSI:
         righe.append("🥇 Mercato dell'oro chiuso")
     for s in sorted(strategie or []):
@@ -342,8 +342,8 @@ def mercato_aperto(tipo: str, t: datetime) -> bool:
         return not (time(17, 0) <= ora < time(18, 0))
     if wd >= 5 or d in GIORNI_USA_CHIUSI:
         return False
-    chiusura = MEZZE_SEDUTE_USA.get(d, time(16, 0))
-    return time(9, 30) <= ora < chiusura
+    chiusura = MEZZE_SEDUTE_USA.get(d, CHIUSURA_USA_ET)
+    return APERTURA_USA_ET <= ora < chiusura
 
 
 def minuti_di_mercato(tipo: str, da: datetime, a: datetime, passo_min: int = 5) -> int:
