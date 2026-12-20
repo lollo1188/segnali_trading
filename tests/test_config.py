@@ -191,3 +191,26 @@ def test_ordine_limite_rispetta_le_mezze_sedute(monkeypatch):
     rr, n = backtest._r_ingressi("ORB S&P500", [("prezzo segnale", None)])["prezzo segnale"]
     assert n == 1 and len(rr) == 1
     assert abs(rr[0]) < 0.1          # chiusa a pareggio alle 12:45, il target delle 13:30 non conta
+
+
+def test_orari_wall_street_e_durata_candele():
+    """Apertura e chiusura di Wall Street e durata delle candele in un posto solo."""
+    from datetime import date, datetime, time
+    import pandas as pd
+    import pytz
+    import news_filter as nf
+    import registro
+    import strategies
+    from strategie_config import APERTURA_USA_ET, CHIUSURA_USA_ET, MINUTI_CANDELA
+    assert (APERTURA_USA_ET, CHIUSURA_USA_ET) == (time(9, 30), time(16, 0))
+    et = pytz.timezone("America/New_York")
+    giorno = date(2026, 12, 15)
+    assert not nf.mercato_aperto("usa", et.localize(datetime.combine(giorno, time(9, 29))))
+    assert nf.mercato_aperto("usa", et.localize(datetime.combine(giorno, APERTURA_USA_ET)))
+    assert not nf.mercato_aperto("usa", et.localize(datetime.combine(giorno, CHIUSURA_USA_ET)))
+    assert "🇺🇸 Wall Street 15:30–22:00" in nf.agenda_del_giorno(giorno)
+    assert registro.durata_candela("orb_sp500") == pd.Timedelta(minutes=15)
+    assert registro.durata_candela("kumo_nasdaq") == pd.Timedelta(hours=1)
+    assert registro.durata_candela("pullback_sp500") == pd.Timedelta(days=1)
+    assert "1d" not in strategies._MINUTI_INTERVALLO            # solo intraday per gli avvisi
+    assert all(strategies._MINUTI_INTERVALLO[k] == MINUTI_CANDELA[k] for k in strategies._MINUTI_INTERVALLO)

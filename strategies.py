@@ -40,7 +40,7 @@ from strategie_config import (  # noqa: E402,F401  (simboli usati anche da main.
     TICKER_GOLD, TICKER_SP500, TICKER_NASDAQ, TICKER_ANT, TICKER_CAT, TICKER_AVGO,
     FINESTRA_VWAP_ORO, RANGE_ASIATICO, FINESTRA_LONDON,
     APERTURA_USA_ET, ULTIMI_INGRESSI_AZIONI_ET,
-    INIZIO_ORB_SP500_ET, INIZIO_ORB_AZIONI_ET, CANDELE_KUMO_NASDAQ_ET)
+    INIZIO_ORB_SP500_ET, INIZIO_ORB_AZIONI_ET, CANDELE_KUMO_NASDAQ_ET, MINUTI_CANDELA)
 from news_filter import chiusura_intraday_et as _chiusura_del_giorno  # noqa: E402
 
 
@@ -103,7 +103,8 @@ def vwap_giornaliero(df: pd.DataFrame, fuso=None, bande: bool = False):
 # chiusura dell'ultima candela intraday ricevuta. main.py la controlla e avvisa su
 # Telegram se Yahoo non risponde o se risponde con dati fermi.
 SALUTE_DATI: dict = {}
-_MINUTI_INTERVALLO = {"1m": 1, "5m": 5, "15m": 15, "30m": 30, "1h": 60}
+# solo intraday: fine dell'ultima candela, per gli avvisi sui dati fermi (avvisi.py)
+_MINUTI_INTERVALLO = {k: m for k, m in MINUTI_CANDELA.items() if m < 1440}
 
 
 def _segna_download(ticker: str, ok: bool, errore: str = "",

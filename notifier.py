@@ -2,10 +2,10 @@
 
 import os, re, html, logging, requests
 from datetime import timedelta
-from datetime import datetime, time
+from datetime import datetime
 import pytz
 
-from strategie_config import STRATEGIE, R_ATTESO
+from strategie_config import STRATEGIE, R_ATTESO, APERTURA_USA_ET
 
 logger       = logging.getLogger(__name__)
 ROME_TZ      = pytz.timezone("Europe/Rome")
@@ -333,7 +333,7 @@ def _fmt_d(d):
 
 def _apertura_usa_it(d) -> str:
     """Ora italiana dell'apertura di Wall Street (09:30 ET) nel giorno d."""
-    return ET_TZ.localize(datetime.combine(d, time(9, 30))).astimezone(ROME_TZ).strftime("%H:%M")
+    return ET_TZ.localize(datetime.combine(d, APERTURA_USA_ET)).astimezone(ROME_TZ).strftime("%H:%M")
 
 
 def send_pullback(m: dict) -> bool:

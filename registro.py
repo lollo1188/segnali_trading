@@ -41,7 +41,8 @@ import pytz
 import stato
 from esiti import esito_candela, esegui_limite, costo_in_r
 from news_filter import chiusura_intraday_et
-from strategie_config import STRATEGIE, FINANZIAMENTO_ANNUO, SPREAD, R_ATTESO, CHIUSURA_INTRADAY_ORO
+from strategie_config import (STRATEGIE, FINANZIAMENTO_ANNUO, SPREAD, R_ATTESO, CHIUSURA_INTRADAY_ORO,
+                              MINUTI_CANDELA)
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +68,7 @@ def _candele(name: str) -> str:
 
 
 def durata_candela(name: str) -> pd.Timedelta:
-    return pd.Timedelta(_candele(name).replace("m", "min"))
+    return pd.Timedelta(minutes=MINUTI_CANDELA[_candele(name)])
 
 
 def intraday_inviato(r: dict) -> bool:

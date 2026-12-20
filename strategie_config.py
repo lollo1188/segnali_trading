@@ -34,13 +34,17 @@ FINESTRA_LONDON = (time(8, 0), time(10, 0))  # London Sweep: controlli del bot
 # Orari delle strategie USA, in ora di New York (ET). Usati da bot (main.py, strategies.py),
 # backtest.py e verifica_backtest.py. Nelle mezze sedute la chiusura è anticipata:
 # vedi news_filter.chiusura_intraday_et.
-APERTURA_USA_ET = time(9, 30)                # prima candela 15 min = opening range
+APERTURA_USA_ET = time(9, 30)                # apertura di Wall Street; prima candela 15 min = opening range
+CHIUSURA_USA_ET = time(16, 0)                # chiusura di Wall Street (mezze sedute: news_filter.MEZZE_SEDUTE_USA)
 CHIUSURA_INTRADAY_ET = time(15, 45)          # chiudi le intraday 15 min prima della chiusura
 ULTIMI_INGRESSI_AZIONI_ET = time(14, 30)     # ORB azioni: ultimo controllo
 INIZIO_ORB_SP500_ET = time(9, 45)            # ORB S&P500: primo controllo
 INIZIO_ORB_AZIONI_ET = time(10, 0)           # ORB azioni: primo controllo
 FINESTRA_KUMO_NASDAQ_ET = (time(9, 30), time(15, 35))   # Kumo Nasdaq: controlli del bot (ai :32)
 CANDELE_KUMO_NASDAQ_ET = (time(9, 30), time(15, 0))     # Kumo Nasdaq: inizio delle candele 1H valutate
+
+# Durata in minuti delle candele Yahoo usate (Strategia.candele, intervalli di get_data)
+MINUTI_CANDELA = {"1m": 1, "5m": 5, "15m": 15, "30m": 30, "1h": 60, "1d": 1440}
 
 # ── Costi Revolut ─────────────────────────────────────────────────────────────
 # Spread andata+ritorno in % del VALORE della posizione.

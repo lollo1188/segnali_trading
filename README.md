@@ -118,6 +118,8 @@ Se lo scheduler resta fermo per 20 minuti, il bot si riavvia da solo e il contro
 - stop o target;
 - altrimenti chiusura forzata a fine giornata per le intraday, dopo 14 giorni per il Kumo.
 
+Per i segnali inviati, quando la posizione teorica si chiude arriva il messaggio **Segnale concluso** (vedi [Messaggi automatici](#-messaggi-automatici)).
+
 L'esito è in **R** (multipli del rischio), al netto di spread e commissione. È teorico: non sa se hai aperto il CFD. Con meno di circa 30 segnali per strategia non trarre conclusioni.
 
 **Solo registro (👻):** la strategia gira ma non manda segnali. Finisce solo nel registro e nel resoconto e non conta nel rischio totale. Serve a misurarla prima di accenderla.
@@ -207,7 +209,7 @@ Railway riavvia il bot da solo quando cambi una variabile.
 
 | File | Contenuto |
 |---|---|
-| `strategie_config.py` | **catalogo delle strategie**: strumento, nomi, gruppo, costi, regola di chiusura teorica, pausa tra segnali; costi Revolut; orari dell'oro (finestre VWAP e London, chiusura delle 21:45) e delle strategie USA in ora di New York (inizio degli ORB, finestra del Kumo Nasdaq, chiusura delle 15:45) |
+| `strategie_config.py` | **catalogo delle strategie**: strumento, nomi, gruppo, costi, regola di chiusura teorica, pausa tra segnali; costi Revolut; orari dell'oro (finestre VWAP e London, chiusura delle 21:45) e delle strategie USA in ora di New York (apertura e chiusura di Wall Street, inizio degli ORB, finestra del Kumo Nasdaq, chiusura delle 15:45); durata delle candele |
 | `strategies.py` | indicatori, regole e funzioni dei segnali (le regole sono le stesse usate dal backtest) |
 | `esiti.py` | esito teorico di un segnale (stop/target, ordine limite, costo in R): comune a registro e backtest |
 | `main.py` | job e orari dei controlli, invio, applica la pausa tra segnali del catalogo; `main()` avvia il bot |
@@ -243,7 +245,7 @@ Partono anche su GitHub a ogni pull request: se compare la ❌ rossa, non unire 
   - Prezzi e spread del CFD sono diversi: confronta sempre con l'app.
   - Per l'oro il ritardo è di 10 minuti, quindi i controlli girano 12 minuti dopo la chiusura della candela.
   - Gli altri strumenti si controllano 2 minuti dopo; il ritardo reale è misurato nel resoconto.
-- **Posizioni solo teoriche.** Il bot non sa cosa hai aperto davvero. Il promemoria di chiusura (10 minuti prima) vale per le posizioni teoriche: se hai già chiuso, o sei entrato a un prezzo diverso, regolati con quello che hai su Revolut.
+- **Posizioni solo teoriche.** Il bot non sa cosa hai aperto davvero. Il promemoria di chiusura (10 minuti prima) e il messaggio "segnale concluso" valgono per le posizioni teoriche: se hai già chiuso, o sei entrato a un prezzo o con uno stop diversi, regolati con quello che hai su Revolut. "Segnale concluso" usa i prezzi Yahoo (per l'oro il future, non lo spot di Revolut) e arriva qualche minuto dopo il tocco.
 - **Calendario a mano.**
   - Festivi e notizie mancanti non vengono bloccati.
   - Senza date aggiornate, le strategie diverse dagli ORB su azioni possono leggere candele vecchie: ignora quei segnali.
