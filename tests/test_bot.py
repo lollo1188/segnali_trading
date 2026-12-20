@@ -539,3 +539,40 @@ def test_segnali_conclusi_pianificato_e_promemoria_estratto(bot, inviati, monkey
     monkeypatch.setitem(bot, "ritardi", None)
     bot["job_resoconto"]()
     assert inviati[0].startswith("📊 resoconto") and "Estratti Revolut" in inviati[0]
+
+
+def test_quantita_per_rischio_fisso(monkeypatch):
+    """RISCHIO_DOLLARI: quantità = rischio / distanza dello stop (1 $ per punto su Revolut).
+    Senza variabile nessuna riga; valori non validi ignorati."""
+    import notifier
+    monkeypatch.delenv("RISCHIO_DOLLARI", raising=False)
+    assert notifier._rischio_dollari() == 0.0
+    for valore, atteso in (("40", 40.0), ("40,5", 40.5), ("abc", 0.0), ("-10", 0.0), ("", 0.0)):
+        monkeypatch.setenv("RISCHIO_DOLLARI", valore)
+        assert notifier._rischio_dollari() == atteso
+    monkeypatch.setattr(notifier, "RISCHIO_DOLLARI", 0.0)
+    sig = {"direzione": "LONG", "entry": "6900", "sl": "6880", "tp": "6950"}
+    assert "QUANTITÀ" not in notifier._blocco_livelli(sig)
+    monkeypatch.setattr(notifier, "RISCHIO_DOLLARI", 40.0)
+    t = notifier._blocco_livelli(sig)
+    assert "📦 <b>QUANTITÀ</b>  <code>2.00</code> per rischiare 40 $" in t and "Amount" in t
+    oro = {"direzione": "LONG", "entry": "4330", "sl": "4322.9", "tp": "4347.75", "prezzi_future": True}
+    assert "<code>5.63</code> per rischiare 40 $" in notifier._blocco_livelli(oro)
+    # "Entrando ora" sposta stop e target della stessa distanza: la quantità resta quella
+    tardi = dict(sig, direzione="SHORT", sl="6920", tp="6850", prezzo_attuale="6895")
+    assert "Entrando ora: stop <code>6915.00</code>" in notifier._blocco_slittamento(tardi)
+
+
+def test_quantita_nel_ritracciamento(monkeypatch):
+    import notifier
+    from datetime import date
+    testi = []
+    monkeypatch.setattr(notifier, "_send", lambda t: testi.append(t) or True)
+    m = {"nome": "S&amp;P 500", "tipo": "ENTRATA", "data": date(2027, 3, 15), "ingresso": date(2027, 3, 16),
+         "rsi2": 5.0, "close": 7000.0, "sma200": 6500.0, "sma5": 7050.0, "stop_dist": 200.0}
+    monkeypatch.setattr(notifier, "RISCHIO_DOLLARI", 0.0)
+    notifier.send_pullback(m)
+    assert "Size = (capitale" in testi[0]
+    monkeypatch.setattr(notifier, "RISCHIO_DOLLARI", 40.0)
+    notifier.send_pullback(m)
+    assert "<code>0.20</code> per rischiare 40 $" in testi[1] and "Size = (capitale" not in testi[1]
