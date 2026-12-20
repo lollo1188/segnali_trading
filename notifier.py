@@ -14,6 +14,23 @@ TOKEN        = os.environ.get("TELEGRAM_TOKEN", "")
 CHAT_ID      = os.environ.get("CHAT_ID", "")
 API          = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
 
+
+def _rischio_dollari() -> float:
+    """RISCHIO_DOLLARI (Railway): dollari da rischiare per segnale, per la riga della quantità.
+    Su Revolut 1 unità di CFD vale 1 $ per punto: quantità = rischio / distanza dello stop.
+    Assente, vuota o non valida = nessuna riga."""
+    valore = os.environ.get("RISCHIO_DOLLARI", "").strip().replace(",", ".")
+    if not valore:
+        return 0.0
+    try:
+        return max(float(valore), 0.0)
+    except ValueError:
+        logger.warning("RISCHIO_DOLLARI non valido: niente quantità nei messaggi")
+        return 0.0
+
+
+RISCHIO_DOLLARI = _rischio_dollari()
+
 def _solo_testo(text: str) -> str:
     """Il messaggio senza formattazione HTML (per il secondo tentativo)."""
     return html.unescape(re.sub(r"<[^>]+>", "", text))
@@ -170,6 +187,22 @@ def _perc(distanza: float, base: float) -> str:
     return f" ({abs(distanza) / abs(base) * 100:.2f}%)"
 
 
+def _quantita(distanza: float) -> str:
+    """Unità da aprire per rischiare RISCHIO_DOLLARI con lo stop a `distanza` (1 $ per punto)."""
+    if RISCHIO_DOLLARI <= 0 or not distanza:
+        return ""
+    return f"{RISCHIO_DOLLARI / abs(distanza):.2f}"
+
+
+def _riga_quantita(distanza: float) -> str:
+    q = _quantita(distanza)
+    if not q:
+        return ""
+    r = f"{RISCHIO_DOLLARI:g}"
+    return (f"📦 <b>QUANTITÀ</b>  <code>{q}</code> per rischiare {r} $ "
+            f"(su Revolut controlla Amount dello stop ≈ −{r} $)\n")
+
+
 def _livelli(signal: dict):
     """(entry, sl, tp, is_long) dal segnale, o None se mancano dati."""
     try:
@@ -189,10 +222,12 @@ def _blocco_livelli(signal: dict) -> str:
     if signal.get("prezzi_future"):            # oro: i livelli del future su Revolut non valgono
         return (f"▶️ <b>ENTRA</b> al tuo prezzo su Revolut\n"
                 f"🛑 <b>STOP</b>  {_dist(sl - entry)}{_perc(sl - entry, entry)} dall'ingresso\n"
-                f"✅ <b>TARGET</b>  {_dist(tp - entry)}{_perc(tp - entry, entry)} dall'ingresso\n")
+                f"✅ <b>TARGET</b>  {_dist(tp - entry)}{_perc(tp - entry, entry)} dall'ingresso\n"
+                + _riga_quantita(sl - entry))
     return (f"▶️ <b>ENTRA</b>  {_px(entry)}\n"
             f"🛑 <b>STOP</b>  {_dist(sl - entry)}{_perc(sl - entry, entry)} → {_px(sl)}\n"
-            f"✅ <b>TARGET</b>  {_dist(tp - entry)}{_perc(tp - entry, entry)} → {_px(tp)}\n")
+            f"✅ <b>TARGET</b>  {_dist(tp - entry)}{_perc(tp - entry, entry)} → {_px(tp)}\n"
+            + _riga_quantita(sl - entry))
 
 
 def _scaduto(px: float, sl: float, tp: float, is_long: bool) -> bool:
@@ -354,7 +389,8 @@ def send_pullback(m: dict) -> bool:
             f"Con ingresso a <code>{m['close']:.2f}</code> sarebbe ≈ <code>{m['close'] - m['stop_dist']:.2f}</code>\n"
             f"🎯 <b>USCITA</b>: quando la chiusura supera la media a 5 giorni (ora <code>{m['sma5']:.2f}</code>), "
             f"si vende all'apertura del giorno dopo. Massimo 10 giorni.\n"
-            f"📏 Size = (capitale × % rischio) / <code>{m['stop_dist']:.2f}</code>\n"
+            + (_riga_quantita(m['stop_dist']) or
+               f"📏 Size = (capitale × % rischio) / <code>{m['stop_dist']:.2f}</code>\n") +
             f"{riga_ev}"
             f"{m.get('rischio_aperti', '')}"
             f"━━━━━━━━━━━━━━━━━━━━\n"

@@ -61,6 +61,7 @@ S&P 500 · 15min · candela 16:15–16:30
 ▶️ ENTRA  7277.96
 🛑 STOP  -125.30 (1.72%) → 7152.66
 ✅ TARGET  +313.25 (4.30%) → 7591.21
+📦 QUANTITÀ  0.32 per rischiare 40 $ (su Revolut controlla Amount dello stop ≈ −40 $)
 R:R 1:2.5 · chiudi entro le 21:45
 
 🟡 Ora 7295.00 (+17.04, 14% del rischio contro di te): slittamento moderato · R:R ora 1:2.1
@@ -86,17 +87,18 @@ Rischio max 1,5% · prezzi Yahoo: confronta con Revolut · 23/11 16:32
   | ⛔ | stop o target già superati, o R:R sotto 1 | non entrare |
 
 - **"Entrando ora"** riporta stop e target alle stesse distanze, partendo dal prezzo attuale. Compare solo se lo slittamento è contro di te per più del 10% del rischio.
+- **📦 Quantità** (solo se su Railway c'è `RISCHIO_DOLLARI`): quante unità aprire perché lo stop costi quella cifra. Su Revolut 1 unità di CFD vale 1 $ per punto (verificato su tutti gli strumenti usati), quindi quantità = rischio ÷ distanza dello stop: 40 ÷ 125,30 = 0,32. Vale anche entrando più tardi con le distanze di "Entrando ora" e, per l'oro, con le distanze dal tuo prezzo. Prima di confermare controlla che **Amount** nella schermata dello stop mostri circa la cifra scelta (Revolut può arrotondare la quantità). Lo stop resta quello del segnale: non calcolarlo da Amount con una quantità più grande, finirebbe troppo vicino.
 - **📝 Motivo del segnale.** ORB: "Breakout OR high" = la candela ha chiuso sopra il massimo della prima candela di Wall Street (09:30–09:45 di New York, 15:30–15:45 italiane di solito), "Sopra VWAP" = il prezzo è sopra la media della giornata pesata per i volumi (per lo SHORT: sotto il minimo e sotto il VWAP). VWAP Oro: prezzo oltre 2 deviazioni standard dal VWAP, RSI e inizio del rimbalzo.
-- **Riga finale:** "Rischio max 1,5%" = non rischiare più dell'1,5% del capitale su questo segnale (vedi la size qui sotto); "prezzi Yahoo: confronta con Revolut" = i livelli sono di Yahoo, su Revolut possono differire di qualche punto; infine data e ora di invio (di solito 2 minuti dopo la chiusura della candela).
+- **Riga finale:** "Rischio max 1,5%" = non rischiare più dell'1,5% del capitale su questo segnale (vedi la quantità qui sotto); "prezzi Yahoo: confronta con Revolut" = i livelli sono di Yahoo, su Revolut possono differire di qualche punto; infine data e ora di invio (di solito 2 minuti dopo la chiusura della candela).
 - **Già aperti / rischio totale:** se ci sono altre posizioni teoriche aperte, il messaggio lo dice. Avvisa quando il rischio supera il limite (`MAX_RISCHIO_TOTALE`, default 4%) e quando le posizioni nello stesso gruppo vanno nella stessa direzione. I gruppi sono oro e azionario USA.
 
 **Come eseguire su Revolut**
 1. Controlla lo slittamento.
 2. Apri il CFD con stop e take profit.
-3. Calcola la size: `size = capitale × % di rischio / |entry − stop|`.
-   - Esempio: 1.000 € al 1% con stop a 125,30 punti danno una size di circa 0,08.
+3. Usa la quantità del messaggio (📦) oppure calcolala: `quantità = rischio in $ / |entry − stop|`.
+   - Esempio: 40 $ di rischio con stop a 125,30 punti danno 0,32 unità.
 
-La percentuale di rischio la decidi tu: il bot non conosce il tuo capitale. Regole: stop sempre impostato all'apertura; dopo 3 stop di fila, basta per la giornata; prima prova in demo.
+La cifra di rischio la decidi tu (di solito 0,5–1% del conto) e la scrivi in `RISCHIO_DOLLARI` su Railway: il bot non conosce il tuo capitale. Regole: stop sempre impostato all'apertura; dopo 3 stop di fila, basta per la giornata; prima prova in demo.
 
 ---
 
@@ -197,6 +199,7 @@ Il bot usa circa 720 ore al mese: verifica che il piano Railway le copra.
 | `STRATEGIE_OMBRA` | strategie in solo registro; vince su `STRATEGIE_SPENTE`. `pullback_nasdaq` è in solo registro anche senza variabile: per riceverne i segnali va tolto da `OMBRA_PREDEFINITE` in `strategie_config.py` |
 | `GRAFICO_SEGNALI` | `no` per non ricevere il grafico dopo i segnali (default: inviato) |
 | `COMANDI_TELEGRAM` | `no` per spegnere i comandi in chat (default: attivi) |
+| `RISCHIO_DOLLARI` | dollari da rischiare per segnale: se c'è, i messaggi di entrata mostrano la riga 📦 con la quantità da aprire (es. `40`; default: nessuna riga) |
 | `RISCHIO_PER_TRADE`, `MAX_RISCHIO_TOTALE` | % usate per il blocco "Già aperti" (default 1,5 e 4) |
 | `ANT_ABILITA_SHORT`, `CAT_ABILITA_SHORT`, `AVGO_ABILITA_SHORT` | `1` o `0` (default: ANT 0, CAT e AVGO 1) |
 | `TICKER_ANT`, `TICKER_CAT`, `TICKER_AVGO` | simbolo Yahoo, se diverso da quello predefinito |
