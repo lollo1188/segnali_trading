@@ -14,6 +14,11 @@ Il resoconto settimanale riporta, per strategia: segnali, vinti/persi, PF in R,
 R totale, R atteso dal backtest sugli stessi trade chiusi (strategie_config.R_ATTESO),
 slittamento medio al momento dell'invio e ritardo medio rispetto alla chiusura della candela.
 
+Quando la posizione teorica di un segnale inviato si chiude (stop, target, ordine limite
+non eseguito, chiusura), il bot lo scrive su Telegram (da_avvisare, testo in main.py):
+chi non è ancora entrato sa che il segnale è finito. Gli intraday inviati sono controllati
+ogni 5 minuti, il resto ogni 30.
+
 ⚠️ Esito TEORICO: il bot non sa se hai aperto il CFD né a che prezzo.
 ⚠️ Solo stop, target o chiusura, come il backtest e come dicono i messaggi.
 ⚠️ Ordine limite (VWAP Oro): conta solo se il prezzo torna all'ingresso entro la validità
@@ -59,6 +64,16 @@ def _spread(name: str) -> float:
 def _candele(name: str) -> str:
     s = STRATEGIE.get(name)
     return s.candele if s else "15m"
+
+
+def durata_candela(name: str) -> pd.Timedelta:
+    return pd.Timedelta(_candele(name).replace("m", "min"))
+
+
+def intraday_inviato(r: dict) -> bool:
+    """Segnale intraday (ORB, VWAP, London Oro) inviato su Telegram, non solo registro."""
+    return (not r.get("ombra") and r["strategia"] in STRATEGIE
+            and STRATEGIE[r["strategia"]].chiusura in ("usa", "oro"))
 
 
 def percorso() -> str:
@@ -147,8 +162,9 @@ def registra_chiuso(name: str, ticker: str, entry: float, stop: float, uscita: f
 
 def aperti(ora: Optional[datetime] = None) -> List[dict]:
     """Posizioni teoriche ancora aperte: non ancora chiuse dalla valutazione e non scadute.
-    (Una posizione che ha toccato lo stop negli ultimi 30 minuti può risultare ancora aperta
-    finché la valutazione periodica non la chiude.)"""
+    (Una posizione che ha appena toccato lo stop può risultare ancora aperta finché la
+    valutazione periodica non la chiude: ogni 5 minuti per gli intraday inviati, ogni 30 per
+    le altre.)"""
     ora = ora or datetime.now(ROME_TZ)
     with _lock:
         return [dict(r) for r in _tutti() if r.get("esito") is None and r["scadenza"] > ora]
@@ -161,8 +177,7 @@ def da_chiudere(ora: Optional[datetime] = None, anticipo: timedelta = timedelta(
     ora = ora or datetime.now(ROME_TZ)
     with _lock:
         return [dict(r) for r in _tutti()
-                if r.get("esito") is None and not r.get("ombra") and not r.get("promemoria")
-                and r["strategia"] in STRATEGIE and STRATEGIE[r["strategia"]].chiusura in ("usa", "oro")
+                if r.get("esito") is None and not r.get("promemoria") and intraday_inviato(r)
                 and (r.get("ordine") != "limite" or r.get("eseguito") is not None)
                 and r["scadenza"] - anticipo <= ora < r["scadenza"]]
 
@@ -192,7 +207,7 @@ def _valuta_uno(rec: dict, df: pd.DataFrame, ora: datetime) -> bool:
     if rischio <= 0:
         rec.update(esito="NON VALIDO", chiuso=ora)
         return True
-    passo = pd.Timedelta(_candele(rec["strategia"]).replace("m", "min"))
+    passo = durata_candela(rec["strategia"])
     inizio = rec["candela_fine"]
     if rec.get("ordine") == "limite":
         esito = _esegui_limite(rec, df, ora, passo, d)
@@ -209,6 +224,7 @@ def _valuta_uno(rec: dict, df: pd.DataFrame, ora: datetime) -> bool:
         toccato = esito_candela(b["High"], b["Low"], d, sl, tp)
         if toccato:
             esito, uscita = toccato[0].upper(), toccato[1]
+            rec["toccato"] = ts.to_pydatetime()          # inizio della candela
             break
     if esito is None:
         if ora < rec["scadenza"] + passo:
@@ -247,7 +263,7 @@ def _esegui_limite(rec: dict, df: pd.DataFrame, ora: datetime, passo, d: int) ->
         if stop_subito:                                  # stop nella candela dell'esecuzione
             rischio = abs(px - sl)
             costo_r = costo_in_r(_spread(rec["strategia"]), px, rischio) if rischio else 0.0
-            rec.update(esito="STOP", uscita=float(sl), chiuso=ora,
+            rec.update(esito="STOP", uscita=float(sl), chiuso=ora, toccato=ts.to_pydatetime(),
                        r=round((sl - px) * d / rischio - costo_r, 3) if rischio else None)
             return True
         return None
@@ -258,13 +274,16 @@ def _esegui_limite(rec: dict, df: pd.DataFrame, ora: datetime, passo, d: int) ->
 
 
 def valuta(scarica: Callable[[str, str, str], Optional[pd.DataFrame]],
-           ora: Optional[datetime] = None) -> List[dict]:
-    """Chiude le posizioni teoriche concluse. `scarica(ticker, period, interval)` deve
-    restituire candele con indice in ora italiana (es. strategies.get_data)."""
+           ora: Optional[datetime] = None,
+           filtro: Optional[Callable[[dict], bool]] = None) -> List[dict]:
+    """Chiude le posizioni teoriche concluse (solo quelle per cui filtro(rec) è vero, se dato).
+    `scarica(ticker, period, interval)` deve restituire candele con indice in ora italiana
+    (es. strategies.get_data)."""
     ora = ora or datetime.now(ROME_TZ)
     chiusi, cache = [], {}
     with _lock:
-        aperti = [r for r in _tutti() if r.get("esito") is None and r["candela_fine"] < ora]
+        aperti = [r for r in _tutti() if r.get("esito") is None and r["candela_fine"] < ora
+                  and (filtro is None or filtro(r))]
         for rec in aperti:
             iv = _candele(rec["strategia"])
             chiave = (rec["ticker"], iv)
@@ -281,6 +300,29 @@ def valuta(scarica: Callable[[str, str, str], Optional[pd.DataFrame]],
         if chiusi:
             _salva()
     return chiusi
+
+
+ESITI_DA_AVVISARE = ("STOP", "TARGET", "NON ESEGUITO", "CHIUSURA")
+AVVISO_ENTRO = timedelta(hours=12)
+
+
+def da_avvisare(chiusi: List[dict], ora: Optional[datetime] = None) -> List[dict]:
+    """Tra le posizioni appena chiuse da valuta(), quelle da comunicare su Telegram:
+    segnali inviati (non solo registro, non ritracciamento), chiusi da stop, target,
+    ordine limite non eseguito o chiusura forzata. La chiusura forzata intraday è esclusa
+    se è già partito il promemoria di chiusura. Niente avvisi vecchi (bot fermo a lungo)."""
+    ora = ora or datetime.now(ROME_TZ)
+    scelti = []
+    for r in chiusi:
+        if r.get("ombra") or r.get("giornaliero") or r.get("esito") not in ESITI_DA_AVVISARE:
+            continue
+        if r["esito"] == "CHIUSURA" and r.get("promemoria"):
+            continue
+        quando = r.get("toccato") or r.get("chiuso") or ora
+        if ora - quando > AVVISO_ENTRO:
+            continue
+        scelti.append(dict(r))
+    return scelti
 
 
 def _num(x: float, dec: int = 2) -> str:
