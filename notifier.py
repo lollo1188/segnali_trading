@@ -194,13 +194,24 @@ def _quantita(distanza: float) -> str:
     return f"{RISCHIO_DOLLARI / abs(distanza):.2f}"
 
 
-def _riga_quantita(distanza: float) -> str:
-    q = _quantita(distanza)
+def _amount(x: float) -> str:
+    """Cifra in dollari da scrivere nel campo Amount di Revolut: positiva, arrotondata al
+    dollaro (lo scarto sulla distanza è di pochi centesimi di punto)."""
+    return f"{abs(x):.0f}"
+
+
+def _blocco_revolut(stop_dist: float, target_dist=None) -> str:
+    """Cosa inserire su Revolut: quantità (rischio / distanza dello stop, 1 $ per punto),
+    stop e take profit in Amount. Vuoto senza RISCHIO_DOLLARI."""
+    q = _quantita(stop_dist)
     if not q:
         return ""
-    r = f"{RISCHIO_DOLLARI:g}"
-    return (f"📦 <b>QUANTITÀ</b>  <code>{q}</code> per rischiare {r} $ "
-            f"(su Revolut controlla Amount dello stop ≈ −{r} $)\n")
+    righe = ["📦 <b>Su Revolut</b>",
+             f"Quantità <code>{q}</code>",
+             f"Stop loss · Amount <code>{_amount(RISCHIO_DOLLARI)}</code> $"]
+    if target_dist:
+        righe.append(f"Take profit · Amount <code>{_amount(RISCHIO_DOLLARI * abs(target_dist) / abs(stop_dist))}</code> $")
+    return "\n".join(righe) + "\n"
 
 
 def _livelli(signal: dict):
@@ -212,22 +223,31 @@ def _livelli(signal: dict):
     return entry, sl, tp, signal.get("direzione") == "LONG"
 
 
+def _tabella_livelli(entry: float, sl: float, tp: float, future: bool) -> str:
+    """Tabella a larghezza fissa (circa 35 caratteri, entra nello schermo del telefono):
+    distanza dall'ingresso, percentuale per "Distance" e livello. Oro: senza livelli,
+    perché il future di Yahoo non vale su Revolut."""
+    def riga(nome, dist, perc, livello=""):
+        return f"{nome:<8}{dist:>9}{perc:>8}{livello:>10}".rstrip()
+    def pc(d):
+        return f"{abs(d) / abs(entry) * 100:.2f}%" if entry else ""
+    righe = [riga("", "Distanza", "%", "" if future else "Livello")]
+    righe.append("Entra   al tuo prezzo" if future else riga("Entra", "—", "—", f"{entry:.2f}"))
+    righe.append(riga("Stop", f"{sl - entry:+.2f}", pc(sl - entry), "" if future else f"{sl:.2f}"))
+    righe.append(riga("Target", f"{tp - entry:+.2f}", pc(tp - entry), "" if future else f"{tp:.2f}"))
+    return "<pre>" + html.escape("\n".join(righe)) + "</pre>\n"
+
+
 def _blocco_livelli(signal: dict) -> str:
-    """Entrata, poi stop e target: prima la distanza dall'ingresso (vale anche coi prezzi di
-    Revolut), poi il livello. Etichette in grassetto, numeri in evidenza."""
+    """Tabella di entrata, stop e target (distanza, percentuale, livello), poi il blocco
+    "Su Revolut" con i numeri da inserire (quantità, stop e take profit in Amount)."""
     lv = _livelli(signal)
     if lv is None:
         return ""
     entry, sl, tp, _ = lv
-    if signal.get("prezzi_future"):            # oro: i livelli del future su Revolut non valgono
-        return (f"▶️ <b>ENTRA</b> al tuo prezzo su Revolut\n"
-                f"🛑 <b>STOP</b>  {_dist(sl - entry)}{_perc(sl - entry, entry)} dall'ingresso\n"
-                f"✅ <b>TARGET</b>  {_dist(tp - entry)}{_perc(tp - entry, entry)} dall'ingresso\n"
-                + _riga_quantita(sl - entry))
-    return (f"▶️ <b>ENTRA</b>  {_px(entry)}\n"
-            f"🛑 <b>STOP</b>  {_dist(sl - entry)}{_perc(sl - entry, entry)} → {_px(sl)}\n"
-            f"✅ <b>TARGET</b>  {_dist(tp - entry)}{_perc(tp - entry, entry)} → {_px(tp)}\n"
-            + _riga_quantita(sl - entry))
+    future = bool(signal.get("prezzi_future"))   # oro: i livelli del future su Revolut non valgono
+    revolut = _blocco_revolut(sl - entry, tp - entry)
+    return _tabella_livelli(entry, sl, tp, future) + (f"\n{revolut}" if revolut else "")
 
 
 def _scaduto(px: float, sl: float, tp: float, is_long: bool) -> bool:
@@ -344,14 +364,14 @@ def send_telegram(signal: dict) -> bool:
 
     avviso_oro = ""
     if signal.get("prezzi_future") and lv is not None:
-        avviso_oro = ("⚠️ <b>Oro: prezzi del future</b>, non di Revolut: usa le <b>distanze</b> "
-                      "dal tuo prezzo d'ingresso\n")
+        avviso_oro = ("⚠️ <b>Oro: prezzi del future</b>, non di Revolut: usa <b>distanze</b>, "
+                      "percentuali o Amount dal tuo prezzo d'ingresso\n")
 
     nota = _nota_breve(signal.get("note", ""))
     msg = (
         f"{direzione} · <b>{nome}</b>\n"
         f"{sotto}\n"
-        f"{_blocco_livelli(signal)}"
+        f"\n{_blocco_livelli(signal)}\n"
         f"{' · '.join(gestione)}\n"
         f"{avviso_oro}"
         f"\n"
@@ -389,7 +409,7 @@ def send_pullback(m: dict) -> bool:
             f"Con ingresso a <code>{m['close']:.2f}</code> sarebbe ≈ <code>{m['close'] - m['stop_dist']:.2f}</code>\n"
             f"🎯 <b>USCITA</b>: quando la chiusura supera la media a 5 giorni (ora <code>{m['sma5']:.2f}</code>), "
             f"si vende all'apertura del giorno dopo. Massimo 10 giorni.\n"
-            + (_riga_quantita(m['stop_dist']) or
+            + (_blocco_revolut(m['stop_dist']) or
                f"📏 Size = (capitale × % rischio) / <code>{m['stop_dist']:.2f}</code>\n") +
             f"{riga_ev}"
             f"{m.get('rischio_aperti', '')}"

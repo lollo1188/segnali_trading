@@ -58,10 +58,17 @@ La tabella elenca tutte le strategie del codice: quali sono accese, spente o in 
 ```
 🟢 LONG · ORB S&P500
 S&P 500 · 15min · candela 16:15–16:30
-▶️ ENTRA  7277.96
-🛑 STOP  -125.30 (1.72%) → 7152.66
-✅ TARGET  +313.25 (4.30%) → 7591.21
-📦 QUANTITÀ  0.32 per rischiare 40 $ (su Revolut controlla Amount dello stop ≈ −40 $)
+
+         Distanza       %   Livello
+Entra           —       —   7277.96
+Stop      -125.30   1.72%   7152.66
+Target    +313.25   4.30%   7591.21
+
+📦 Su Revolut
+Quantità 0.32
+Stop loss · Amount 40 $
+Take profit · Amount 100 $
+
 R:R 1:2.5 · chiudi entro le 21:45
 
 🟡 Ora 7295.00 (+17.04, 14% del rischio contro di te): slittamento moderato · R:R ora 1:2.1
@@ -70,10 +77,10 @@ R:R 1:2.5 · chiudi entro le 21:45
 Rischio max 1,5% · prezzi Yahoo: confronta con Revolut · 23/11 16:32
 ```
 
-- Nell'app i numeri compaiono **in evidenza** (carattere monospazio colorato): un tocco li copia. Per stop e target viene **prima la distanza** dall'ingresso, poi la stessa distanza **in percentuale** e infine il livello.
+- **Tabella dei livelli:** per entrata, stop e target la **distanza** dall'ingresso, la stessa distanza **in percentuale** e il **livello**. È in carattere a larghezza fissa perché le colonne restino allineate; toccandola Telegram copia tutto il blocco, quindi serve da guardare. I numeri da inserire su Revolut sono nel blocco 📦 sotto, dove un tocco copia il singolo numero.
 - **Tutti i prezzi sono di Yahoo Finance**, non di Revolut. Su Revolut usa le **distanze** (−125.30, +313.25) applicate al tuo prezzo d'ingresso, oppure la **percentuale** (es. `(1.72%)`) con l'opzione **Distance** di stop e take profit: vale uguale da qualunque prezzo entri. Controlla che il "Price" mostrato da Revolut sia vicino al livello atteso.
   - Esempio: entri a 7280,00, quindi lo stop va a 7280,00 − 125,30 = 7154,70.
-- **Oro:** il bot legge il future COMEX (`GC=F`), mentre Revolut usa lo spot (XAU). I prezzi differiscono di decine di dollari, quindi i messaggi dell'oro mostrano **solo le distanze** dal tuo prezzo d'ingresso. Il prezzo Yahoo dell'oro è anche in ritardo di circa 10 minuti.
+- **Oro:** il bot legge il future COMEX (`GC=F`), mentre Revolut usa lo spot (XAU). I prezzi differiscono di decine di dollari, quindi nella tabella dell'oro ci sono **solo distanze e percentuali** (niente livelli) dal tuo prezzo d'ingresso; il blocco 📦 in Amount vale uguale. Il prezzo Yahoo dell'oro è anche in ritardo di circa 10 minuti.
 - **VWAP Oro: ordine limite.** Invece della tabella dello slittamento il messaggio dice di mettere un **ordine limite** (es. "compra 3.50 sotto il prezzo che vedi ora su Revolut"), valido 1 ora: se non viene eseguito, annullalo. Revolut accetta stop e target solo a ordine eseguito, quindi impostali subito dopo con le distanze indicate. Se il prezzo è già pari o migliore dell'ingresso, il messaggio dice di entrare a mercato. Nel backtest l'entrata a mercato annulla il vantaggio di questa strategia ([docs/BACKTEST.md](docs/BACKTEST.md)).
 - **Riga "Ora": slittamento** rispetto all'entry, misurato al momento dell'invio.
   - Tra parentesi: di quanti punti si è spostato il prezzo e quanto vale in % del rischio (entry − stop). "Contro di te" = entreresti a un prezzo peggiore (più alto per un LONG, più basso per uno SHORT); "a tuo favore" = migliore.
@@ -87,15 +94,19 @@ Rischio max 1,5% · prezzi Yahoo: confronta con Revolut · 23/11 16:32
   | ⛔ | stop o target già superati, o R:R sotto 1 | non entrare |
 
 - **"Entrando ora"** riporta stop e target alle stesse distanze, partendo dal prezzo attuale. Compare solo se lo slittamento è contro di te per più del 10% del rischio.
-- **📦 Quantità** (solo se su Railway c'è `RISCHIO_DOLLARI`): quante unità aprire perché lo stop costi quella cifra. Su Revolut 1 unità di CFD vale 1 $ per punto (verificato su tutti gli strumenti usati), quindi quantità = rischio ÷ distanza dello stop: 40 ÷ 125,30 = 0,32. Vale anche entrando più tardi con le distanze di "Entrando ora" e, per l'oro, con le distanze dal tuo prezzo. Prima di confermare controlla che **Amount** nella schermata dello stop mostri circa la cifra scelta (Revolut può arrotondare la quantità). Lo stop resta quello del segnale: non calcolarlo da Amount con una quantità più grande, finirebbe troppo vicino.
+- **📦 Su Revolut** (solo se su Railway c'è `RISCHIO_DOLLARI`): i tre numeri da inserire.
+  - **Quantità**: quante unità aprire perché lo stop costi la cifra scelta. Su Revolut 1 unità di CFD vale 1 $ per punto (verificato su tutti gli strumenti usati), quindi quantità = rischio ÷ distanza dello stop: 40 ÷ 125,30 = 0,32.
+  - **Stop loss · Amount**: la cifra di rischio. Con quella quantità, Revolut mette lo stop proprio alla distanza del segnale.
+  - **Take profit · Amount**: rischio × distanza del target ÷ distanza dello stop (40 × 313,25 ÷ 125,30 = 100), arrotondato al dollaro.
+  - Vale da qualunque prezzo entri, anche più tardi con "Entrando ora" e per l'oro. Controllo: il "Price" che Revolut mostra per lo stop deve essere vicino al livello della tabella (per l'oro non serve, i prezzi sono diversi). Non usare Amount con una quantità più grande di quella indicata: lo stop finirebbe troppo vicino.
 - **📝 Motivo del segnale.** ORB: "Breakout OR high" = la candela ha chiuso sopra il massimo della prima candela di Wall Street (09:30–09:45 di New York, 15:30–15:45 italiane di solito), "Sopra VWAP" = il prezzo è sopra la media della giornata pesata per i volumi (per lo SHORT: sotto il minimo e sotto il VWAP). VWAP Oro: prezzo oltre 2 deviazioni standard dal VWAP, RSI e inizio del rimbalzo.
 - **Riga finale:** "Rischio max 1,5%" = non rischiare più dell'1,5% del capitale su questo segnale (vedi la quantità qui sotto); "prezzi Yahoo: confronta con Revolut" = i livelli sono di Yahoo, su Revolut possono differire di qualche punto; infine data e ora di invio (di solito 2 minuti dopo la chiusura della candela).
 - **Già aperti / rischio totale:** se ci sono altre posizioni teoriche aperte, il messaggio lo dice. Avvisa quando il rischio supera il limite (`MAX_RISCHIO_TOTALE`, default 4%) e quando le posizioni nello stesso gruppo vanno nella stessa direzione. I gruppi sono oro e azionario USA.
 
 **Come eseguire su Revolut**
 1. Controlla lo slittamento.
-2. Apri il CFD con stop e take profit.
-3. Usa la quantità del messaggio (📦) oppure calcolala: `quantità = rischio in $ / |entry − stop|`.
+2. Apri il CFD con la **quantità** del blocco 📦, poi imposta **stop loss** e **take profit** con l'opzione **Amount** e le cifre indicate.
+3. Senza `RISCHIO_DOLLARI` calcola la quantità: `quantità = rischio in $ / |entry − stop|`, e usa distanza o percentuale della tabella.
    - Esempio: 40 $ di rischio con stop a 125,30 punti danno 0,32 unità.
 
 La cifra di rischio la decidi tu (di solito 0,5–1% del conto) e la scrivi in `RISCHIO_DOLLARI` su Railway: il bot non conosce il tuo capitale. Regole: stop sempre impostato all'apertura; dopo 3 stop di fila, basta per la giornata; prima prova in demo.
@@ -199,7 +210,7 @@ Il bot usa circa 720 ore al mese: verifica che il piano Railway le copra.
 | `STRATEGIE_OMBRA` | strategie in solo registro; vince su `STRATEGIE_SPENTE`. `pullback_nasdaq` è in solo registro anche senza variabile: per riceverne i segnali va tolto da `OMBRA_PREDEFINITE` in `strategie_config.py` |
 | `GRAFICO_SEGNALI` | `no` per non ricevere il grafico dopo i segnali (default: inviato) |
 | `COMANDI_TELEGRAM` | `no` per spegnere i comandi in chat (default: attivi) |
-| `RISCHIO_DOLLARI` | dollari da rischiare per segnale: se c'è, i messaggi di entrata mostrano la riga 📦 con la quantità da aprire (es. `40`; default: nessuna riga) |
+| `RISCHIO_DOLLARI` | dollari da rischiare per segnale: se c'è, i messaggi di entrata mostrano il blocco 📦 "Su Revolut" con quantità, stop loss e take profit in Amount (es. `40`; default: nessun blocco) |
 | `RISCHIO_PER_TRADE`, `MAX_RISCHIO_TOTALE` | % usate per il blocco "Già aperti" (default 1,5 e 4) |
 | `ANT_ABILITA_SHORT`, `CAT_ABILITA_SHORT`, `AVGO_ABILITA_SHORT` | `1` o `0` (default: ANT 0, CAT e AVGO 1) |
 | `TICKER_ANT`, `TICKER_CAT`, `TICKER_AVGO` | simbolo Yahoo, se diverso da quello predefinito |
