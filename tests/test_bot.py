@@ -99,8 +99,8 @@ def test_messaggio_mostra_il_rischio(bot, monkeypatch):
     notifier.send_telegram(sig)
     assert "Già aperti" in testi[0]
     assert "🔴 <b>SHORT</b>" not in testi[0] and "🟢 <b>LONG</b> · <b>ORB S&amp;P500</b>" in testi[0]
-    assert "🛑 <b>STOP</b>  <code>-1.00</code> (1.00%) → <code>99.00</code>" in testi[0]
-    assert "✅ <b>TARGET</b>  <code>+2.50</code> (2.50%) → <code>102.50</code>" in testi[0]
+    assert "Stop        -1.00   1.00%     99.00" in testi[0]
+    assert "Target      +2.50   2.50%    102.50" in testi[0]
 
 
 def test_messaggio_compatto(monkeypatch):
@@ -113,9 +113,11 @@ def test_messaggio_compatto(monkeypatch):
                             "rr": "1:2.5", "chiudi_entro": "18:45", "prezzo_attuale": "100.60",
                             "note": "Breakout OR high 99.50 | Sopra VWAP | Chiudi entro 18:45"})
     t = testi[0]
-    assert "▶️ <b>ENTRA</b>  <code>100.00</code>" in t and "TP1" not in t and "pareggio" not in t
-    assert "🛑 <b>STOP</b>  <code>-2.00</code> (2.00%) → <code>98.00</code>" in t
-    assert "✅ <b>TARGET</b>  <code>+5.00</code> (5.00%) → <code>105.00</code>" in t
+    assert ("<pre>         Distanza       %   Livello\n"
+            "Entra           —       —    100.00\n"
+            "Stop        -2.00   2.00%     98.00\n"
+            "Target      +5.00   5.00%    105.00</pre>") in t
+    assert "TP1" not in t and "pareggio" not in t
     assert "R:R 1:2.5 · chiudi entro le 18:45" in t
     assert "📝 Breakout OR high 99.50 · Sopra VWAP\n" in t                 # chiusura non ripetuta
     assert "🔴 Ora <code>100.60</code>" in t and "30% del rischio contro di te" in t   # 0,60/2 = 30%: forte
@@ -124,9 +126,9 @@ def test_messaggio_compatto(monkeypatch):
                             "timeframe": "15min", "direzione": "SHORT", "entry": "3650.00", "sl": "3661.60",
                             "tp": "3628.80", "rr": "~1.8:1", "prezzo_attuale": "3700.00", "note": ""})
     t = testi[1]
-    assert "🔴 <b>SHORT</b>" in t and "usa le <b>distanze</b>" in t
-    assert "🛑 <b>STOP</b>  <code>+11.60</code> (0.32%) dall'ingresso" in t
-    assert "✅ <b>TARGET</b>  <code>-21.20</code> (0.58%) dall'ingresso" in t
+    assert "🔴 <b>SHORT</b>" in t and "usa <b>distanze</b>" in t
+    assert ("<pre>         Distanza       %\nEntra   al tuo prezzo\n"
+            "Stop       +11.60   0.32%\nTarget     -21.20   0.58%</pre>") in t
     assert "⛔ <b>NON ENTRARE</b>: prezzo ora <code>+50.00</code>" in t and "📝" not in t
     assert "3650.00" not in t and "3661.60" not in t and "3700.00" not in t   # nessun prezzo del future
     notifier.send_telegram({"strategia": "🟢 LONDON SWEEP ORO", "asset": "Oro (future COMEX GC)",
@@ -552,12 +554,14 @@ def test_quantita_per_rischio_fisso(monkeypatch):
         assert notifier._rischio_dollari() == atteso
     monkeypatch.setattr(notifier, "RISCHIO_DOLLARI", 0.0)
     sig = {"direzione": "LONG", "entry": "6900", "sl": "6880", "tp": "6950"}
-    assert "QUANTITÀ" not in notifier._blocco_livelli(sig)
+    assert "Su Revolut" not in notifier._blocco_livelli(sig)
     monkeypatch.setattr(notifier, "RISCHIO_DOLLARI", 40.0)
     t = notifier._blocco_livelli(sig)
-    assert "📦 <b>QUANTITÀ</b>  <code>2.00</code> per rischiare 40 $" in t and "Amount" in t
+    assert ("📦 <b>Su Revolut</b>\nQuantità <code>2.00</code>\n"
+            "Stop loss · Amount <code>40</code> $\nTake profit · Amount <code>100</code> $\n") in t
     oro = {"direzione": "LONG", "entry": "4330", "sl": "4322.9", "tp": "4347.75", "prezzi_future": True}
-    assert "<code>5.63</code> per rischiare 40 $" in notifier._blocco_livelli(oro)
+    t = notifier._blocco_livelli(oro)
+    assert "Quantità <code>5.63</code>" in t and "Take profit · Amount <code>100</code> $" in t
     # "Entrando ora" sposta stop e target della stessa distanza: la quantità resta quella
     tardi = dict(sig, direzione="SHORT", sl="6920", tp="6850", prezzo_attuale="6895")
     assert "Entrando ora: stop <code>6915.00</code>" in notifier._blocco_slittamento(tardi)
@@ -575,4 +579,5 @@ def test_quantita_nel_ritracciamento(monkeypatch):
     assert "Size = (capitale" in testi[0]
     monkeypatch.setattr(notifier, "RISCHIO_DOLLARI", 40.0)
     notifier.send_pullback(m)
-    assert "<code>0.20</code> per rischiare 40 $" in testi[1] and "Size = (capitale" not in testi[1]
+    assert "Quantità <code>0.20</code>\nStop loss · Amount <code>40</code> $\n" in testi[1]
+    assert "Take profit" not in testi[1] and "Size = (capitale" not in testi[1]
