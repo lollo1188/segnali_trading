@@ -212,7 +212,7 @@ Il bot usa circa 720 ore al mese: verifica che il piano Railway le copra.
 | `GRAFICO_SEGNALI` | `no` per non ricevere il grafico dopo i segnali (default: inviato) |
 | `COMANDI_TELEGRAM` | `no` per spegnere i comandi in chat (default: attivi) |
 | `RISCHIO_DOLLARI` | dollari da rischiare per segnale: se c'è, i messaggi di entrata mostrano il blocco 📦 "Su Revolut" con quantità (e margine stimato), stop loss e take profit in Amount (es. `40`; default: nessun blocco) |
-| `RISCHIO_PER_TRADE`, `MAX_RISCHIO_TOTALE` | % usate per il blocco "Già aperti" (default 1,5 e 4) |
+| `RISCHIO_PER_TRADE`, `MAX_RISCHIO_TOTALE` | % usate per il blocco "Già aperti" (default 1,5 e 4). Tutti i numeri accettano anche la virgola (`1,5`) |
 | `ANT_ABILITA_SHORT`, `CAT_ABILITA_SHORT`, `AVGO_ABILITA_SHORT` | `1` o `0` (default: ANT 0, CAT e AVGO 1) |
 | `TICKER_ANT`, `TICKER_CAT`, `TICKER_AVGO` | simbolo Yahoo, se diverso da quello predefinito |
 

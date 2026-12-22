@@ -214,3 +214,13 @@ def test_orari_wall_street_e_durata_candele():
     assert registro.durata_candela("pullback_sp500") == pd.Timedelta(days=1)
     assert "1d" not in strategies._MINUTI_INTERVALLO            # solo intraday per gli avvisi
     assert all(strategies._MINUTI_INTERVALLO[k] == MINUTI_CANDELA[k] for k in strategies._MINUTI_INTERVALLO)
+
+
+def test_numero_da_env_accetta_la_virgola(monkeypatch):
+    """Variabili numeriche di Railway: "1,5" vale come "1.5"; assente, vuota o non valida → default."""
+    from strategie_config import numero_da_env
+    for valore, atteso in (("1,5", 1.5), ("2", 2.0), (" 4.5 ", 4.5), ("", 3.0), ("abc", 3.0)):
+        monkeypatch.setenv("PROVA_NUMERO", valore)
+        assert numero_da_env("PROVA_NUMERO", 3.0) == atteso
+    monkeypatch.delenv("PROVA_NUMERO")
+    assert numero_da_env("PROVA_NUMERO", 3.0) == 3.0

@@ -12,6 +12,8 @@ import io
 import logging
 from typing import Optional
 
+from notifier import nome_strategia, testo_chiusura
+
 logger = logging.getLogger(__name__)
 
 SFONDO, TESTO, TENUE = "#17212b", "#e6edf3", "#7d8b99"
@@ -20,14 +22,6 @@ FASCIA = "#24384a"
 
 PIEDE_YAHOO = "Prezzi Yahoo: su Revolut usa livello, distanza o % (Distance)"
 PIEDE_FUTURE = "Oro: distanza o % (Distance) dal tuo prezzo su Revolut"
-
-
-def _nome(signal: dict) -> str:
-    """Nome della strategia senza l'emoji iniziale (come nel titolo del messaggio)."""
-    nome = signal.get("strategia", "")
-    if nome[:1] and not nome[:1].isalnum():
-        nome = nome.split(" ", 1)[-1]
-    return nome
 
 
 def sottotitolo(signal: dict) -> str:
@@ -40,14 +34,11 @@ def sottotitolo(signal: dict) -> str:
         parti.append(f"candela delle {signal['candela'].split('–')[0].strip()}")
     if signal.get("rr"):
         parti.append(f"R:R {signal['rr']}")
-    tf = signal.get("timeframe", "")
     if signal.get("ordine") == "limite":
         minuti = signal.get("limite_minuti", 60)
         parti.append("ordine limite valido 1 ora" if minuti == 60 else f"ordine limite valido {minuti} min")
-    elif "4H" in tf or "1H" in tf:
-        parti.append("swing, può restare aperto la notte")
     else:
-        parti.append(f"chiudi entro le {signal.get('chiudi_entro', '21:45')}")
+        parti.append(testo_chiusura(signal))
     return " · ".join(parti)
 
 
@@ -92,7 +83,7 @@ def disegna_segnale(signal: dict) -> Optional[bytes]:
                      fontsize=20, fontweight="bold", va="center")
         fig.canvas.draw()
         bb = t.get_window_extent().transformed(fig.transFigure.inverted())
-        fig.text(bb.x1 + 0.012, 0.92, f"· {_nome(signal)}", color=TESTO, fontsize=18,
+        fig.text(bb.x1 + 0.012, 0.92, f"· {nome_strategia(signal)}", color=TESTO, fontsize=18,
                  fontweight="bold", va="center")
         fig.text(0.04, 0.845, sottotitolo(signal), color=TENUE, fontsize=11, va="center")
 

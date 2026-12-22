@@ -602,3 +602,16 @@ def test_quantita_nel_ritracciamento(monkeypatch):
     notifier.send_pullback(dict(m, ticker="^GSPC"))
     assert "Quantità <code>0.20</code> · margine ≈ 70 $ (leva 20x)\n" in testi[2]
     assert "Take profit" not in testi[1] and "Size = (capitale" not in testi[1]
+
+
+def test_chiusura_uguale_in_messaggio_e_immagine():
+    """La riga "chiudi entro" / swing è la stessa nel messaggio e nella didascalia dell'immagine."""
+    import notifier, grafico
+    intraday = {"strategia": "🟢 ORB CAT", "timeframe": "15min", "chiudi_entro": "18:45", "rr": "1:2.5"}
+    swing = {"strategia": "Kumo Oro 4H", "timeframe": "4H (swing)", "rr": "1:2"}
+    assert notifier.testo_chiusura(intraday) == "chiudi entro le 18:45"
+    assert notifier.testo_chiusura({"timeframe": "15min"}) == "chiudi entro le 21:45"
+    assert notifier.testo_chiusura(swing) == "swing, può restare aperto la notte"
+    assert notifier.nome_strategia(intraday) == "ORB CAT"
+    for s in (intraday, swing):
+        assert grafico.sottotitolo(s).endswith(notifier.testo_chiusura(s))

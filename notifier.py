@@ -5,7 +5,8 @@ from datetime import timedelta
 from datetime import datetime
 import pytz
 
-from strategie_config import STRATEGIE, R_ATTESO, APERTURA_USA_ET, LEVA_REVOLUT
+from strategie_config import (STRATEGIE, R_ATTESO, APERTURA_USA_ET, LEVA_REVOLUT,
+                              CHIUSURA_INTRADAY_ORO, numero_da_env)
 
 logger       = logging.getLogger(__name__)
 ROME_TZ      = pytz.timezone("Europe/Rome")
@@ -18,15 +19,8 @@ API          = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
 def _rischio_dollari() -> float:
     """RISCHIO_DOLLARI (Railway): dollari da rischiare per segnale, per la riga della quantità.
     Su Revolut 1 unità di CFD vale 1 $ per punto: quantità = rischio / distanza dello stop.
-    Assente, vuota o non valida = nessuna riga."""
-    valore = os.environ.get("RISCHIO_DOLLARI", "").strip().replace(",", ".")
-    if not valore:
-        return 0.0
-    try:
-        return max(float(valore), 0.0)
-    except ValueError:
-        logger.warning("RISCHIO_DOLLARI non valido: niente quantità nei messaggi")
-        return 0.0
+    Assente, vuota, non valida o negativa = nessuna riga."""
+    return max(numero_da_env("RISCHIO_DOLLARI", 0.0), 0.0)
 
 
 RISCHIO_DOLLARI = _rischio_dollari()
@@ -348,6 +342,27 @@ def _blocco_limite(signal: dict, adesso: datetime) -> str:
             f"valido fino alle <b>{valido}</b>. Se non viene eseguito, annullalo\n" + dopo)
 
 
+def nome_strategia(signal: dict) -> str:
+    """Nome della strategia senza l'emoji iniziale (titolo del messaggio e dell'immagine)."""
+    nome = signal.get("strategia", "")
+    if nome[:1] and not nome[:1].isalnum():
+        nome = nome.split(" ", 1)[-1]
+    return nome
+
+
+def is_swing(signal: dict) -> bool:
+    """Strategie swing (Kumo, timeframe 1H/4H): possono restare aperte la notte."""
+    tf = signal.get("timeframe", "")
+    return "4H" in tf or "1H" in tf
+
+
+def testo_chiusura(signal: dict) -> str:
+    """Quando chiudere: swing o "chiudi entro le HH:MM" (messaggio e immagine)."""
+    if is_swing(signal):
+        return "swing, può restare aperto la notte"
+    return f"chiudi entro le {signal.get('chiudi_entro') or CHIUSURA_INTRADAY_ORO.strftime('%H:%M')}"
+
+
 def _nota_breve(nota: str) -> str:
     """Toglie dalla nota della strategia ciò che il messaggio mostra già altrove."""
     parti = [p.strip() for p in (nota or "").split("|")]
@@ -361,12 +376,9 @@ def send_telegram(signal: dict) -> bool:
     lv = _livelli(signal)
     is_long = signal.get("direzione") == "LONG"
     tf = signal.get("timeframe", "")
-    swing = "4H" in tf or "1H" in tf
 
     # Titolo: direzione ben visibile + nome della strategia (senza l'emoji iniziale)
-    nome = signal.get("strategia", "")
-    if nome[:1] and not nome[:1].isalnum():
-        nome = nome.split(" ", 1)[-1]
+    nome = nome_strategia(signal)
     direzione = "🟢 <b>LONG</b>" if is_long else "🔴 <b>SHORT</b>"
     sotto = " · ".join(x for x in (signal.get("asset", ""), tf.replace(" (swing)", ""),
                                   f"candela {signal['candela'].replace(' CET', '')}" if signal.get("candela") else "")
@@ -374,8 +386,7 @@ def send_telegram(signal: dict) -> bool:
 
     # Riga di gestione sotto i livelli
     gestione = [f"R:R {signal['rr']}"] if signal.get("rr") else []
-    gestione.append("swing, può restare aperto la notte" if swing
-                    else f"chiudi entro le {signal.get('chiudi_entro', '21:45')}")
+    gestione.append(testo_chiusura(signal))
 
     avviso_oro = ""
     if signal.get("prezzi_future") and lv is not None:
