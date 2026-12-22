@@ -9,6 +9,7 @@ Registro, rischio totale, buongiorno, misura dei ritardi e backtest leggono da q
 nome, strumento, gruppo, costi e regola di chiusura teorica.
 Un test (tests/test_config.py) controlla che ogni strategia abbia il suo job.
 """
+import logging
 import os
 from dataclasses import dataclass
 from datetime import time
@@ -21,6 +22,24 @@ TICKER_NASDAQ = "^NDX"
 TICKER_ANT = os.environ.get("TICKER_ANT", "ANT")     # Anthropic PBC, Nasdaq (da giovedì 19/11/2026)
 TICKER_CAT = os.environ.get("TICKER_CAT", "CAT")     # Caterpillar, NYSE
 TICKER_AVGO = os.environ.get("TICKER_AVGO", "AVGO")  # Broadcom, Nasdaq
+
+def numero_da_env(nome: str, default: float) -> float:
+    """Numero da una variabile di Railway; accetta anche la virgola ("1,5").
+    Assente o vuota: default. Non valida: default, con un avviso nei log."""
+    valore = os.environ.get(nome, "").strip().replace(",", ".")
+    if not valore:
+        return default
+    try:
+        return float(valore)
+    except ValueError:
+        logging.getLogger(__name__).warning(f"{nome} non valido: uso {default}")
+        return default
+
+
+# Leva dei CFD su Revolut (dagli estratti del conto): serve solo per stimare nel messaggio
+# il margine che la quantità consigliata blocca (margine ≈ quantità × prezzo ÷ leva).
+LEVA_REVOLUT = {TICKER_GOLD: 20, TICKER_SP500: 20, TICKER_NASDAQ: 20,
+                TICKER_ANT: 5, TICKER_CAT: 5, TICKER_AVGO: 5}
 
 # ── Orari dell'oro (ora italiana) ─────────────────────────────────────────────
 # Usati da bot (strategies.py, main.py), backtest, registro e verifica: cambiali solo qui.

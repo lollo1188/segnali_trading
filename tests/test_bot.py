@@ -567,6 +567,25 @@ def test_quantita_per_rischio_fisso(monkeypatch):
     assert "Entrando ora: stop <code>6915.00</code>" in notifier._blocco_slittamento(tardi)
 
 
+def test_margine_accanto_alla_quantita(monkeypatch):
+    """Margine stimato = quantità × prezzo ÷ leva Revolut (20x oro e indici, 5x azioni),
+    con il prezzo attuale se c'è. Senza ticker o leva nota: solo la quantità."""
+    import notifier
+    from strategie_config import LEVA_REVOLUT, TICKER_GOLD, TICKER_SP500, TICKER_CAT
+    assert (LEVA_REVOLUT[TICKER_GOLD], LEVA_REVOLUT[TICKER_SP500], LEVA_REVOLUT[TICKER_CAT]) == (20, 20, 5)
+    monkeypatch.setattr(notifier, "RISCHIO_DOLLARI", 40.0)
+    sig = {"direzione": "LONG", "entry": "6900", "sl": "6880", "tp": "6950", "ticker": TICKER_SP500}
+    assert "Quantità <code>2.00</code> · margine ≈ 690 $ (leva 20x)\n" in notifier._blocco_livelli(sig)
+    sig["prezzo_attuale"] = "7000"
+    assert "· margine ≈ 700 $ (leva 20x)" in notifier._blocco_livelli(sig)
+    oro = {"direzione": "LONG", "entry": "4330", "sl": "4325", "tp": "4340", "ticker": TICKER_GOLD}
+    assert "Quantità <code>8.00</code> · margine ≈ 1.732 $ (leva 20x)" in notifier._blocco_livelli(oro)
+    cat = {"direzione": "SHORT", "entry": "600", "sl": "610", "tp": "580", "ticker": TICKER_CAT}
+    assert "Quantità <code>4.00</code> · margine ≈ 480 $ (leva 5x)" in notifier._blocco_livelli(cat)
+    del sig["ticker"]
+    assert "Quantità <code>2.00</code>\n" in notifier._blocco_livelli(sig)
+
+
 def test_quantita_nel_ritracciamento(monkeypatch):
     import notifier
     from datetime import date
@@ -580,4 +599,19 @@ def test_quantita_nel_ritracciamento(monkeypatch):
     monkeypatch.setattr(notifier, "RISCHIO_DOLLARI", 40.0)
     notifier.send_pullback(m)
     assert "Quantità <code>0.20</code>\nStop loss · Amount <code>40</code> $\n" in testi[1]
+    notifier.send_pullback(dict(m, ticker="^GSPC"))
+    assert "Quantità <code>0.20</code> · margine ≈ 70 $ (leva 20x)\n" in testi[2]
     assert "Take profit" not in testi[1] and "Size = (capitale" not in testi[1]
+
+
+def test_chiusura_uguale_in_messaggio_e_immagine():
+    """La riga "chiudi entro" / swing è la stessa nel messaggio e nella didascalia dell'immagine."""
+    import notifier, grafico
+    intraday = {"strategia": "🟢 ORB CAT", "timeframe": "15min", "chiudi_entro": "18:45", "rr": "1:2.5"}
+    swing = {"strategia": "Kumo Oro 4H", "timeframe": "4H (swing)", "rr": "1:2"}
+    assert notifier.testo_chiusura(intraday) == "chiudi entro le 18:45"
+    assert notifier.testo_chiusura({"timeframe": "15min"}) == "chiudi entro le 21:45"
+    assert notifier.testo_chiusura(swing) == "swing, può restare aperto la notte"
+    assert notifier.nome_strategia(intraday) == "ORB CAT"
+    for s in (intraday, swing):
+        assert grafico.sottotitolo(s).endswith(notifier.testo_chiusura(s))

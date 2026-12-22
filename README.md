@@ -65,7 +65,7 @@ Stop      -125.30   1.72%   7152.66
 Target    +313.25   4.30%   7591.21
 
 📦 Su Revolut
-Quantità 0.32
+Quantità 0.32 · margine ≈ 117 $ (leva 20x)
 Stop loss · Amount 40 $
 Take profit · Amount 100 $
 
@@ -96,6 +96,7 @@ Rischio max 1,5% · prezzi Yahoo: confronta con Revolut · 23/11 16:32
 - **"Entrando ora"** riporta stop e target alle stesse distanze, partendo dal prezzo attuale. Compare solo se lo slittamento è contro di te per più del 10% del rischio.
 - **📦 Su Revolut** (solo se su Railway c'è `RISCHIO_DOLLARI`): i tre numeri da inserire.
   - **Quantità**: quante unità aprire perché lo stop costi la cifra scelta. Su Revolut 1 unità di CFD vale 1 $ per punto (verificato su tutti gli strumenti usati), quindi quantità = rischio ÷ distanza dello stop: 40 ÷ 125,30 = 0,32.
+  - **Margine**: stima di quanto quella quantità blocca sul conto, quantità × prezzo ÷ leva (0,32 × 7295 ÷ 20 ≈ 117 $), con il prezzo al momento dell'invio. Leve di Revolut: 20x oro e indici, 5x azioni. Se supera il margine che hai libero non riesci ad aprirla: apri meno unità **lasciando lo stop alla distanza del segnale** (rischi meno della cifra scelta) oppure salta il segnale. È una stima: la cifra precisa la mostra Revolut nella schermata dell'ordine.
   - **Stop loss · Amount**: la cifra di rischio. Con quella quantità, Revolut mette lo stop proprio alla distanza del segnale.
   - **Take profit · Amount**: rischio × distanza del target ÷ distanza dello stop (40 × 313,25 ÷ 125,30 = 100), arrotondato al dollaro.
   - Vale da qualunque prezzo entri, anche più tardi con "Entrando ora" e per l'oro. Controllo: il "Price" che Revolut mostra per lo stop deve essere vicino al livello della tabella (per l'oro non serve, i prezzi sono diversi). Non usare Amount con una quantità più grande di quella indicata: lo stop finirebbe troppo vicino.
@@ -210,8 +211,8 @@ Il bot usa circa 720 ore al mese: verifica che il piano Railway le copra.
 | `STRATEGIE_OMBRA` | strategie in solo registro; vince su `STRATEGIE_SPENTE`. `pullback_nasdaq` è in solo registro anche senza variabile: per riceverne i segnali va tolto da `OMBRA_PREDEFINITE` in `strategie_config.py` |
 | `GRAFICO_SEGNALI` | `no` per non ricevere il grafico dopo i segnali (default: inviato) |
 | `COMANDI_TELEGRAM` | `no` per spegnere i comandi in chat (default: attivi) |
-| `RISCHIO_DOLLARI` | dollari da rischiare per segnale: se c'è, i messaggi di entrata mostrano il blocco 📦 "Su Revolut" con quantità, stop loss e take profit in Amount (es. `40`; default: nessun blocco) |
-| `RISCHIO_PER_TRADE`, `MAX_RISCHIO_TOTALE` | % usate per il blocco "Già aperti" (default 1,5 e 4) |
+| `RISCHIO_DOLLARI` | dollari da rischiare per segnale: se c'è, i messaggi di entrata mostrano il blocco 📦 "Su Revolut" con quantità (e margine stimato), stop loss e take profit in Amount (es. `40`; default: nessun blocco) |
+| `RISCHIO_PER_TRADE`, `MAX_RISCHIO_TOTALE` | % usate per il blocco "Già aperti" (default 1,5 e 4). Tutti i numeri accettano anche la virgola (`1,5`) |
 | `ANT_ABILITA_SHORT`, `CAT_ABILITA_SHORT`, `AVGO_ABILITA_SHORT` | `1` o `0` (default: ANT 0, CAT e AVGO 1) |
 | `TICKER_ANT`, `TICKER_CAT`, `TICKER_AVGO` | simbolo Yahoo, se diverso da quello predefinito |
 

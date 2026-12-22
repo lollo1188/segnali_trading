@@ -68,7 +68,7 @@ from grafico import disegna_segnale
 from news_filter import is_news_window, prossimo_sblocco, motivo_blocco, agenda_del_giorno
 from avvisi import Avvisi
 from strategie_config import (STRATEGIE, OMBRA_PREDEFINITE, NOME_STRUMENTO, giornaliere, FINESTRA_LONDON,
-                              INIZIO_ORB_SP500_ET, INIZIO_ORB_AZIONI_ET, FINESTRA_KUMO_NASDAQ_ET)
+                              INIZIO_ORB_SP500_ET, INIZIO_ORB_AZIONI_ET, FINESTRA_KUMO_NASDAQ_ET, numero_da_env)
 
 # Facoltativi: senza, il bot manda comunque i segnali (memoria, registro, ritardi, buongiorno).
 try:
@@ -212,16 +212,8 @@ def _esito_job(name, errore=None):
 # ── Rischio totale delle posizioni teoriche aperte ───────────────────────────
 # Su Railway → Variables (facoltative): RISCHIO_PER_TRADE (default 1.5, in % del capitale)
 # e MAX_RISCHIO_TOTALE (default 4). Servono solo per il calcolo mostrato nel messaggio.
-def _percentuale(nome_var, default):
-    try:
-        return float(os.environ.get(nome_var, default))
-    except ValueError:
-        logger.warning(f"{nome_var} non valido: uso {default}")
-        return default
-
-
-RISCHIO_PER_TRADE = _percentuale("RISCHIO_PER_TRADE", 1.5)
-MAX_RISCHIO_TOTALE = _percentuale("MAX_RISCHIO_TOTALE", 4.0)
+RISCHIO_PER_TRADE = numero_da_env("RISCHIO_PER_TRADE", 1.5)
+MAX_RISCHIO_TOTALE = numero_da_env("MAX_RISCHIO_TOTALE", 4.0)
 # Strumenti che si muovono insieme: due posizioni nella stessa direzione sullo stesso
 # gruppo sono quasi la stessa scommessa.
 GRUPPO = {k: s.gruppo for k, s in STRATEGIE.items()}
@@ -310,6 +302,7 @@ def run_check(name, fn, cooldown_h=None):
             except Exception as e:
                 logger.warning(f"[{name}] Prezzo attuale non disponibile: {type(e).__name__}")
             signal["rischio_aperti"] = blocco_rischio(name, signal["direzione"])
+            signal["ticker"] = SIGNAL_TICKER.get(name, "")   # leva per il margine nel messaggio
             if send_telegram(signal):
                 logger.info(f"[{name}] Segnale inviato: {signal['direzione']}")
                 register(name, signal["direzione"])
