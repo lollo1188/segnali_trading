@@ -310,6 +310,7 @@ def run_check(name, fn, cooldown_h=None):
             except Exception as e:
                 logger.warning(f"[{name}] Prezzo attuale non disponibile: {type(e).__name__}")
             signal["rischio_aperti"] = blocco_rischio(name, signal["direzione"])
+            signal["ticker"] = SIGNAL_TICKER.get(name, "")   # leva per il margine nel messaggio
             if send_telegram(signal):
                 logger.info(f"[{name}] Segnale inviato: {signal['direzione']}")
                 register(name, signal["direzione"])

@@ -22,6 +22,11 @@ TICKER_ANT = os.environ.get("TICKER_ANT", "ANT")     # Anthropic PBC, Nasdaq (da
 TICKER_CAT = os.environ.get("TICKER_CAT", "CAT")     # Caterpillar, NYSE
 TICKER_AVGO = os.environ.get("TICKER_AVGO", "AVGO")  # Broadcom, Nasdaq
 
+# Leva dei CFD su Revolut (dagli estratti del conto): serve solo per stimare nel messaggio
+# il margine che la quantità consigliata blocca (margine ≈ quantità × prezzo ÷ leva).
+LEVA_REVOLUT = {TICKER_GOLD: 20, TICKER_SP500: 20, TICKER_NASDAQ: 20,
+                TICKER_ANT: 5, TICKER_CAT: 5, TICKER_AVGO: 5}
+
 # ── Orari dell'oro (ora italiana) ─────────────────────────────────────────────
 # Usati da bot (strategies.py, main.py), backtest, registro e verifica: cambiali solo qui.
 CHIUSURA_INTRADAY_ORO = time(21, 45)   # chiusura forzata delle intraday sull'oro

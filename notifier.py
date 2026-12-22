@@ -5,7 +5,7 @@ from datetime import timedelta
 from datetime import datetime
 import pytz
 
-from strategie_config import STRATEGIE, R_ATTESO, APERTURA_USA_ET
+from strategie_config import STRATEGIE, R_ATTESO, APERTURA_USA_ET, LEVA_REVOLUT
 
 logger       = logging.getLogger(__name__)
 ROME_TZ      = pytz.timezone("Europe/Rome")
@@ -200,14 +200,28 @@ def _amount(x: float) -> str:
     return f"{abs(x):.0f}"
 
 
-def _blocco_revolut(stop_dist: float, target_dist=None) -> str:
-    """Cosa inserire su Revolut: quantità (rischio / distanza dello stop, 1 $ per punto),
-    stop e take profit in Amount. Vuoto senza RISCHIO_DOLLARI."""
+def _margine(quantita: str, prezzo, ticker: str) -> str:
+    """" · margine ≈ 1.132 $ (leva 20x)": stima del margine che la quantità blocca su Revolut
+    (quantità × prezzo ÷ leva). Vuoto se mancano prezzo o leva dello strumento."""
+    leva = LEVA_REVOLUT.get(ticker or "")
+    try:
+        prezzo = float(prezzo)
+    except (TypeError, ValueError):
+        return ""
+    if not leva or prezzo <= 0:
+        return ""
+    margine = float(quantita) * prezzo / leva
+    return f" · margine ≈ {margine:,.0f} $ (leva {leva}x)".replace(",", ".")
+
+
+def _blocco_revolut(stop_dist: float, target_dist=None, prezzo=None, ticker: str = "") -> str:
+    """Cosa inserire su Revolut: quantità (rischio / distanza dello stop, 1 $ per punto) con
+    il margine stimato, stop e take profit in Amount. Vuoto senza RISCHIO_DOLLARI."""
     q = _quantita(stop_dist)
     if not q:
         return ""
     righe = ["📦 <b>Su Revolut</b>",
-             f"Quantità <code>{q}</code>",
+             f"Quantità <code>{q}</code>{_margine(q, prezzo, ticker)}",
              f"Stop loss · Amount <code>{_amount(RISCHIO_DOLLARI)}</code> $"]
     if target_dist:
         righe.append(f"Take profit · Amount <code>{_amount(RISCHIO_DOLLARI * abs(target_dist) / abs(stop_dist))}</code> $")
@@ -246,7 +260,8 @@ def _blocco_livelli(signal: dict) -> str:
         return ""
     entry, sl, tp, _ = lv
     future = bool(signal.get("prezzi_future"))   # oro: i livelli del future su Revolut non valgono
-    revolut = _blocco_revolut(sl - entry, tp - entry)
+    prezzo = _prezzo_attuale(signal) or entry
+    revolut = _blocco_revolut(sl - entry, tp - entry, prezzo, signal.get("ticker", ""))
     return _tabella_livelli(entry, sl, tp, future) + (f"\n{revolut}" if revolut else "")
 
 
@@ -409,7 +424,7 @@ def send_pullback(m: dict) -> bool:
             f"Con ingresso a <code>{m['close']:.2f}</code> sarebbe ≈ <code>{m['close'] - m['stop_dist']:.2f}</code>\n"
             f"🎯 <b>USCITA</b>: quando la chiusura supera la media a 5 giorni (ora <code>{m['sma5']:.2f}</code>), "
             f"si vende all'apertura del giorno dopo. Massimo 10 giorni.\n"
-            + (_blocco_revolut(m['stop_dist']) or
+            + (_blocco_revolut(m['stop_dist'], prezzo=m['close'], ticker=m.get('ticker', '')) or
                f"📏 Size = (capitale × % rischio) / <code>{m['stop_dist']:.2f}</code>\n") +
             f"{riga_ev}"
             f"{m.get('rischio_aperti', '')}"
