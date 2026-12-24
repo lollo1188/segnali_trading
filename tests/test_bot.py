@@ -79,6 +79,28 @@ def test_rischio_totale(bot, monkeypatch):
     assert "Ritracciamento" not in bot["blocco_rischio"]("pullback_sp500", "LONG")
 
 
+def test_avviso_segnale_opposto_stesso_strumento(bot, monkeypatch):
+    """Kumo Oro SHORT aperto e arriva London LONG sull'oro: Revolut non permette le due
+    posizioni insieme, il messaggio dice di tenere la prima. Stessa direzione o strumento
+    diverso: nessun avviso."""
+    class RegistroFinto:
+        @staticmethod
+        def aperti():
+            return [{"strategia": "kumo_gold_4h", "direzione": "SHORT"}]
+    monkeypatch.setitem(bot, "registro", RegistroFinto)
+    monkeypatch.setitem(bot, "posizioni_pb", {})
+    testo = bot["blocco_rischio"]("london_sweep", "LONG")
+    assert testo.startswith("⛔ <b>Segnale opposto</b> a Kumo Oro SHORT, ancora aperto sullo stesso strumento")
+    assert "tienilo e salta questo" in testo and "📂 <b>Già aperti (teorici):</b> Kumo Oro SHORT" in testo
+    assert "Segnale opposto" not in bot["blocco_rischio"]("vwap_gold", "SHORT")
+    assert "Segnale opposto" not in bot["blocco_rischio"]("orb_sp500", "LONG")
+    # il ritracciamento (sempre LONG) conta come posizione aperta sul suo strumento
+    monkeypatch.setitem(bot, "registro", None)
+    monkeypatch.setitem(bot, "posizioni_pb", {"pullback_sp500": {"entry_date": None}})
+    assert "Segnale opposto</b> a Ritracciamento S&amp;P500 LONG" in bot["blocco_rischio"]("orb_sp500", "SHORT")
+    assert "Segnale opposto" not in bot["blocco_rischio"]("orb_sp500", "LONG")
+
+
 def test_rischio_nessuna_posizione(bot, monkeypatch):
     class Vuoto:
         @staticmethod

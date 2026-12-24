@@ -235,12 +235,20 @@ def blocco_rischio(name, direzione):
         if not aperte:
             return ""
         elenco = " · ".join(f"{NOME_BREVE.get(k, k)} {d}" for k, d in aperte)
+        # Revolut non permette LONG e SHORT insieme sullo stesso strumento: vale il primo.
+        ticker = SIGNAL_TICKER.get(name)
+        opposti = [f"{NOME_BREVE.get(k, k)} {d}" for k, d in aperte
+                   if ticker and SIGNAL_TICKER.get(k) == ticker and d != direzione]
         totale = (len(aperte) + 1) * RISCHIO_PER_TRADE
         oltre = totale > MAX_RISCHIO_TOTALE + 1e-9
         righe = [f"📂 <b>Già aperti (teorici):</b> {elenco}",
                  f"💼 Con questo: {len(aperte) + 1} posizioni ≈ {_fmt_pct(totale)} di rischio "
                  f"(limite {_fmt_pct(MAX_RISCHIO_TOTALE)})"
                  + (" — ⚠️ <b>oltre il limite</b>: salta il segnale o riduci la size" if oltre else "")]
+        if opposti:
+            righe.insert(0, f"⛔ <b>Segnale opposto</b> a {', '.join(opposti)}, ancora aperto sullo stesso "
+                            f"strumento. Revolut non permette LONG e SHORT insieme: se segui già quello, "
+                            f"<b>tienilo e salta questo</b> (non invertire a mano)")
         gruppo = GRUPPO.get(name)
         stessi = [NOME_BREVE.get(k, k) for k, d in aperte if GRUPPO.get(k) == gruppo and d == direzione]
         if gruppo and stessi:
