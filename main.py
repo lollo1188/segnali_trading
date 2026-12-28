@@ -64,11 +64,13 @@ from strategies import (
 from notifier import send_telegram, send_startup_message, send_pullback, send_testo, send_foto, send_documento
 from notifier import CHAT_ID, leggi_messaggi, imposta_menu, Conflitto, WebhookAttivo, NonRaggiungibile
 import comandi
+from testi import erre, numero
 from grafico import disegna_segnale
 from news_filter import is_news_window, prossimo_sblocco, motivo_blocco, agenda_del_giorno
 from avvisi import Avvisi
 from strategie_config import (STRATEGIE, OMBRA_PREDEFINITE, NOME_STRUMENTO, giornaliere, FINESTRA_LONDON,
-                              INIZIO_ORB_SP500_ET, INIZIO_ORB_AZIONI_ET, FINESTRA_KUMO_NASDAQ_ET, numero_da_env)
+                              INIZIO_ORB_SP500_ET, INIZIO_ORB_AZIONI_ET, FINESTRA_KUMO_NASDAQ_ET, numero_da_env,
+                              interruttore_da_env)
 
 # Facoltativi: senza, il bot manda comunque i segnali (memoria, registro, ritardi, buongiorno).
 try:
@@ -221,7 +223,7 @@ NOME_BREVE = {k: s.breve for k, s in STRATEGIE.items()}
 
 
 def _fmt_pct(x):
-    return f"{x:.1f}".replace(".", ",").replace(",0", "") + "%"
+    return numero(x, 1).replace(",0", "") + "%"
 
 
 def blocco_rischio(name, direzione):
@@ -262,7 +264,7 @@ def blocco_rischio(name, direzione):
 
 # Grafico allegato ai segnali di entrata (grafico.py), dopo il messaggio di testo.
 # Per toglierlo senza toccare il codice: su Railway → Variables, GRAFICO_SEGNALI = no
-GRAFICO_SEGNALI = os.environ.get("GRAFICO_SEGNALI", "").strip().lower() not in ("no", "0", "off", "false")
+GRAFICO_SEGNALI = interruttore_da_env("GRAFICO_SEGNALI", True)
 
 
 def invia_grafico(name, signal):
@@ -468,7 +470,7 @@ def testo_segnale_concluso(rec, ora):
         fine = toccato + registro.durata_candela(rec["strategia"])
         quando = f"tra le {_orario(toccato, ora)} e le {fine:%H:%M}"
     esito = rec["esito"]
-    r = f" · risultato teorico <b>{registro._num(rec['r'])} R</b>" if rec.get("r") is not None else ""
+    r = f" · risultato teorico <b>{erre(rec['r'])}</b>" if rec.get("r") is not None else ""
     if esito == "STOP":
         righe = [f"🛑 {nome} {inviato}: <b>stop toccato</b> {quando}{r}"]
     elif esito == "TARGET":
@@ -539,7 +541,7 @@ def job_resoconto():
 # /data (registro dei segnali, stato, ritardi) in uno zip allegato in chat. Il registro non
 # si può ricostruire: se il volume andasse perso, si ricarica da qui.
 # Per toglierla senza toccare il codice: su Railway → Variables, COPIA_DATI = no
-COPIA_DATI = os.environ.get("COPIA_DATI", "").strip().lower() not in ("no", "0", "off", "false")
+COPIA_DATI = interruttore_da_env("COPIA_DATI", True)
 FILE_DA_COPIARE = ("registro.json", "stato.json", "ritardi.json")
 DIDASCALIA_COPIA = ("💾 <b>Copia di sicurezza</b> dei dati del bot (registro dei segnali, stato, ritardi). "
                     "Lasciala in chat: serve solo se i dati su Railway andassero persi.")
@@ -605,7 +607,7 @@ AV = Avvisi(memoria_avvisi, invia=lambda t: send_testo(t), salva=lambda: salva_s
 # Un thread separato legge i messaggi della chat CHAT_ID e risponde (testi in comandi.py).
 # Solo consultazione. Messaggi da altre chat: ignorati. Per spegnerlo senza toccare il codice:
 # su Railway → Variables, COMANDI_TELEGRAM = no
-COMANDI_TELEGRAM = os.environ.get("COMANDI_TELEGRAM", "").strip().lower() not in ("no", "0", "off", "false")
+COMANDI_TELEGRAM = interruttore_da_env("COMANDI_TELEGRAM", True)
 MAX_ETA_COMANDO = timedelta(minutes=2)   # dopo un riavvio non risponde a comandi più vecchi
 
 

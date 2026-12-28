@@ -22,6 +22,8 @@ from typing import Dict, Iterable, List, Optional
 
 import pytz
 
+from testi import durata, erre
+
 ROME_TZ = pytz.timezone("Europe/Rome")
 GIORNI = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
 ESITI = {"TARGET": "🎯 target", "STOP": "🛑 stop", "CHIUSURA": "⏹ chiusura a fine periodo",
@@ -56,20 +58,6 @@ def inizio_periodo(ora: datetime) -> datetime:
     return ROME_TZ.localize(datetime.combine(giorno, time(0, 0)))
 
 
-def _durata(da: datetime, a: datetime) -> str:
-    sec = max(0, (a - da).total_seconds())
-    giorni, ore = int(sec // 86400), int(sec % 86400 // 3600)
-    if giorni >= 1:
-        return f"{giorni} giorn{'o' if giorni == 1 else 'i'}" + (f" e {ore} or{'a' if ore == 1 else 'e'}" if ore else "")
-    if ore >= 1:
-        return f"{ore} or{'a' if ore == 1 else 'e'}"
-    return f"{int(sec // 60)} minuti"
-
-
-def _r(x: float) -> str:
-    return f"{x:+.2f}".replace(".", ",").replace("-", "−") + "R"
-
-
 def _riga_segnale(r: dict, nomi: Dict[str, str]) -> str:
     nome = nomi.get(r["strategia"], r["strategia"])
     quando = r["inviato"]
@@ -79,7 +67,7 @@ def _riga_segnale(r: dict, nomi: Dict[str, str]) -> str:
     else:
         esito = ESITI.get(r["esito"], r["esito"])
         if r.get("r") is not None:
-            esito += f" {_r(r['r'])}"
+            esito += f" {erre(r['r'])}"
     return (("👻 " if r.get("ombra") else "") + f"{nome} {r['direzione']} "
             f"{GIORNI[quando.weekday()][:3]} {quando:%H:%M} → {esito}")
 
@@ -92,7 +80,7 @@ def testo(ora: datetime, avvio: datetime, ultimo_battito: Optional[datetime],
     `aperte`: righe già pronte delle posizioni teoriche aperte,
     `problemi`: righe già pronte dei problemi in corso."""
     righe = [f"☀️ <b>Buongiorno</b> · {GIORNI[ora.weekday()]} {ora:%d/%m}"]
-    vivo = f"✅ Bot attivo da {_durata(avvio, ora)}"
+    vivo = f"✅ Bot attivo da {durata(avvio, ora)}"
     if ora - avvio < timedelta(hours=24):
         vivo += f" (riavviato {GIORNI[avvio.weekday()]} alle {avvio:%H:%M})"
     if ultimo_battito is not None:

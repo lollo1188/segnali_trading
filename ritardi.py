@@ -23,6 +23,7 @@ from typing import Dict, List, Optional
 import pytz
 
 import stato
+from testi import numero
 
 logger = logging.getLogger(__name__)
 ROME_TZ = pytz.timezone("Europe/Rome")
@@ -58,7 +59,7 @@ def riepilogo(giorni: int = 7, ora: Optional[datetime] = None) -> Dict[str, dict
 
 
 def _num(x: float) -> str:
-    return f"{x:.1f}".replace(".", ",")
+    return numero(x, 1)
 
 
 def blocco_resoconto(giorni: int = 7, ora: Optional[datetime] = None) -> str:

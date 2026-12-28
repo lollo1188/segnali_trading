@@ -416,7 +416,7 @@ def test_messaggio_di_avvio_dal_catalogo(monkeypatch):
     attive, resto = t.split("👻")
     assert f"<b>Strategie attive ({len(STRATEGIE) - 3}):</b>" in attive
     r, n = notifier.R_ATTESO["vwap_gold"]
-    assert (f"• VWAP Reversal Oro · 15min · ordine limite · backtest +{r:.2f}R a trade su {n} (pochi)"
+    assert (f"• VWAP Reversal Oro · 15min · ordine limite · backtest +{r:.2f} R a trade su {n} (pochi)"
             .replace(".", ",")) in attive
     assert "Anthropic" not in attive and "ORB CAT" not in attive and "Ritracciamento AVGO" not in attive
     assert "Solo registro</b> (nessun segnale, solo nel resoconto): ORB CAT" in resto
@@ -537,7 +537,7 @@ def test_avviso_segnale_concluso(bot, inviati, monkeypatch, tmp_path):
     assert len(inviati) == 1
     t = inviati[0]
     assert "🛑" in t and "LONG</b> delle 09:27" in t and "stop toccato</b> tra le 10:30 e le 10:45" in t
-    assert "-1,0" in t and "non entrare più" in t and "future" in t
+    assert "−1,0" in t and " R</b>" in t and "non entrare più" in t and "future" in t
 
 
 def test_testo_segnale_concluso_limite_e_chiusura(bot):

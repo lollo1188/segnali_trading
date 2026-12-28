@@ -45,7 +45,7 @@ def test_testo_completo():
     assert "FOMC dicembre" in t
     assert "Attive: VWAP Oro · ORB S&amp;P500" in t and "Solo registro: ORB CAT" in t
     # in ordine di invio, con esito e R
-    i1, i2 = t.index("ORB S&amp;P500 LONG mar 15:47 → 🎯 target +1,85R"), t.index("VWAP Oro SHORT mar 16:12 → 🛑 stop −1,00R")
+    i1, i2 = t.index("ORB S&amp;P500 LONG mar 15:47 → 🎯 target +1,85 R"), t.index("VWAP Oro SHORT mar 16:12 → 🛑 stop −1,00 R")
     assert i1 < i2
     assert "👻 ORB CAT LONG mar 16:02 → ⏳ ancora aperta" in t
     assert "Dati Yahoo regolari · nessun errore" in t

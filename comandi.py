@@ -8,6 +8,8 @@ Le funzioni ricevono i dati già pronti (niente rete né variabili globali), cos
 from datetime import date, datetime, timedelta
 from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
+from testi import durata, erre
+
 # Comando -> descrizione (anche nel menu "/" di Telegram, impostato all'avvio)
 COMANDI: List[Tuple[str, str]] = [
     ("stato", "il bot funziona? quali strategie sono attive"),
@@ -45,16 +47,6 @@ def testo_aiuto() -> str:
     return "\n".join(["<b>Comandi disponibili:</b>"]
                      + [f"/{c} — {d}" for c, d in COMANDI]
                      + ["", "ℹ️ Solo consultazione: i comandi non cambiano nulla nel bot."])
-
-
-def durata(da: datetime, a: datetime) -> str:
-    sec = max(0, int((a - da).total_seconds()))
-    giorni, ore, minuti = sec // 86400, sec % 86400 // 3600, sec % 3600 // 60
-    if giorni:
-        return f"{giorni} g {ore} h"
-    if ore:
-        return f"{ore} h {minuti} min"
-    return f"{minuti} min"
 
 
 def testo_stato(ora: datetime, avvio: datetime, ultimo_battito: Optional[datetime],
@@ -113,9 +105,8 @@ def _riga_posizione(r: dict, ora: datetime, nomi: Dict[str, str],
             px = None
         rischio = abs(r["entry"] - r["sl"])
         if px and rischio > 0:
-            erre = (px - r["entry"]) * (1 if long else -1) / rischio
-            erre_txt = f"{erre:+.1f}".replace(".", ",")
-            righe.append(f"   ora {_prezzo(px)} ({erre_txt}R)")
+            r_ora = (px - r["entry"]) * (1 if long else -1) / rischio
+            righe.append(f"   ora {_prezzo(px)} ({erre(r_ora, 1)})")
     scad = r.get("scadenza")
     if scad:
         righe.append(f"   chiusura teorica entro le {_quando(scad, ora)}")

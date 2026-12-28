@@ -36,6 +36,25 @@ def numero_da_env(nome: str, default: float) -> float:
         return default
 
 
+SI = ("1", "sì", "si", "true", "on", "yes")
+NO = ("0", "no", "false", "off")
+
+
+def interruttore_da_env(nome: str, default: bool) -> bool:
+    """Interruttore sì/no da una variabile di Railway: 1/0, sì/no, true/false, on/off
+    (maiuscole e spazi non contano). Assente o vuota: default. Non valida: default, con un
+    avviso nei log."""
+    valore = os.environ.get(nome, "").strip().lower()
+    if not valore:
+        return default
+    if valore in SI:
+        return True
+    if valore in NO:
+        return False
+    logging.getLogger(__name__).warning(f"{nome} non valido ({valore!r}): uso {'sì' if default else 'no'}")
+    return default
+
+
 # Leva dei CFD su Revolut (dagli estratti del conto): serve solo per stimare nel messaggio
 # il margine che la quantità consigliata blocca (margine ≈ quantità × prezzo ÷ leva).
 LEVA_REVOLUT = {TICKER_GOLD: 20, TICKER_SP500: 20, TICKER_NASDAQ: 20,

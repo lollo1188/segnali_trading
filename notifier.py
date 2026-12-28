@@ -5,6 +5,7 @@ from datetime import timedelta
 from datetime import datetime
 import pytz
 
+from testi import erre
 from strategie_config import (STRATEGIE, R_ATTESO, APERTURA_USA_ET, LEVA_REVOLUT,
                               CHIUSURA_INTRADAY_ORO, numero_da_env)
 
@@ -48,37 +49,32 @@ def _send(text: str) -> bool:
         # solo il tipo: il testo delle eccezioni di requests contiene l'URL con il token
         logger.error(f"Telegram error: {type(e).__name__}"); return False
 
-def send_foto(png: bytes) -> bool:
-    """Immagine senza didascalia (il grafico del segnale, dopo il messaggio di testo)."""
+def _invia_file(metodo: str, campo: str, file: tuple, dati: dict, etichetta: str, timeout: int) -> bool:
+    """Un file in chat (sendPhoto, sendDocument). file = (nome, contenuto, tipo MIME).
+    Nei log solo il tipo di errore: il testo delle eccezioni di requests contiene l'URL col token."""
     if not TOKEN or not CHAT_ID:
         logger.error("TELEGRAM_TOKEN o CHAT_ID mancanti")
         return False
     try:
-        r = requests.post(API.replace("/sendMessage", "/sendPhoto"), data={"chat_id": CHAT_ID},
-                          files={"photo": ("segnale.png", png, "image/png")}, timeout=20)
+        r = requests.post(API.replace("/sendMessage", f"/{metodo}"), data={"chat_id": CHAT_ID, **dati},
+                          files={campo: file}, timeout=timeout)
         if r.status_code != 200:
-            logger.error(f"Telegram foto HTTP {r.status_code}: {r.text[:300]}")
+            logger.error(f"Telegram {etichetta} HTTP {r.status_code}: {r.text[:300]}")
             return False
         return True
     except Exception as e:
-        logger.error(f"Telegram foto: {type(e).__name__}"); return False
+        logger.error(f"Telegram {etichetta}: {type(e).__name__}"); return False
+
+
+def send_foto(png: bytes) -> bool:
+    """Immagine senza didascalia (il grafico del segnale, dopo il messaggio di testo)."""
+    return _invia_file("sendPhoto", "photo", ("segnale.png", png, "image/png"), {}, "foto", 20)
 
 
 def send_documento(nome: str, dati: bytes, didascalia: str = "") -> bool:
     """File allegato in chat (la copia settimanale dei dati del bot). Didascalia in HTML."""
-    if not TOKEN or not CHAT_ID:
-        logger.error("TELEGRAM_TOKEN o CHAT_ID mancanti")
-        return False
-    try:
-        r = requests.post(API.replace("/sendMessage", "/sendDocument"),
-                          data={"chat_id": CHAT_ID, "caption": didascalia, "parse_mode": "HTML"},
-                          files={"document": (nome, dati, "application/zip")}, timeout=30)
-        if r.status_code != 200:
-            logger.error(f"Telegram documento HTTP {r.status_code}: {r.text[:300]}")
-            return False
-        return True
-    except Exception as e:
-        logger.error(f"Telegram documento: {type(e).__name__}"); return False
+    return _invia_file("sendDocument", "document", (nome, dati, "application/zip"),
+                       {"caption": didascalia, "parse_mode": "HTML"}, "documento", 30)
 
 
 def send_testo(text: str) -> bool:
@@ -183,10 +179,6 @@ def imposta_menu(comandi, chat_id=None, lingue=("", "it")) -> bool:
     if chat_id:
         _chiama("setChatMenuButton", {"chat_id": chat_id, "menu_button": {"type": "commands"}})
     return any(ok for tipo, lingua, ok in riuscite if tipo == "default")
-
-
-def _num(x: float) -> str:
-    return f"{x:.2f}"
 
 
 def _px(x: float) -> str:
@@ -512,7 +504,7 @@ def _riga_strategia(chiave: str) -> str:
     riga = f"• {st.nome}" + (f" · {st.descrizione}" if st.descrizione else "")
     if chiave in R_ATTESO:
         r, n = R_ATTESO[chiave]
-        riga += f" · backtest {r:+.2f}R a trade su {n}".replace(".", ",").replace("-", "−")
+        riga += f" · backtest {erre(r)} a trade su {n}"
         if n < 30:
             riga += " (pochi)"
     else:
