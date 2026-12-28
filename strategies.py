@@ -22,7 +22,6 @@ l'ora legale USA ed europea non coincidono (marzo e fine ottobre/inizio novembre
 Le strategie sull'oro restano in ora italiana (sessione europea).
 """
 import logging
-import os
 from datetime import datetime, time, timedelta
 from typing import Optional
 
@@ -40,7 +39,8 @@ from strategie_config import (  # noqa: E402,F401  (simboli usati anche da main.
     TICKER_GOLD, TICKER_SP500, TICKER_NASDAQ, TICKER_ANT, TICKER_CAT, TICKER_AVGO,
     FINESTRA_VWAP_ORO, RANGE_ASIATICO, FINESTRA_LONDON,
     APERTURA_USA_ET, ULTIMI_INGRESSI_AZIONI_ET,
-    INIZIO_ORB_SP500_ET, INIZIO_ORB_AZIONI_ET, CANDELE_KUMO_NASDAQ_ET, MINUTI_CANDELA)
+    INIZIO_ORB_SP500_ET, INIZIO_ORB_AZIONI_ET, CANDELE_KUMO_NASDAQ_ET, MINUTI_CANDELA,
+    interruttore_da_env)
 from news_filter import chiusura_intraday_et as _chiusura_del_giorno  # noqa: E402
 
 
@@ -624,12 +624,12 @@ def check_kumo_nasdaq_1h() -> Optional[dict]:
 # Giorni dei risultati trimestrali: bloccati in automatico SE la data è in
 #   UTILI di news_filter.py (gap e volatilità anomali). Aggiorna il calendario.
 # Short: ANT disattivato per default (CAT/AVGO attivi). Variabili Railway:
-#   ANT_ABILITA_SHORT, CAT_ABILITA_SHORT, AVGO_ABILITA_SHORT  = "1" oppure "0"
+#   ANT_ABILITA_SHORT, CAT_ABILITA_SHORT, AVGO_ABILITA_SHORT  = 1/0 (anche sì/no, true/false)
 # ══════════════════════════════════════════════════════════════════════════════
 
-ANT_ABILITA_SHORT = os.environ.get("ANT_ABILITA_SHORT", "0") == "1"
-CAT_ABILITA_SHORT = os.environ.get("CAT_ABILITA_SHORT", "1") == "1"
-AVGO_ABILITA_SHORT = os.environ.get("AVGO_ABILITA_SHORT", "1") == "1"
+ANT_ABILITA_SHORT = interruttore_da_env("ANT_ABILITA_SHORT", False)
+CAT_ABILITA_SHORT = interruttore_da_env("CAT_ABILITA_SHORT", True)
+AVGO_ABILITA_SHORT = interruttore_da_env("AVGO_ABILITA_SHORT", True)
 
 
 def _check_orb_azione(ticker: str, nome: str, asset: str, short_ok: bool,

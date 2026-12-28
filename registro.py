@@ -39,6 +39,7 @@ import pandas as pd
 import pytz
 
 import stato
+from testi import erre, numero
 from esiti import esito_candela, esegui_limite, costo_in_r
 from news_filter import chiusura_intraday_et
 from strategie_config import (STRATEGIE, FINANZIAMENTO_ANNUO, SPREAD, R_ATTESO, CHIUSURA_INTRADAY_ORO,
@@ -326,10 +327,6 @@ def da_avvisare(chiusi: List[dict], ora: Optional[datetime] = None) -> List[dict
     return scelti
 
 
-def _num(x: float, dec: int = 2) -> str:
-    return f"{x:+.{dec}f}".replace(".", ",")
-
-
 def _statistiche(recs: List[dict]) -> dict:
     chiusi = [r for r in recs if r.get("r") is not None]
     vinti = [r["r"] for r in chiusi if r["r"] > 0]
@@ -355,14 +352,14 @@ def _riga(nome: str, s: dict, chiave: Optional[str] = None) -> str:
         return ""
     if s.get("ombra"):
         nome += " 👻 <i>solo registro</i>"
-    pf = "—" if s["pf"] is None else ("∞" if s["pf"] == float("inf") else f"{s['pf']:.2f}".replace(".", ","))
+    pf = "—" if s["pf"] is None else ("∞" if s["pf"] == float("inf") else numero(s['pf']))
     riga = (f"<b>{nome}</b>: {s['n']} segnali | ✅ {s['vinti']} ❌ {s['persi']}"
             + (f" ⏳ {s['aperti']}" if s["aperti"] else "")
             + (f" ⏭ {s['non_eseguiti']} non eseguiti" if s.get("non_eseguiti") else "")
-            + f" | {_num(s['r_tot'], 2)}R | PF {pf}")
+            + f" | {erre(s['r_tot'])} | PF {pf}")
     if chiave in R_ATTESO and s["chiusi"]:
         r_trade, n_bt = R_ATTESO[chiave]
-        riga += f" | backtest {_num(r_trade * s['chiusi'], 2)}R"
+        riga += f" | backtest {erre(r_trade * s['chiusi'])}"
         if n_bt < 30:
             riga += f" (su soli {n_bt} trade)"
     extra = []

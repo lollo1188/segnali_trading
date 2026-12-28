@@ -53,10 +53,11 @@ def test_esiti_e_salvataggio():
     assert registro._tutti()[0]["esito"] == "TARGET"
 
     testo = registro.riepilogo(7, ora=ora + timedelta(days=1))
-    assert "ORB S&amp;P500" in testo and "+2,48R" in testo and "⏳ 1" in testo
+    assert "ORB S&amp;P500" in testo and "+2,48 R" in testo and "⏳ 1" in testo
     # confronto col backtest sugli stessi trade chiusi (R_ATTESO di strategie_config)
     r_cat = registro.R_ATTESO["orb_cat"][0]
-    assert f"backtest {registro._num(r_cat, 2)}R" in testo
+    from testi import erre
+    assert f"backtest {erre(r_cat)}" in testo
 
 
 def test_stop_prima_del_target_nella_stessa_candela():

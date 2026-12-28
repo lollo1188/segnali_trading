@@ -218,6 +218,8 @@ Il bot usa circa 720 ore al mese: verifica che il piano Railway le copra.
 | `ANT_ABILITA_SHORT`, `CAT_ABILITA_SHORT`, `AVGO_ABILITA_SHORT` | `1` o `0` (default: ANT 0, CAT e AVGO 1) |
 | `TICKER_ANT`, `TICKER_CAT`, `TICKER_AVGO` | simbolo Yahoo, se diverso da quello predefinito |
 
+Gli interruttori sì/no accettano `1`/`0`, `sì`/`no`, `true`/`false`, `on`/`off` (maiuscole e spazi non contano); vuoti valgono come il default. Con un valore diverso il bot usa il default e lo scrive nei log come avviso.
+
 Railway riavvia il bot da solo quando cambi una variabile.
 
 ---
@@ -234,6 +236,7 @@ Railway riavvia il bot da solo quando cambi una variabile.
 | `notifier.py` · `news_filter.py` | messaggi Telegram e lettura dei comandi · calendario notizie e orari di mercato (anche la chiusura anticipata delle intraday nelle mezze sedute) |
 | `grafico.py` | immagine allegata ai segnali di entrata (matplotlib, caricato solo al primo segnale) |
 | `comandi.py` | risposte ai comandi in chat (`/stato`, `/posizioni`, `/resoconto`, `/agenda`, `/aiuto`) |
+| `testi.py` | numeri e durate all'italiana, uguali in tutti i messaggi (`−1,05 R`, `3 giorni e 4 ore`) |
 | `registro.py` · `stato.py` · `ritardi.py` · `buongiorno.py` | esiti teorici · memoria su file · ritardo dei dati · messaggio delle 07:50 |
 | `backtest.py` · `backtest_sperimentale.py` · `verifica_backtest.py` | backtest del bot · strategie non nel bot · confronto bot/backtest |
 | `backtest_azioni.py` | ORB e ritracciamento su tutte le azioni dell'elenco CFD Revolut, con la commissione delle azioni |

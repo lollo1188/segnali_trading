@@ -44,7 +44,7 @@ def test_stato():
                             spente={"orb_ant", "pullback_avgo"}, ombra={"orb_cat"},
                             blocchi={"vwap_gold": "CPI dicembre (08:30 ET)",
                                      "orb_sp500": "CPI dicembre (08:30 ET)"})
-    assert "Attivo da 11 h 25 min" in t and "ultimo controllo 18:37" in t
+    assert "Attivo da 11 ore" in t and "ultimo controllo 18:37" in t
     assert "Segnali su Telegram (3):</b> VWAP Oro · ORB S&amp;P500 · Ritracciamento S&amp;P500" in t
     assert "Solo registro (1):</b> ORB CAT" in t
     assert "Spente (2):</b> ORB Anthropic PBC · Ritracciamento AVGO" in t
@@ -72,7 +72,7 @@ def test_posizioni():
                                 prezzi.get)
     assert "🔴 <b>ORB S&amp;P500 SHORT</b> · dalle 16:02" in t
     assert "entrata 6.812,40 · stop 6.826,90 · target 6.776,10" in t
-    assert "ora 6.801,20 (+0,8R)" in t
+    assert "ora 6.801,20 (+0,8 R)" in t
     assert "chiusura teorica entro le 21:45" in t
     assert "ORB CAT SHORT</b> 👻 <i>solo registro</i>" in t
     assert "ora 612" not in t                                       # prezzo non disponibile
