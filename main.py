@@ -61,7 +61,7 @@ from strategies import (
     get_last_price, get_data, fmt, in_orario_et, ET_TZ, chiusura_intraday_et,
     ultimi_ingressi_azioni_et,
 )
-from notifier import send_telegram, send_startup_message, send_pullback, send_testo, send_foto
+from notifier import send_telegram, send_startup_message, send_pullback, send_testo, send_foto, send_documento
 from notifier import CHAT_ID, leggi_messaggi, imposta_menu, Conflitto, WebhookAttivo, NonRaggiungibile
 import comandi
 from grafico import disegna_segnale
@@ -532,6 +532,49 @@ def job_resoconto():
             logger.info("[registro] Resoconto settimanale inviato")
     except Exception as e:
         logger.error(f"[registro] Errore resoconto: {type(e).__name__}: {e}")
+    invia_copia_dati()
+
+
+# Copia di sicurezza settimanale (dopo il resoconto del sabato): i file del bot sul volume
+# /data (registro dei segnali, stato, ritardi) in uno zip allegato in chat. Il registro non
+# si può ricostruire: se il volume andasse perso, si ricarica da qui.
+# Per toglierla senza toccare il codice: su Railway → Variables, COPIA_DATI = no
+COPIA_DATI = os.environ.get("COPIA_DATI", "").strip().lower() not in ("no", "0", "off", "false")
+FILE_DA_COPIARE = ("registro.json", "stato.json", "ritardi.json")
+DIDASCALIA_COPIA = ("💾 <b>Copia di sicurezza</b> dei dati del bot (registro dei segnali, stato, ritardi). "
+                    "Lasciala in chat: serve solo se i dati su Railway andassero persi.")
+
+
+def copia_dati():
+    """Zip in memoria dei file del bot che esistono nella cartella dello stato; None se nessuno."""
+    import io
+    import zipfile
+    buf, n = io.BytesIO(), 0
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for nome in FILE_DA_COPIARE:
+            p = os.path.join(stato.cartella(), nome)
+            if os.path.isfile(p):
+                z.write(p, nome)
+                n += 1
+    return buf.getvalue() if n else None
+
+
+def invia_copia_dati(ora=None):
+    """Manda la copia in chat. Mai bloccante: un errore resta solo nel log."""
+    if not COPIA_DATI:
+        return
+    try:
+        dati = copia_dati()
+        if dati is None:
+            logger.info("[copia] Nessun file da copiare")
+            return
+        giorno = (ora or datetime.now(ROME_TZ)).strftime("%Y-%m-%d")
+        if send_documento(f"dati_bot_{giorno}.zip", dati, DIDASCALIA_COPIA):
+            logger.info(f"[copia] Copia dei dati inviata ({len(dati)} byte)")
+        else:
+            logger.warning("[copia] Copia dei dati non inviata")
+    except Exception as e:
+        logger.warning(f"[copia] Copia dei dati non riuscita: {type(e).__name__}: {e}")
 
 
 # ── Avvisi (avvisi.py): dati Yahoo assenti o fermi, ritardo, calendario, utili ──

@@ -13,6 +13,7 @@ import news_filter as nf
 def inviati(bot, monkeypatch):
     lista = []
     monkeypatch.setitem(bot, "send_testo", lambda t: lista.append(t) or True)
+    monkeypatch.setitem(bot, "send_documento", lambda *a: True)
     monkeypatch.setitem(bot, "salva_stato", lambda: None)
     monkeypatch.setitem(bot, "is_news_window", lambda *a, **k: False)
     return lista
@@ -637,3 +638,44 @@ def test_chiusura_uguale_in_messaggio_e_immagine():
     assert notifier.nome_strategia(intraday) == "ORB CAT"
     for s in (intraday, swing):
         assert grafico.sottotitolo(s).endswith(notifier.testo_chiusura(s))
+
+
+def test_copia_settimanale_dei_dati(bot, inviati, monkeypatch, tmp_path):
+    """Sabato, dopo il resoconto: zip con registro, stato e ritardi allegato in chat.
+    Mai bloccante; si spegne con COPIA_DATI=no; niente file = niente invio."""
+    import io, zipfile, stato
+    from datetime import datetime
+    monkeypatch.setattr(stato, "cartella", lambda: str(tmp_path))
+    docs = []
+    monkeypatch.setitem(bot, "send_documento", lambda nome, dati, did: docs.append((nome, dati, did)) or True)
+    ora = bot["ROME_TZ"].localize(datetime(2027, 1, 2, 10, 7))
+    bot["invia_copia_dati"](ora)
+    assert docs == []                                            # nessun file ancora
+    (tmp_path / "registro.json").write_text("[1]")
+    (tmp_path / "stato.json").write_text("{}")
+    (tmp_path / "altro.txt").write_text("no")
+    bot["invia_copia_dati"](ora)
+    nome, dati, did = docs[0]
+    assert nome == "dati_bot_2027-01-02.zip" and "Copia di sicurezza" in did
+    z = zipfile.ZipFile(io.BytesIO(dati))
+    assert sorted(z.namelist()) == ["registro.json", "stato.json"] and z.read("registro.json") == b"[1]"
+    monkeypatch.setitem(bot, "COPIA_DATI", False)
+    bot["invia_copia_dati"](ora)
+    assert len(docs) == 1
+    monkeypatch.setitem(bot, "COPIA_DATI", True)
+    monkeypatch.setitem(bot, "send_documento", lambda *a: 1 / 0)    # errore: solo nel log
+    bot["invia_copia_dati"](ora)
+
+
+def test_resoconto_poi_copia(bot, inviati, monkeypatch):
+    ordine = []
+    class Finto:
+        def valuta(self, *a): return []
+        def da_avvisare(self, *a): return []
+        def riepilogo(self, giorni): return "📊 resoconto"
+    monkeypatch.setitem(bot, "registro", Finto())
+    monkeypatch.setitem(bot, "ritardi", None)
+    monkeypatch.setitem(bot, "send_testo", lambda t: ordine.append("testo") or True)
+    monkeypatch.setitem(bot, "invia_copia_dati", lambda ora=None: ordine.append("copia"))
+    bot["job_resoconto"]()
+    assert ordine == ["testo", "copia"]

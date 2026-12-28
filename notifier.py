@@ -64,6 +64,23 @@ def send_foto(png: bytes) -> bool:
         logger.error(f"Telegram foto: {type(e).__name__}"); return False
 
 
+def send_documento(nome: str, dati: bytes, didascalia: str = "") -> bool:
+    """File allegato in chat (la copia settimanale dei dati del bot). Didascalia in HTML."""
+    if not TOKEN or not CHAT_ID:
+        logger.error("TELEGRAM_TOKEN o CHAT_ID mancanti")
+        return False
+    try:
+        r = requests.post(API.replace("/sendMessage", "/sendDocument"),
+                          data={"chat_id": CHAT_ID, "caption": didascalia, "parse_mode": "HTML"},
+                          files={"document": (nome, dati, "application/zip")}, timeout=30)
+        if r.status_code != 200:
+            logger.error(f"Telegram documento HTTP {r.status_code}: {r.text[:300]}")
+            return False
+        return True
+    except Exception as e:
+        logger.error(f"Telegram documento: {type(e).__name__}"); return False
+
+
 def send_testo(text: str) -> bool:
     """Messaggio libero (avvisi, resoconti). Testo già in HTML di Telegram."""
     return _send(text)
