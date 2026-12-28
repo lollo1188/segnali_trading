@@ -142,6 +142,20 @@ def test_leggi_messaggi(monkeypatch):
         notifier.leggi_messaggi()
 
 
+def test_errori_temporanei_di_telegram(monkeypatch):
+    """502/429 di notte: NonRaggiungibile (avviso e nuovo tentativo), non un errore del bot.
+    Gli altri codici restano errori."""
+    monkeypatch.setattr(notifier, "TOKEN", "123:abc")
+    for codice in (429, 500, 502, 503, 504):
+        monkeypatch.setattr(notifier.requests, "get", lambda *a, codice=codice, **k: _Risposta(codice))
+        with pytest.raises(notifier.NonRaggiungibile, match=f"temporaneamente non disponibile \\(HTTP {codice}\\)"):
+            notifier.leggi_messaggi()
+    monkeypatch.setattr(notifier.requests, "get", lambda *a, **k: _Risposta(401))
+    with pytest.raises(RuntimeError) as e:
+        notifier.leggi_messaggi()
+    assert not isinstance(e.value, notifier.NonRaggiungibile) and "HTTP 401" in str(e.value)
+
+
 def test_errore_di_rete_senza_token_nel_messaggio(monkeypatch):
     monkeypatch.setattr(notifier, "TOKEN", "123:segreto")
 
