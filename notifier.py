@@ -80,6 +80,11 @@ class NonRaggiungibile(RuntimeError):
     """Connessione a Telegram interrotta o non riuscita: di solito dura pochi secondi."""
 
 
+# Risposte di Telegram che indicano un problema passeggero dal suo lato: troppe richieste (429)
+# o server non disponibile (500, 502, 503, 504).
+HTTP_TEMPORANEI = {429, 500, 502, 503, 504}
+
+
 class WebhookAttivo(Exception):
     """Sul bot è impostato un webhook: Telegram non permette getUpdates finché resta attivo."""
 
@@ -103,6 +108,10 @@ def leggi_messaggi(offset=None, attesa: int = 25) -> list:
         if "webhook" in r.text.lower():
             raise WebhookAttivo()
         raise Conflitto()
+    if r.status_code in HTTP_TEMPORANEI:
+        # Telegram sovraccarico o in manutenzione (succede di notte): come una rete interrotta,
+        # un avviso e si riprova; diventa errore solo se continua (vedi main.ascolta_comandi)
+        raise NonRaggiungibile(f"Telegram temporaneamente non disponibile (HTTP {r.status_code})")
     if r.status_code != 200:
         raise RuntimeError(f"Telegram getUpdates HTTP {r.status_code}")
     messaggi = []
