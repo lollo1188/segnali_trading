@@ -86,3 +86,19 @@ def test_percentuale_sotto_le_distanze(monkeypatch):
                                  candele=[[4195, 4202, 4190, 4199]] * 14))
     assert "0.25%" in t and "0.44%" in t and not any("4189.50" in s for s in t)
     assert "Distance" in grafico.PIEDE_YAHOO and "Distance" in grafico.PIEDE_FUTURE
+
+
+def test_send_documento(monkeypatch):
+    chiamate = []
+
+    class Risposta:
+        status_code = 200
+        text = "ok"
+
+    monkeypatch.setattr(notifier, "TOKEN", "t")
+    monkeypatch.setattr(notifier, "CHAT_ID", "42")
+    monkeypatch.setattr(notifier.requests, "post", lambda url, **k: chiamate.append((url, k)) or Risposta())
+    assert notifier.send_documento("dati.zip", b"zip", "💾 copia") is True
+    url, k = chiamate[0]
+    assert url.endswith("/sendDocument") and k["data"]["caption"] == "💾 copia"
+    assert k["files"]["document"] == ("dati.zip", b"zip", "application/zip")
