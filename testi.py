@@ -2,6 +2,7 @@
 
     numero(-0.4)        -> "0,40" con il segno solo se richiesto: numero(-0.4, segno=True) -> "−0,40"
     erre(1.99)          -> "+1,99 R"   (risultati in R: segno sempre, spazio prima di R)
+    prezzo(7388.8)      -> "7.388,80"  (punto per le migliaia; prezzo(0.5, 4, togli_zeri=True) -> "0,5")
     durata(da, a)       -> "3 giorni e 4 ore", "1 ora", "45 minuti"
 Il meno è quello tipografico (−), più leggibile su Telegram del trattino.
 """
@@ -17,6 +18,15 @@ def numero(x: float, dec: int = 2, segno: bool = False) -> str:
 def erre(x: float, dec: int = 2) -> str:
     """Risultato in R: "+1,99 R", "−1,05 R"."""
     return f"{numero(x, dec, segno=True)} R"
+
+
+def prezzo(x: float, dec: int = 2, togli_zeri: bool = False) -> str:
+    """Punto per le migliaia e virgola per i decimali: 7.388,80. togli_zeri: senza gli zeri
+    finali (quantità: 0,5 e non 0,5000)."""
+    testo = f"{x:,.{dec}f}"
+    if togli_zeri and dec:
+        testo = testo.rstrip("0").rstrip(".")
+    return testo.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
 def durata(da: datetime, a: datetime) -> str:

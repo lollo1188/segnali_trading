@@ -9,7 +9,8 @@ import html
 from datetime import date, datetime, timedelta
 from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
-from testi import durata, erre
+from strategie_config import margine
+from testi import durata, erre, prezzo as fmt_prezzo
 
 # Comando -> descrizione (anche nel menu "/" di Telegram, impostato all'avvio)
 COMANDI: List[Tuple[str, str]] = [
@@ -81,7 +82,7 @@ def testo_stato(ora: datetime, avvio: datetime, ultimo_battito: Optional[datetim
 
 
 def _prezzo(x: float) -> str:
-    return f"{x:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return fmt_prezzo(x)
 
 
 def _quando(t: datetime, ora: datetime) -> str:
@@ -205,7 +206,7 @@ def _amount(x: float) -> str:
 
 
 def _unita(q: float) -> str:
-    return f"{q:,.4f}".rstrip("0").rstrip(".").replace(",", "X").replace(".", ",").replace("X", ".")
+    return fmt_prezzo(q, 4, togli_zeri=True)
 
 
 def testo_pl(argomento: str, ora: datetime, segnali: List[dict], nomi: Dict[str, str],
@@ -239,7 +240,8 @@ def testo_pl(argomento: str, ora: datetime, segnali: List[dict], nomi: Dict[str,
         riga_q = f"{_prezzo(importo)} $ di margine ≈ <b>{_unita(q)} unità</b> (leva {lv}x)"
     else:
         q = importo
-        riga_q = f"Quantità <b>{_unita(q)}</b>" + (f" · margine ≈ {_prezzo(q * entry / lv)} $ (leva {lv}x)" if lv else "")
+        stima = margine(q, entry, ticker, leva)
+        riga_q = f"Quantità <b>{_unita(q)}</b>" + (f" · margine ≈ {fmt_prezzo(stima[0], 0)} $ (leva {lv}x)" if stima else "")
     pl = lambda px: (px - entry) * d * q                          # noqa: E731  1 unità = 1 $ a punto
     rischio = abs(entry - sl)
     righe = [f"{'🟢' if d > 0 else '🔴'} <b>{nomi.get(r['strategia'], r['strategia'])} {r['direzione']}</b>"

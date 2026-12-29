@@ -349,7 +349,7 @@ def test_interpreta_pl():
 def test_pl_unita_e_margine():
     t = _pl("0,5")                       # l'ultimo inviato su Telegram (ANT è solo registro)
     assert "🟢 <b>ORB S&amp;P500 LONG</b> · inviato 16:17" in t
-    assert "Quantità <b>0,5</b> · margine ≈ 184,72 $ (leva 20x)" in t
+    assert "Quantità <b>0,5</b> · margine ≈ 185 $ (leva 20x)" in t
     assert "Allo stop: 7.370,20 → <b>−9,30 $</b>" in t
     assert "Al target: 7.425,90 → <b>+18,55 $</b>" in t
     assert "Ora: 7.395,00 → <b>+3,10 $</b> (+0,3 R)" in t

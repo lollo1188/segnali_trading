@@ -1,8 +1,8 @@
 """Numeri, durate e interruttori sì/no: uguali in tutti i messaggi e per tutte le variabili."""
 from datetime import datetime, timedelta
 
-from strategie_config import interruttore_da_env
-from testi import durata, erre, numero
+from strategie_config import interruttore_da_env, margine
+from testi import durata, erre, numero, prezzo
 
 
 def test_numero_e_erre():
@@ -37,3 +37,20 @@ def test_interruttore_da_env(monkeypatch, caplog):
     with caplog.at_level("WARNING"):
         assert interruttore_da_env("PROVA_X", True) is True
     assert "PROVA_X non valido" in caplog.text
+
+
+def test_prezzo():
+    assert prezzo(7388.8) == "7.388,80"
+    assert prezzo(1234567.891, 0) == "1.234.568"
+    assert prezzo(0.004) == "0,00"
+    assert prezzo(0.5, 4, togli_zeri=True) == "0,5"
+    assert prezzo(2, 4, togli_zeri=True) == "2"
+    assert prezzo(1234.5, 4, togli_zeri=True) == "1.234,5"
+
+
+def test_margine():
+    assert margine(0.32, 7295, "^GSPC") == (0.32 * 7295 / 20, 20)
+    assert margine("2", "588", "CAT") == (2 * 588 / 5, 5)
+    assert margine(1, 100, "SCONOSCIUTO") is None
+    assert margine(1, None, "^GSPC") is None and margine(1, 0, "^GSPC") is None
+    assert margine(1, 100, "X", leve={"X": 10}) == (10.0, 10)

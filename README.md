@@ -229,7 +229,7 @@ Railway riavvia il bot da solo quando cambi una variabile.
 
 | File | Contenuto |
 |---|---|
-| `strategie_config.py` | **catalogo delle strategie**: strumento, nomi, gruppo, costi, regola di chiusura teorica, pausa tra segnali; costi Revolut; orari dell'oro (finestre VWAP e London, chiusura delle 21:45) e delle strategie USA in ora di New York (apertura e chiusura di Wall Street, inizio degli ORB, finestra del Kumo Nasdaq, chiusura delle 15:45); durata delle candele |
+| `strategie_config.py` | **catalogo delle strategie**: strumento, nomi, gruppo, costi, regola di chiusura teorica, pausa tra segnali; costi Revolut, leve e stima del margine (`margine`); orari dell'oro (finestre VWAP e London, chiusura delle 21:45) e delle strategie USA in ora di New York (apertura e chiusura di Wall Street, inizio degli ORB, finestra del Kumo Nasdaq, chiusura delle 15:45); durata delle candele |
 | `strategies.py` | indicatori, regole e funzioni dei segnali (le regole sono le stesse usate dal backtest) |
 | `esiti.py` | esito teorico di un segnale (stop/target, ordine limite, costo in R): comune a registro e backtest |
 | `main.py` | job e orari dei controlli, invio, applica la pausa tra segnali del catalogo; `main()` avvia il bot |
@@ -237,7 +237,7 @@ Railway riavvia il bot da solo quando cambi una variabile.
 | `notifier.py` · `news_filter.py` | messaggi Telegram e lettura dei comandi · calendario notizie e orari di mercato (anche la chiusura anticipata delle intraday nelle mezze sedute) |
 | `grafico.py` | immagine allegata ai segnali di entrata (matplotlib, caricato solo al primo segnale) |
 | `comandi.py` | risposte ai comandi in chat (`/stato`, `/posizioni`, `/resoconto`, `/agenda`, `/pl`, `/aiuto`) |
-| `testi.py` | numeri e durate all'italiana, uguali in tutti i messaggi (`−1,05 R`, `3 giorni e 4 ore`) |
+| `testi.py` | numeri, prezzi e durate all'italiana, uguali in tutti i messaggi (`−1,05 R`, `7.388,80`, `3 giorni e 4 ore`) |
 | `registro.py` · `stato.py` · `ritardi.py` · `buongiorno.py` | esiti teorici · memoria su file · ritardo dei dati · messaggio delle 07:50 |
 | `backtest.py` · `backtest_sperimentale.py` · `verifica_backtest.py` | backtest del bot · strategie non nel bot · confronto bot/backtest |
 | `backtest_azioni.py` | ORB e ritracciamento su tutte le azioni dell'elenco CFD Revolut, con la commissione delle azioni |

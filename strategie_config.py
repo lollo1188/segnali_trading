@@ -60,6 +60,21 @@ def interruttore_da_env(nome: str, default: bool) -> bool:
 LEVA_REVOLUT = {TICKER_GOLD: 20, TICKER_SP500: 20, TICKER_NASDAQ: 20,
                 TICKER_ANT: 5, TICKER_CAT: 5, TICKER_AVGO: 5}
 
+
+
+def margine(quantita: float, prezzo, ticker: str, leve: Dict[str, int] = LEVA_REVOLUT):
+    """Margine stimato che la quantità blocca su Revolut: (quantità × prezzo ÷ leva, leva).
+    None se mancano la leva dello strumento o un prezzo valido."""
+    leva = leve.get(ticker or "")
+    try:
+        prezzo, quantita = float(prezzo), float(quantita)
+    except (TypeError, ValueError):
+        return None
+    if not leva or prezzo <= 0:
+        return None
+    return quantita * prezzo / leva, leva
+
+
 # ── Orari dell'oro (ora italiana) ─────────────────────────────────────────────
 # Usati da bot (strategies.py, main.py), backtest, registro e verifica: cambiali solo qui.
 CHIUSURA_INTRADAY_ORO = time(21, 45)   # chiusura forzata delle intraday sull'oro
