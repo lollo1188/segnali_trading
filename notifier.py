@@ -5,8 +5,8 @@ from datetime import timedelta
 from datetime import datetime
 import pytz
 
-from testi import erre
-from strategie_config import (STRATEGIE, R_ATTESO, APERTURA_USA_ET, LEVA_REVOLUT,
+from testi import erre, prezzo as fmt_prezzo
+from strategie_config import (STRATEGIE, R_ATTESO, APERTURA_USA_ET, margine,
                               CHIUSURA_INTRADAY_ORO, numero_da_env)
 
 logger       = logging.getLogger(__name__)
@@ -215,15 +215,8 @@ def _amount(x: float) -> str:
 def _margine(quantita: str, prezzo, ticker: str) -> str:
     """" · margine ≈ 1.132 $ (leva 20x)": stima del margine che la quantità blocca su Revolut
     (quantità × prezzo ÷ leva). Vuoto se mancano prezzo o leva dello strumento."""
-    leva = LEVA_REVOLUT.get(ticker or "")
-    try:
-        prezzo = float(prezzo)
-    except (TypeError, ValueError):
-        return ""
-    if not leva or prezzo <= 0:
-        return ""
-    margine = float(quantita) * prezzo / leva
-    return f" · margine ≈ {margine:,.0f} $ (leva {leva}x)".replace(",", ".")
+    stima = margine(quantita, prezzo, ticker)
+    return f" · margine ≈ {fmt_prezzo(stima[0], 0)} $ (leva {stima[1]}x)" if stima else ""
 
 
 def _blocco_revolut(stop_dist: float, target_dist=None, prezzo=None, ticker: str = "") -> str:
