@@ -356,12 +356,15 @@ def test_pl_unita_e_margine():
     assert "commissione" not in t
     t = _pl("200$")                      # 200 × 20 / 7388,8 = 0,541 → 0,54 per difetto
     assert "200,00 $ di margine ≈ <b>0,54 unità</b> (leva 20x)" in t and "−10,04 $" in t
+    assert ("📦 <b>Su Revolut</b>\nQuantità <code>0.54</code>\nStop loss · Amount <code>10</code> $\n"
+            "Take profit · Amount <code>20</code> $") in t
 
 
 def test_pl_strategia_scelta_conclusa_e_commissione():
     t = _pl("0,5 vwap")
     assert "🔴 <b>VWAP Oro SHORT</b> · inviato 12/12 18:40" in t
     assert "Concluso · 🎯 target raggiunto: 3.612,50 → <b>+29,05 $</b>" in t and "Ora:" not in t
+    assert "Su Revolut" not in t                         # concluso: niente da inserire
     t = _pl("2 cat")
     assert "ORB CAT LONG" in t and "Ora: 590,00 → <b>+4,00 $</b>" in t
     assert "commissione Revolut ≈ 5,88 $" in t           # 0,5% di 2 × 588

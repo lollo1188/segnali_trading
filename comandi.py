@@ -206,6 +206,8 @@ def testo_pl(argomento: str, ora: datetime, segnali: List[dict], nomi: Dict[str,
              commissione: Callable[[str], float]) -> str:
     """Guadagno o perdita teorici sull'ultimo segnale inviato (o sull'ultimo della strategia
     nominata) con la quantità scritta: allo stop, al target e ora (o all'uscita, se concluso).
+    Se il segnale è ancora aperto, anche il blocco "Su Revolut" con quantità, stop loss e take
+    profit in Amount (come nei messaggi di entrata).
     segnali: record del registro inviati su Telegram; leva: ticker -> leva Revolut;
     commissione(ticker): costo andata e ritorno in frazione del valore (azioni 0,5%)."""
     importo, in_dollari, filtro = interpreta_pl(argomento)
@@ -256,6 +258,11 @@ def testo_pl(argomento: str, ora: datetime, segnali: List[dict], nomi: Dict[str,
         if px:
             righe.append(f"📍 Ora: {_prezzo(px)} → <b>{_dollari(pl(px))}</b>"
                          + (f" ({erre((px - entry) * d / rischio, 1)})" if rischio > 0 else ""))
+    if not esito:                                  # ancora da aprire o aperto: i numeri per Revolut
+        righe += ["", "📦 <b>Su Revolut</b>", f"Quantità <code>{q:.2f}</code>",
+                  f"Stop loss · Amount <code>{abs(pl(sl)):.0f}</code> $"]
+        if tp:
+            righe.append(f"Take profit · Amount <code>{abs(pl(tp)):.0f}</code> $")
     costo = commissione(ticker) * q * entry
     righe += [LINEA, "ℹ️ Teorico, prezzi Yahoo: su Revolut possono differire di qualche punto. "
               + (f"Senza spread; commissione Revolut ≈ {_prezzo(costo)} $ in più (0,5% andata e ritorno)."
