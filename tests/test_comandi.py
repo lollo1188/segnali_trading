@@ -356,8 +356,10 @@ def test_pl_unita_e_margine():
     assert "commissione" not in t
     t = _pl("200$")                      # 200 × 20 / 7388,8 = 0,541 → 0,54 per difetto
     assert "200,00 $ di margine ≈ <b>0,54 unità</b> (leva 20x)" in t and "−10,04 $" in t
-    assert ("📦 <b>Su Revolut</b>\nQuantità <code>0.54</code>\nStop loss · Amount <code>10</code> $\n"
-            "Take profit · Amount <code>20</code> $") in t
+    assert ("📦 <b>Su Revolut</b>\nQuantità <code>0.54</code>\nStop loss · Amount <code>10.04</code> $\n"
+            "Take profit · Amount <code>20.03</code> $") in t
+    t = _pl("4")                         # sotto i 100 $ con i centesimi, sopra arrotondato al dollaro
+    assert "Stop loss · Amount <code>74.40</code> $" in t and "Take profit · Amount <code>148</code> $" in t
 
 
 def test_pl_strategia_scelta_conclusa_e_commissione():

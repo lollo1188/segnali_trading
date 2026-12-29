@@ -197,6 +197,13 @@ def _dollari(x: float) -> str:
     return ("−" if x < 0 else "+") + _prezzo(abs(x)) + " $"
 
 
+def _amount(x: float) -> str:
+    """Cifra per il campo Amount di Revolut: con i centesimi sotto i 100 $ (lì un dollaro
+    sposta lo stop in modo visibile), arrotondata al dollaro sopra."""
+    x = abs(x)
+    return f"{x:.2f}" if x < 100 else f"{x:.0f}"
+
+
 def _unita(q: float) -> str:
     return f"{q:,.4f}".rstrip("0").rstrip(".").replace(",", "X").replace(".", ",").replace("X", ".")
 
@@ -260,9 +267,9 @@ def testo_pl(argomento: str, ora: datetime, segnali: List[dict], nomi: Dict[str,
                          + (f" ({erre((px - entry) * d / rischio, 1)})" if rischio > 0 else ""))
     if not esito:                                  # ancora da aprire o aperto: i numeri per Revolut
         righe += ["", "📦 <b>Su Revolut</b>", f"Quantità <code>{q:.2f}</code>",
-                  f"Stop loss · Amount <code>{abs(pl(sl)):.0f}</code> $"]
+                  f"Stop loss · Amount <code>{_amount(pl(sl))}</code> $"]
         if tp:
-            righe.append(f"Take profit · Amount <code>{abs(pl(tp)):.0f}</code> $")
+            righe.append(f"Take profit · Amount <code>{_amount(pl(tp))}</code> $")
     costo = commissione(ticker) * q * entry
     righe += [LINEA, "ℹ️ Teorico, prezzi Yahoo: su Revolut possono differire di qualche punto. "
               + (f"Senza spread; commissione Revolut ≈ {_prezzo(costo)} $ in più (0,5% andata e ritorno)."
