@@ -70,7 +70,7 @@ from news_filter import is_news_window, prossimo_sblocco, motivo_blocco, agenda_
 from avvisi import Avvisi
 from strategie_config import (STRATEGIE, OMBRA_PREDEFINITE, NOME_STRUMENTO, giornaliere, FINESTRA_LONDON,
                               INIZIO_ORB_SP500_ET, INIZIO_ORB_AZIONI_ET, FINESTRA_KUMO_NASDAQ_ET, numero_da_env,
-                              interruttore_da_env)
+                              interruttore_da_env, LEVA_REVOLUT, COMMISSIONE, TICKER_ANT, TICKER_CAT, TICKER_AVGO)
 
 # Facoltativi: senza, il bot manda comunque i segnali (memoria, registro, ritardi, buongiorno).
 try:
@@ -603,7 +603,7 @@ AV = Avvisi(memoria_avvisi, invia=lambda t: send_testo(t), salva=lambda: salva_s
             ritardi=ritardi)
 
 
-# ── Comandi in chat (/stato, /posizioni, /resoconto, /agenda, /aiuto) ─────────
+# ── Comandi in chat (/stato, /posizioni, /resoconto, /agenda, /pl, /aiuto) ─────
 # Un thread separato legge i messaggi della chat CHAT_ID e risponde (testi in comandi.py).
 # Solo consultazione. Messaggi da altre chat: ignorati. Per spegnerlo senza toccare il codice:
 # su Railway → Variables, COMANDI_TELEGRAM = no
@@ -635,6 +635,11 @@ def gestori_comandi():
                                   if registro is not None else "Registro dei segnali non disponibile."),
         "agenda": lambda arg: comandi.testo_agenda(
             datetime.now(ROME_TZ).date(), lambda d: agenda_del_giorno(d, attive, NOME_BREVE)),
+        "pl": lambda arg: comandi.testo_pl(
+            arg, datetime.now(ROME_TZ),
+            registro.inviati_tra(datetime.now(ROME_TZ) - timedelta(days=30), datetime.now(ROME_TZ))
+            if registro is not None else [], NOME_BREVE, get_last_price, LEVA_REVOLUT,
+            lambda t: COMMISSIONE["azioni"] if t in (TICKER_ANT, TICKER_CAT, TICKER_AVGO) else 0.0),
         "aiuto": lambda arg: comandi.testo_aiuto(),
     }
 

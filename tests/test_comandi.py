@@ -317,3 +317,66 @@ def test_connessione_interrotta_solo_avviso(bot, monkeypatch, caplog):
     assert sum("di nuovo raggiungibile" in r.getMessage() for r in caplog.records) == 1
     assert pause == [10] * 10
     assert conta.preleva() == 2                     # il buongiorno conta solo i 2 errori veri
+
+
+# ── /pl ───────────────────────────────────────────────────────────────────────
+def _segnali_pl():
+    return [_rec(direzione="LONG", entry=7388.8, sl=7370.2, tp=7425.9, inviato=ORA.replace(hour=16, minute=17)),
+            _rec(strategia="vwap_gold", ticker="GC=F", direzione="SHORT", entry=3670.6, sl=3699.6, tp=3612.5,
+                 inviato=ORA - timedelta(days=3), esito="TARGET", uscita=3612.5),
+            _rec(strategia="orb_cat", ticker="CAT", direzione="LONG", entry=588.0, sl=580.0, tp=604.0,
+                 inviato=ORA - timedelta(hours=3)),
+            _rec(strategia="orb_ant", ticker="ANT", inviato=ORA.replace(hour=17), ombra=True)]
+
+
+def _pl(arg, prezzi=None):
+    return comandi.testo_pl(arg, ORA, _segnali_pl(), NOMI, ({"^GSPC": 7395.0, "CAT": 590.0} if prezzi is None else prezzi).get,
+                            {"^GSPC": 20, "GC=F": 20, "CAT": 5, "ANT": 5},
+                            lambda t: 0.005 if t in ("CAT", "ANT") else 0.0)
+
+
+def test_interpreta_pl():
+    assert comandi.interpreta_pl("0,5") == (0.5, False, "")
+    assert comandi.interpreta_pl("200$") == (200.0, True, "")
+    assert comandi.interpreta_pl("$200 vwap") == (200.0, True, "vwap")
+    assert comandi.interpreta_pl("200 $ cat") == (200.0, True, "cat")
+    assert comandi.interpreta_pl("1.000,5 dollari") == (1000.5, True, "")
+    assert comandi.interpreta_pl("0,5 ORB S&P") == (0.5, False, "orb s&p")
+    for vuoto in ("", "abc", "0", "-3", "1,2,3"):
+        assert comandi.interpreta_pl(vuoto)[0] is None
+
+
+def test_pl_unita_e_margine():
+    t = _pl("0,5")                       # l'ultimo inviato su Telegram (ANT è solo registro)
+    assert "🟢 <b>ORB S&amp;P500 LONG</b> · inviato 16:17" in t
+    assert "Quantità <b>0,5</b> · margine ≈ 184,72 $ (leva 20x)" in t
+    assert "Allo stop: 7.370,20 → <b>−9,30 $</b>" in t
+    assert "Al target: 7.425,90 → <b>+18,55 $</b>" in t
+    assert "Ora: 7.395,00 → <b>+3,10 $</b> (+0,3 R)" in t
+    assert "commissione" not in t
+    t = _pl("200$")                      # 200 × 20 / 7388,8 = 0,541 → 0,54 per difetto
+    assert "200,00 $ di margine ≈ <b>0,54 unità</b> (leva 20x)" in t and "−10,04 $" in t
+
+
+def test_pl_strategia_scelta_conclusa_e_commissione():
+    t = _pl("0,5 vwap")
+    assert "🔴 <b>VWAP Oro SHORT</b> · inviato 12/12 18:40" in t
+    assert "Concluso · 🎯 target raggiunto: 3.612,50 → <b>+29,05 $</b>" in t and "Ora:" not in t
+    t = _pl("2 cat")
+    assert "ORB CAT LONG" in t and "Ora: 590,00 → <b>+4,00 $</b>" in t
+    assert "commissione Revolut ≈ 5,88 $" in t           # 0,5% di 2 × 588
+    assert "S&amp;P500" in _pl("1 orb s&p")
+    assert "Nessun segnale per «kumo»" in _pl("1 kumo")
+    assert "Ora:" not in _pl("1", prezzi={})             # prezzo non disponibile
+
+
+def test_pl_senza_importo_e_ordine_limite():
+    assert "<code>/pl 0,5</code>" in _pl("") and "<code>/pl 200$</code>" in _pl("ciao")
+    seg = [_rec(strategia="vwap_gold", ticker="GC=F", direzione="LONG", entry=4300, sl=4290, tp=4320,
+                ordine="limite")]
+    t = comandi.testo_pl("1", ORA, seg, NOMI, lambda t: 4310, {"GC=F": 20}, lambda t: 0.0)
+    assert "Ordine limite non ancora eseguito" in t and "Ora:" not in t
+    seg[0].update(esito="NON ESEGUITO")
+    t = comandi.testo_pl("1", ORA, seg, NOMI, lambda t: 4310, {}, lambda t: 0.0)
+    assert "nessun guadagno né perdita" in t and "margine" not in t
+    assert "Leva di questo strumento non nota" in comandi.testo_pl("100$", ORA, seg, NOMI, lambda t: None, {}, lambda t: 0.0)
