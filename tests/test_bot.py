@@ -574,7 +574,7 @@ def test_segnali_conclusi_pianificato_e_promemoria_estratto(bot, inviati, monkey
     class Finto:
         def valuta(self, *a): return []
         def da_avvisare(self, *a): return []
-        def riepilogo(self, giorni): return "📊 resoconto"
+        def riepilogo(self, giorni, **k): return "📊 resoconto"
     monkeypatch.setitem(bot, "registro", Finto())
     monkeypatch.setitem(bot, "ritardi", None)
     bot["job_resoconto"]()
@@ -687,7 +687,7 @@ def test_resoconto_poi_copia(bot, inviati, monkeypatch):
     class Finto:
         def valuta(self, *a): return []
         def da_avvisare(self, *a): return []
-        def riepilogo(self, giorni): return "📊 resoconto"
+        def riepilogo(self, giorni, **k): return "📊 resoconto"
     monkeypatch.setitem(bot, "registro", Finto())
     monkeypatch.setitem(bot, "ritardi", None)
     monkeypatch.setitem(bot, "send_testo", lambda t, **k: ordine.append("testo") or True)

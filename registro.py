@@ -39,7 +39,7 @@ import pandas as pd
 import pytz
 
 import stato
-from testi import erre, numero
+from testi import dollari, erre, numero
 from esiti import esito_candela, esegui_limite, costo_in_r
 from news_filter import chiusura_intraday_et
 from strategie_config import (STRATEGIE, FINANZIAMENTO_ANNUO, SPREAD, R_ATTESO, CHIUSURA_INTRADAY_ORO,
@@ -381,7 +381,12 @@ def _statistiche(recs: List[dict]) -> dict:
             "ritardo": sum(ritardi) / len(ritardi) if ritardi else None, "ombra": ombra}
 
 
-def _riga(nome: str, s: dict, chiave: Optional[str] = None) -> str:
+def _in_dollari(r_tot: float, rischio: float) -> str:
+    """" ≈ +160,00 $": R in dollari con la quantità del blocco 📦 (1 R = RISCHIO_DOLLARI)."""
+    return f" ≈ {dollari(r_tot * rischio)}" if rischio > 0 else ""
+
+
+def _riga(nome: str, s: dict, chiave: Optional[str] = None, rischio: float = 0.0) -> str:
     if s["n"] == 0:
         return ""
     if s.get("ombra"):
@@ -390,7 +395,9 @@ def _riga(nome: str, s: dict, chiave: Optional[str] = None) -> str:
     riga = (f"<b>{nome}</b>: {s['n']} segnali | ✅ {s['vinti']} ❌ {s['persi']}"
             + (f" ⏳ {s['aperti']}" if s["aperti"] else "")
             + (f" ⏭ {s['non_eseguiti']} non eseguiti" if s.get("non_eseguiti") else "")
-            + f" | {erre(s['r_tot'])} | PF {pf}")
+            + f" | {erre(s['r_tot'])}"
+            + ("" if s.get("ombra") else _in_dollari(s["r_tot"], rischio))
+            + f" | PF {pf}")
     if chiave in R_ATTESO and s["chiusi"]:
         r_trade, n_bt = R_ATTESO[chiave]
         riga += f" | backtest {erre(r_trade * s['chiusi'])}"
@@ -404,27 +411,36 @@ def _riga(nome: str, s: dict, chiave: Optional[str] = None) -> str:
     return riga + ("\n   " + " · ".join(extra) if extra else "")
 
 
-def riepilogo(giorni: int = 7, ora: Optional[datetime] = None) -> str:
-    """Testo HTML del resoconto: ultimi `giorni` giorni e totale da inizio registro."""
+def riepilogo(giorni: int = 7, ora: Optional[datetime] = None, rischio: float = 0.0) -> str:
+    """Testo HTML del resoconto: ultimi `giorni` giorni e totale da inizio registro.
+    rischio: RISCHIO_DOLLARI; se c'è, accanto agli R dei segnali inviati quanto valgono in
+    dollari con la quantità del blocco 📦, e il totale dei segnali inviati del periodo."""
     ora = ora or datetime.now(ROME_TZ)
     with _lock:
         tutti = list(_tutti())
     dal = ora - timedelta(days=giorni)
     settimana = [r for r in tutti if r["inviato"] >= dal]
     righe = [f"📒 <b>Resoconto segnali — ultimi {giorni} giorni</b>", "━━━━━━━━━━━━━━━━━━━━"]
-    corpo = [_riga(NOMI.get(k, k), _statistiche([r for r in settimana if r["strategia"] == k]), k)
+    corpo = [_riga(NOMI.get(k, k), _statistiche([r for r in settimana if r["strategia"] == k]), k, rischio)
              for k in NOMI]
     corpo = [c for c in corpo if c]
     righe += corpo or ["Nessun segnale questa settimana."]
+    inviati = [r["r"] for r in settimana if not r.get("ombra") and r.get("r") is not None]
+    if inviati and rischio > 0:
+        righe += ["", f"💵 <b>Segnali inviati</b>: {erre(sum(inviati))}{_in_dollari(sum(inviati), rischio)}"
+                  f" con {numero(rischio, 0)} $ di rischio per segnale"]
     if tutti:
         inizio = min(r["inviato"] for r in tutti)
         righe += ["", f"📊 <b>Totale dal {inizio:%d/%m/%Y}</b>"]
-        tot = [_riga(NOMI.get(k, k), _statistiche([r for r in tutti if r["strategia"] == k]), k)
+        tot = [_riga(NOMI.get(k, k), _statistiche([r for r in tutti if r["strategia"] == k]), k, rischio)
                for k in NOMI]
         righe += [c for c in tot if c]
     righe += ["━━━━━━━━━━━━━━━━━━━━",
               "ℹ️ Esiti TEORICI con le regole del backtest (stop, target o chiusura forzata), "
               "in R al netto dello spread. «backtest» = quanto avrebbe reso in media lo stesso numero "
               "di trade nel backtest: se il risultato reale resta molto sotto per settimane, la strategia "
-              "non si comporta come previsto. Con meno di ~30 segnali per strategia non trarre conclusioni."]
+              "non si comporta come previsto. Con meno di ~30 segnali per strategia non trarre conclusioni."
+              + (" I dollari sono R × il rischio per segnale (quantità del blocco 📦), con gli stessi "
+                 "costi degli R; solo per i segnali inviati."
+                 if rischio > 0 else "")]
     return "\n".join(righe)

@@ -58,6 +58,14 @@ def test_esiti_e_salvataggio():
     r_cat = registro.R_ATTESO["orb_cat"][0]
     from testi import erre
     assert f"backtest {erre(r_cat)}" in testo
+    assert "≈" not in testo and "💵" not in testo                 # senza RISCHIO_DOLLARI: solo R
+
+    testo = registro.riepilogo(7, ora=ora + timedelta(days=1), rischio=40)
+    r_sp = registro._tutti()[0]["r"]
+    assert f"{erre(r_sp)} ≈ +{r_sp * 40:.2f} $".replace(".", ",") in testo
+    tot = r_sp + registro._tutti()[1]["r"]
+    assert f"💵 <b>Segnali inviati</b>: {erre(tot)} ≈ +{tot * 40:.2f} $ con 40 $ di rischio".replace(".", ",") in testo
+    assert "I dollari sono R × il rischio per segnale" in testo
 
 
 def test_stop_prima_del_target_nella_stessa_candela():

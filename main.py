@@ -542,7 +542,7 @@ def job_resoconto():
     job_valuta_registro()
     try:
         extra = ritardi.blocco_resoconto(7) if ritardi is not None else ""
-        if send_testo(registro.riepilogo(7) + extra + PROMEMORIA_ESTRATTO):
+        if send_testo(registro.riepilogo(7, rischio=RISCHIO_DOLLARI) + extra + PROMEMORIA_ESTRATTO):
             logger.info("[registro] Resoconto settimanale inviato")
     except Exception as e:
         logger.error(f"[registro] Errore resoconto: {type(e).__name__}: {e}")
@@ -643,7 +643,7 @@ def gestori_comandi():
         "posizioni": lambda arg: comandi.testo_posizioni(
             datetime.now(ROME_TZ), registro.aperti() if registro is not None else [], posizioni_pb,
             giornaliere(), NOME_BREVE, STRATEGIE_SPENTE, get_last_price),
-        "resoconto": lambda arg: (registro.riepilogo(comandi.giorni_resoconto(arg))
+        "resoconto": lambda arg: (registro.riepilogo(comandi.giorni_resoconto(arg), rischio=RISCHIO_DOLLARI)
                                   if registro is not None else "Registro dei segnali non disponibile."),
         "agenda": lambda arg: comandi.testo_agenda(
             datetime.now(ROME_TZ).date(), lambda d: agenda_del_giorno(d, attive, NOME_BREVE)),
