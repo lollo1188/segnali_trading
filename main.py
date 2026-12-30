@@ -62,15 +62,15 @@ from strategies import (
     ultimi_ingressi_azioni_et,
 )
 from notifier import send_telegram, send_startup_message, send_pullback, send_testo, send_foto, send_documento
-from notifier import CHAT_ID, leggi_messaggi, imposta_menu, Conflitto, WebhookAttivo, NonRaggiungibile
+from notifier import CHAT_ID, RISCHIO_DOLLARI, leggi_messaggi, imposta_menu, Conflitto, WebhookAttivo, NonRaggiungibile
 import comandi
-from testi import erre, numero, numero_segnale
+from testi import dollari, erre, numero, numero_segnale, prezzo as fmt_prezzo
 from grafico import disegna_segnale
 from news_filter import is_news_window, prossimo_sblocco, motivo_blocco, agenda_del_giorno
 from avvisi import Avvisi
 from strategie_config import (STRATEGIE, OMBRA_PREDEFINITE, NOME_STRUMENTO, giornaliere, FINESTRA_LONDON,
                               INIZIO_ORB_SP500_ET, INIZIO_ORB_AZIONI_ET, FINESTRA_KUMO_NASDAQ_ET, numero_da_env,
-                              interruttore_da_env, LEVA_REVOLUT, COMMISSIONE, TICKER_ANT, TICKER_CAT, TICKER_AVGO)
+                              interruttore_da_env, LEVA_REVOLUT, COMMISSIONE, quantita_per_rischio, TICKER_ANT, TICKER_CAT, TICKER_AVGO)
 
 # Facoltativi: senza, il bot manda comunque i segnali (memoria, registro, ritardi, buongiorno).
 try:
@@ -483,6 +483,11 @@ def testo_segnale_concluso(rec, ora):
     else:
         righe = [f"🔚 {nome} {inviato}: <b>chiusura</b> secondo le regole alle "
                  f"{_orario(rec['scadenza'], ora)}{r}"]
+    q = quantita_per_rischio(RISCHIO_DOLLARI, (rec.get("entry") or 0) - (rec.get("sl") or 0))
+    if esito != "NON ESEGUITO" and q and rec.get("uscita") is not None:
+        d = 1 if rec["direzione"] == "LONG" else -1
+        righe.append(f"Con {fmt_prezzo(q, 2)} unità (blocco 📦): <b>{dollari((rec['uscita'] - rec['entry']) * d * q)}</b> "
+                     "lordi, senza spread")
     if esito != "NON ESEGUITO":
         righe.append("Segnale concluso: se non sei ancora entrato, non entrare più. "
                      "Se sei ancora dentro, per le regole la posizione è chiusa.")
@@ -641,7 +646,8 @@ def gestori_comandi():
             arg, datetime.now(ROME_TZ),
             registro.inviati_tra(datetime.now(ROME_TZ) - timedelta(days=30), datetime.now(ROME_TZ))
             if registro is not None else [], NOME_BREVE, get_last_price, LEVA_REVOLUT,
-            lambda t: COMMISSIONE["azioni"] if t in (TICKER_ANT, TICKER_CAT, TICKER_AVGO) else 0.0),
+            lambda t: COMMISSIONE["azioni"] if t in (TICKER_ANT, TICKER_CAT, TICKER_AVGO) else 0.0,
+            RISCHIO_DOLLARI),
         "aiuto": lambda arg: comandi.testo_aiuto(),
     }
 

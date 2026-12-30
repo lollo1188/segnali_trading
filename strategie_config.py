@@ -62,6 +62,14 @@ LEVA_REVOLUT = {TICKER_GOLD: 20, TICKER_SP500: 20, TICKER_NASDAQ: 20,
 
 
 
+def quantita_per_rischio(rischio: float, distanza: float):
+    """Unità da aprire per perdere `rischio` dollari allo stop (1 unità = 1 $ per punto),
+    arrotondate a 2 decimali come le accetta Revolut. None senza rischio o distanza."""
+    if not rischio or rischio <= 0 or not distanza:
+        return None
+    return round(rischio / abs(distanza), 2)
+
+
 def margine(quantita: float, prezzo, ticker: str, leve: Dict[str, int] = LEVA_REVOLUT):
     """Margine stimato che la quantità blocca su Revolut: (quantità × prezzo ÷ leva, leva).
     None se mancano la leva dello strumento o un prezzo valido."""

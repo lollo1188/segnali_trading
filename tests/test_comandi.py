@@ -342,8 +342,10 @@ def test_interpreta_pl():
     assert comandi.interpreta_pl("200 $ cat") == (200.0, True, "cat", None)
     assert comandi.interpreta_pl("1.000,5 dollari") == (1000.5, True, "", None)
     assert comandi.interpreta_pl("0,5 ORB S&P") == (0.5, False, "orb s&p", None)
-    for vuoto in ("", "abc", "0", "-3", "1,2,3"):
-        assert comandi.interpreta_pl(vuoto)[0] is None
+    for vuoto in ("", "abc", "#27"):
+        assert comandi.interpreta_pl(vuoto)[0] is None                  # nessuna cifra
+    for sbagliato in ("0", "-3", "1,2,3"):
+        assert comandi.interpreta_pl(sbagliato)[0] == 0                 # cifra non valida
     assert comandi.interpreta_pl("0,5 #27") == (0.5, False, "", 27)
     assert comandi.interpreta_pl("#27 200$") == (200.0, True, "", 27)     # il numero non è l'importo
 
@@ -378,7 +380,8 @@ def test_pl_strategia_scelta_conclusa_e_commissione():
 
 
 def test_pl_senza_importo_e_ordine_limite():
-    assert "<code>/pl 0,5</code>" in _pl("") and "<code>/pl 200$</code>" in _pl("ciao")
+    assert "<code>/pl 0,5</code>" in _pl("") and "<code>/pl 200$</code>" in _pl("0")
+    assert "Nessun segnale per «ciao»" in _pl("ciao")
     seg = [_rec(strategia="vwap_gold", ticker="GC=F", direzione="LONG", entry=4300, sl=4290, tp=4320,
                 ordine="limite")]
     t = comandi.testo_pl("1", ORA, seg, NOMI, lambda t: 4310, {"GC=F": 20}, lambda t: 0.0)
@@ -399,3 +402,13 @@ def test_pl_per_numero():
     assert fai("0,5 #99") == "Segnale #99 non trovato negli ultimi 30 giorni."
     assert "#" not in comandi.testo_posizioni(ORA, [_rec()], {}, [], NOMI, set(), {}.get).split("\n")[2]
     assert "<b>ORB S&amp;P500 SHORT #4</b>" in comandi.testo_posizioni(ORA, [_rec(numero=4)], {}, [], NOMI, set(), {}.get)
+
+
+def test_pl_senza_cifra_usa_la_quantita_del_segnale():
+    fai = lambda a, rischio: comandi.testo_pl(a, ORA, _segnali_pl(), NOMI, {"^GSPC": 7395.0}.get,
+                                              {"^GSPC": 20, "GC=F": 20, "CAT": 5}, lambda t: 0.0, rischio)
+    t = fai("", 40)                       # 40 / 18,6 punti = 2,15 unità, come nel blocco 📦
+    assert "Quantità <b>2,15</b> (rischio 40 $) · margine ≈ 794 $ (leva 20x)" in t
+    assert "Allo stop: 7.370,20 → <b>−39,99 $</b>" in t
+    assert "VWAP Oro SHORT" in fai("vwap", 40) and "Quantità <b>1,38</b>" in fai("vwap", 40)
+    assert "<code>/pl 0,5</code>" in fai("", 0)                          # senza RISCHIO_DOLLARI: l'aiuto

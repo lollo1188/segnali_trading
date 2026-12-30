@@ -13,6 +13,7 @@ import logging
 from typing import Optional
 
 from notifier import nome_strategia, testo_chiusura
+from testi import numero_segnale
 
 logger = logging.getLogger(__name__)
 
@@ -83,7 +84,7 @@ def disegna_segnale(signal: dict) -> Optional[bytes]:
                      fontsize=20, fontweight="bold", va="center")
         fig.canvas.draw()
         bb = t.get_window_extent().transformed(fig.transFigure.inverted())
-        fig.text(bb.x1 + 0.012, 0.92, f"· {nome_strategia(signal)}", color=TESTO, fontsize=18,
+        fig.text(bb.x1 + 0.012, 0.92, f"· {nome_strategia(signal)}{numero_segnale(signal)}", color=TESTO, fontsize=18,
                  fontweight="bold", va="center")
         fig.text(0.04, 0.845, sottotitolo(signal), color=TENUE, fontsize=11, va="center")
 

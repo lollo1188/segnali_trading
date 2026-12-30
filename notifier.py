@@ -6,7 +6,7 @@ from datetime import datetime
 import pytz
 
 from testi import erre, numero_segnale, prezzo as fmt_prezzo
-from strategie_config import (STRATEGIE, R_ATTESO, APERTURA_USA_ET, margine,
+from strategie_config import (STRATEGIE, R_ATTESO, APERTURA_USA_ET, margine, quantita_per_rischio,
                               CHIUSURA_INTRADAY_ORO, numero_da_env)
 
 logger       = logging.getLogger(__name__)
@@ -201,9 +201,8 @@ def _perc(distanza: float, base: float) -> str:
 
 def _quantita(distanza: float) -> str:
     """Unità da aprire per rischiare RISCHIO_DOLLARI con lo stop a `distanza` (1 $ per punto)."""
-    if RISCHIO_DOLLARI <= 0 or not distanza:
-        return ""
-    return f"{RISCHIO_DOLLARI / abs(distanza):.2f}"
+    q = quantita_per_rischio(RISCHIO_DOLLARI, distanza)
+    return f"{q:.2f}" if q else ""
 
 
 def _amount(x: float) -> str:
