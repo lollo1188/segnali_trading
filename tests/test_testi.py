@@ -1,8 +1,8 @@
 """Numeri, durate e interruttori sì/no: uguali in tutti i messaggi e per tutte le variabili."""
 from datetime import datetime, timedelta
 
-from strategie_config import interruttore_da_env, margine
-from testi import durata, erre, numero, numero_segnale, prezzo
+from strategie_config import interruttore_da_env, margine, quantita_per_rischio
+from testi import dollari, durata, erre, numero, numero_segnale, prezzo
 
 
 def test_numero_e_erre():
@@ -59,3 +59,9 @@ def test_margine():
 def test_numero_segnale():
     assert numero_segnale({"numero": 27}) == " #27"
     assert numero_segnale({}) == "" and numero_segnale({"numero": None}) == ""
+
+
+def test_dollari_e_quantita_per_rischio():
+    assert dollari(-9.3) == "−9,30 $" and dollari(1234.5) == "+1.234,50 $" and dollari(0) == "+0,00 $"
+    assert quantita_per_rischio(40, 125.3) == 0.32 and quantita_per_rischio(40, -18.6) == 2.15
+    assert quantita_per_rischio(0, 10) is None and quantita_per_rischio(40, 0) is None

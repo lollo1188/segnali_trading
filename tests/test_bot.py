@@ -551,6 +551,21 @@ def test_testo_segnale_concluso_limite_e_chiusura(bot):
                 inviato=ora - timedelta(days=14))
     t = bot["testo_segnale_concluso"](kumo, ora)
     assert "🔚" in t and "delle 04/12" in t and "+0,40 R" in t and "future" not in t
+    assert "unità (blocco" not in t                         # senza entry, stop e uscita: niente dollari
+
+
+def test_segnale_concluso_in_dollari(bot, monkeypatch):
+    R = bot["ROME_TZ"]
+    ora = R.localize(datetime(2026, 12, 18, 15, 0))
+    rec = {"strategia": "orb_sp500", "ticker": "^GSPC", "direzione": "SHORT", "numero": 27,
+           "entry": 7393.1, "sl": 7419.8, "tp": 7326.35, "uscita": 7419.8, "esito": "STOP", "r": -1.04,
+           "inviato": ora - timedelta(hours=2), "scadenza": ora, "toccato": ora - timedelta(minutes=30)}
+    monkeypatch.setitem(bot, "RISCHIO_DOLLARI", 40.0)
+    t = bot["testo_segnale_concluso"](rec, ora)
+    assert "<b>ORB S&amp;P500 SHORT #27</b>" in t
+    assert "Con 1,50 unità (blocco 📦): <b>−40,05 $</b> lordi, senza spread" in t
+    monkeypatch.setitem(bot, "RISCHIO_DOLLARI", 0.0)
+    assert "unità (blocco" not in bot["testo_segnale_concluso"](rec, ora)
 
 
 def test_segnali_conclusi_pianificato_e_promemoria_estratto(bot, inviati, monkeypatch):

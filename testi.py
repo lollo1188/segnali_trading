@@ -3,6 +3,7 @@
     numero(-0.4)        -> "0,40" con il segno solo se richiesto: numero(-0.4, segno=True) -> "−0,40"
     erre(1.99)          -> "+1,99 R"   (risultati in R: segno sempre, spazio prima di R)
     prezzo(7388.8)      -> "7.388,80"  (punto per le migliaia; prezzo(0.5, 4, togli_zeri=True) -> "0,5")
+    dollari(-9.3)       -> "−9,30 $"
     durata(da, a)       -> "3 giorni e 4 ore", "1 ora", "45 minuti"
 Il meno è quello tipografico (−), più leggibile su Telegram del trattino.
 """
@@ -27,6 +28,11 @@ def prezzo(x: float, dec: int = 2, togli_zeri: bool = False) -> str:
     if togli_zeri and dec:
         testo = testo.rstrip("0").rstrip(".")
     return testo.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def dollari(x: float) -> str:
+    """"+18,55 $" / "−9,30 $": guadagno o perdita in dollari, sempre col segno."""
+    return ("−" if x < 0 else "+") + prezzo(abs(x)) + " $"
 
 
 def numero_segnale(d: dict) -> str:
