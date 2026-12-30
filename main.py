@@ -62,7 +62,7 @@ from strategies import (
     ultimi_ingressi_azioni_et,
 )
 from notifier import send_telegram, send_startup_message, send_pullback, send_testo, send_foto, send_documento
-from notifier import CHAT_ID, RISCHIO_DOLLARI, leggi_messaggi, imposta_menu, Conflitto, WebhookAttivo, NonRaggiungibile
+from notifier import CHAT_ID, RISCHIO_DOLLARI, blocco_livelli, leggi_messaggi, imposta_menu, Conflitto, WebhookAttivo, NonRaggiungibile
 import comandi
 from testi import dollari, erre, numero, numero_segnale, prezzo as fmt_prezzo
 from grafico import disegna_segnale
@@ -315,7 +315,10 @@ def run_check(name, fn, cooldown_h=None):
             signal["ticker"] = SIGNAL_TICKER.get(name, "")   # leva per il margine nel messaggio
             if registro is not None:
                 signal["numero"] = registro.riserva_numero()  # #27 nel titolo, per /pl #27
-            if send_telegram(signal):
+            inviato = send_telegram(signal)
+            if inviato:
+                if type(inviato) is int:
+                    signal["messaggio"] = inviato          # per rispondere a questo messaggio
                 logger.info(f"[{name}] Segnale inviato: {signal['direzione']}")
                 register(name, signal["direzione"])
                 if registro is not None:
@@ -449,7 +452,7 @@ def job_valuta_registro(ora=None, solo_intraday=False):
         if chiusi:
             logger.info(f"[registro] {len(chiusi)} posizioni teoriche chiuse")
         for rec in registro.da_avvisare(chiusi, ora):
-            if send_testo(testo_segnale_concluso(rec, ora)):
+            if send_testo(testo_segnale_concluso(rec, ora), rispondi_a=rec.get("messaggio")):
                 logger.info(f"[registro] Segnale concluso: {rec['strategia']} {rec['esito']}")
     except Exception as e:
         logger.error(f"[registro] Errore valutazione: {type(e).__name__}: {e}")
@@ -519,7 +522,9 @@ def job_promemoria_chiusura(ora=None):
             return
         job_valuta_registro()                   # stop o target toccati nell'ultima mezz'ora
         recs = registro.da_chiudere(ora)
-        if recs and send_testo(testo_promemoria_chiusura(recs)):
+        # una sola posizione: in risposta al suo segnale; più posizioni: un messaggio a sé
+        rispondi_a = recs[0].get("messaggio") if len(recs) == 1 else None
+        if recs and send_testo(testo_promemoria_chiusura(recs), rispondi_a=rispondi_a):
             registro.segna_promemoria(recs, ora)
             logger.info(f"[registro] Promemoria di chiusura: {len(recs)} posizioni")
     except Exception as e:
@@ -610,7 +615,7 @@ AV = Avvisi(memoria_avvisi, invia=lambda t: send_testo(t), salva=lambda: salva_s
             ritardi=ritardi)
 
 
-# ── Comandi in chat (/stato, /posizioni, /resoconto, /agenda, /pl, /aiuto) ─────
+# ── Comandi in chat (/stato, /posizioni, /resoconto, /agenda, /pl, /segnale, /aiuto)
 # Un thread separato legge i messaggi della chat CHAT_ID e risponde (testi in comandi.py).
 # Solo consultazione. Messaggi da altre chat: ignorati. Per spegnerlo senza toccare il codice:
 # su Railway → Variables, COMANDI_TELEGRAM = no
@@ -648,6 +653,10 @@ def gestori_comandi():
             if registro is not None else [], NOME_BREVE, get_last_price, LEVA_REVOLUT,
             lambda t: COMMISSIONE["azioni"] if t in (TICKER_ANT, TICKER_CAT, TICKER_AVGO) else 0.0,
             RISCHIO_DOLLARI),
+        "segnale": lambda arg: comandi.testo_segnale(
+            arg, datetime.now(ROME_TZ),
+            registro.inviati_tra(datetime.now(ROME_TZ) - timedelta(days=30), datetime.now(ROME_TZ))
+            if registro is not None else [], NOME_BREVE, get_last_price, blocco_livelli),
         "aiuto": lambda arg: comandi.testo_aiuto(),
     }
 
@@ -671,7 +680,7 @@ def ciclo_comandi(offset=None, ora=None):
             imposta_menu(comandi.COMANDI, CHAT_ID, lingue=(lingua,))
         risposta = comandi.rispondi(m["testo"], gestori_comandi(), logger)
         if risposta:
-            send_testo(risposta)
+            send_testo(risposta, rispondi_a=getattr(risposta, "rispondi_a", None))
             logger.info(f"[comandi] Risposta a {comandi.interpreta(m['testo'])[0] or '?'}")
     return offset
 

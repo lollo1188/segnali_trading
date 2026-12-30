@@ -19,6 +19,7 @@ COMANDI: List[Tuple[str, str]] = [
     ("resoconto", "risultati degli ultimi 7 giorni (/resoconto 30 per 30 giorni)"),
     ("agenda", "eventi di oggi e domani che bloccano le strategie"),
     ("pl", "guadagno o perdita su un segnale: /pl 0,5 (unità), /pl 200$ (margine), /pl 0,5 #27"),
+    ("segnale", "rivedi un segnale con livelli e stato: /segnale #27 (senza numero: l'ultimo)"),
     ("aiuto", "questo elenco"),
 ]
 GIORNI_RESOCONTO = 7          # /resoconto senza numero
@@ -26,6 +27,15 @@ MAX_GIORNI_RESOCONTO = 365
 MAX_CARATTERI = 4000          # Telegram accetta messaggi fino a 4096 caratteri
 LINEA = "━━━━━━━━━━━━━━━━━━━━"
 GIORNI_SETTIMANA = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
+
+
+class Risposta(str):
+    """Testo di risposta che va mandato come risposta a un messaggio (rispondi_a: message_id
+    del segnale su Telegram), così Telegram mostra il segnale originale sopra."""
+    def __new__(cls, testo: str, rispondi_a=None):
+        s = super().__new__(cls, testo)
+        s.rispondi_a = rispondi_a if type(rispondi_a) is int else None
+        return s
 
 
 def interpreta(testo: str) -> Tuple[str, str]:
@@ -95,27 +105,43 @@ def _titolo(r: dict, nomi: Dict[str, str]) -> str:
             f"<b>{nomi.get(r['strategia'], r['strategia'])} {r['direzione']}{numero_segnale(r)}</b>")
 
 
+def _in_attesa(r: dict) -> bool:
+    """Ordine limite (VWAP Oro) non ancora eseguito."""
+    return r.get("ordine") == "limite" and not r.get("eseguito")
+
+
+def _limite(r: dict, ora: datetime) -> str:
+    """"ordine limite non ancora eseguito (valido fino alle 17:30)"."""
+    fine = r.get("limite_fine")
+    return "ordine limite non ancora eseguito" + (f" (valido fino alle {_quando(fine, ora)})" if fine and fine > ora else "")
+
+
+def _prezzo_ora(r: dict, prezzo: Callable[[str], Optional[float]]) -> Optional[float]:
+    try:
+        return prezzo(r.get("ticker", ""))
+    except Exception:
+        return None
+
+
+def _r_a(r: dict, px: float) -> Optional[float]:
+    """Risultato in R della posizione al prezzo px (None se lo stop coincide con l'entrata)."""
+    rischio = abs(r["entry"] - r["sl"])
+    return (px - r["entry"]) * (1 if r["direzione"] == "LONG" else -1) / rischio if rischio > 0 else None
+
+
 def _riga_posizione(r: dict, ora: datetime, nomi: Dict[str, str],
                     prezzo: Callable[[str], Optional[float]]) -> List[str]:
-    long = r["direzione"] == "LONG"
     titolo = (_titolo(r, nomi)
               + (" 👻 <i>solo registro</i>" if r.get("ombra") else "")
               + f" · dalle {_quando(r['inviato'], ora)}")
     livelli = f"   entrata {_prezzo(r['entry'])} · stop {_prezzo(r['sl'])} · target {_prezzo(r['tp'])}"
     righe = [titolo, livelli]
-    if r.get("ordine") == "limite" and not r.get("eseguito"):
-        fine = r.get("limite_fine")
-        righe.append("   ⏳ ordine limite non ancora eseguito"
-                     + (f" (valido fino alle {_quando(fine, ora)})" if fine and fine > ora else ""))
+    if _in_attesa(r):
+        righe.append("   ⏳ " + _limite(r, ora))
     else:
-        try:
-            px = prezzo(r.get("ticker", ""))
-        except Exception:
-            px = None
-        rischio = abs(r["entry"] - r["sl"])
-        if px and rischio > 0:
-            r_ora = (px - r["entry"]) * (1 if long else -1) / rischio
-            righe.append(f"   ora {_prezzo(px)} ({erre(r_ora, 1)})")
+        px = _prezzo_ora(r, prezzo)
+        if px and _r_a(r, px) is not None:
+            righe.append(f"   ora {_prezzo(px)} ({erre(_r_a(r, px), 1)})")
     scad = r.get("scadenza")
     if scad:
         righe.append(f"   chiusura teorica entro le {_quando(scad, ora)}")
@@ -277,16 +303,13 @@ def testo_pl(argomento: str, ora: datetime, segnali: List[dict], nomi: Dict[str,
         uscita = r.get("uscita")
         righe.append(f"Concluso · {ESITI_PL.get(esito, esito)}"
                      + (f": {_prezzo(uscita)} → <b>{dollari(pl(uscita))}</b>" if uscita else ""))
-    elif r.get("ordine") == "limite" and not r.get("eseguito"):
+    elif _in_attesa(r):
         righe.append("⏳ Ordine limite non ancora eseguito.")
     else:
-        try:
-            px = prezzo(ticker)
-        except Exception:
-            px = None
+        px = _prezzo_ora(r, prezzo)
         if px:
             righe.append(f"📍 Ora: {_prezzo(px)} → <b>{dollari(pl(px))}</b>"
-                         + (f" ({erre((px - entry) * d / rischio, 1)})" if rischio > 0 else ""))
+                         + (f" ({erre(_r_a(r, px), 1)})" if _r_a(r, px) is not None else ""))
     if not esito:                                  # ancora da aprire o aperto: i numeri per Revolut
         righe += ["", "📦 <b>Su Revolut</b>", f"Quantità <code>{q:.2f}</code>",
                   f"Stop loss · Amount <code>{_amount(pl(sl))}</code> $"]
@@ -296,7 +319,52 @@ def testo_pl(argomento: str, ora: datetime, segnali: List[dict], nomi: Dict[str,
     righe += [LINEA, "ℹ️ Teorico, prezzi Yahoo: su Revolut possono differire di qualche punto. "
               + (f"Senza spread; commissione Revolut ≈ {_prezzo(costo)} $ in più (0,5% andata e ritorno)."
                  if costo > 0 else "Senza spread né costo notturno.")]
-    return "\n".join(righe)
+    return Risposta("\n".join(righe), r.get("messaggio"))
+
+
+# ── /segnale: un segnale passato con livelli, blocco 📦 e stato ────────────────
+def testo_segnale(argomento: str, ora: datetime, segnali: List[dict], nomi: Dict[str, str],
+                  prezzo: Callable[[str], Optional[float]], livelli: Callable[[dict], str]) -> str:
+    """'/segnale #27' (o '27'): il segnale con quel numero; senza numero l'ultimo inviato.
+    livelli(segnale): tabella dei livelli e blocco "Su Revolut" come nel messaggio di entrata.
+    La risposta va in risposta al messaggio originale, se il registro ne ha l'identificativo."""
+    scelti = [r for r in segnali if not r.get("ombra") and not r.get("giornaliero")]
+    testo = (argomento or "").strip().lstrip("#")
+    if testo:
+        if not testo.isdigit():
+            return "Scrivi il numero del segnale: <code>/segnale #27</code> (senza numero: l'ultimo)."
+        scelti = [r for r in scelti if r.get("numero") == int(testo)]
+        if not scelti:
+            return f"Segnale #{testo} non trovato negli ultimi 30 giorni."
+    if not scelti:
+        return "Nessun segnale negli ultimi 30 giorni."
+    r = max(scelti, key=lambda x: x["inviato"])
+    ticker = r.get("ticker", "")
+    righe = [_titolo(r, nomi) + f" · inviato {_quando(r['inviato'], ora)}", LINEA,
+             livelli({"entry": r["entry"], "sl": r["sl"], "tp": r["tp"], "direzione": r["direzione"],
+                      "ticker": ticker, "prezzi_future": ticker.endswith("=F")}).rstrip(), ""]
+    esito = r.get("esito")
+    if esito == "NON ESEGUITO":
+        righe.append("⏭ Concluso · ordine limite non eseguito")
+    elif esito:
+        quando = r.get("toccato") or r.get("chiuso")
+        righe.append(f"Concluso · {ESITI_PL.get(esito, esito)}"
+                     + (f" alle {_quando(quando, ora)}" if quando else "")
+                     + (f": {_prezzo(r['uscita'])}" if r.get("uscita") else "")
+                     + (f" ({erre(r['r'])})" if r.get("r") is not None else ""))
+    elif _in_attesa(r):
+        righe.append("⏳ " + _limite(r, ora).capitalize())
+    else:
+        px = _prezzo_ora(r, prezzo)
+        stato = "📍 Aperto"
+        if px and _r_a(r, px) is not None:
+            stato += f" · ora {_prezzo(px)} ({erre(_r_a(r, px), 1)})"
+        if r.get("scadenza"):
+            stato += f" · chiusura teorica entro le {_quando(r['scadenza'], ora)}"
+        righe.append(stato)
+    if ticker.endswith("=F"):
+        righe.append("<i>Oro: prezzi del future, su Revolut usa distanze e percentuali.</i>")
+    return Risposta("\n".join(righe), r.get("messaggio"))
 
 
 def rispondi(testo: str, gestori: Dict[str, Callable[[str], str]], log=None) -> Optional[str]:
@@ -316,5 +384,5 @@ def rispondi(testo: str, gestori: Dict[str, Callable[[str], str]], log=None) -> 
             log.error(f"[comandi] /{comando}: {type(e).__name__}: {e}")
         return f"⚠️ /{comando} non è riuscito, riprova tra poco."
     if len(risposta) > MAX_CARATTERI:
-        risposta = risposta[:MAX_CARATTERI] + "\n…"
+        risposta = Risposta(risposta[:MAX_CARATTERI] + "\n…", getattr(risposta, "rispondi_a", None))
     return risposta

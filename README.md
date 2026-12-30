@@ -77,7 +77,7 @@ R:R 1:2.5 · chiudi entro le 21:45
 Rischio max 1,5% · prezzi Yahoo: confronta con Revolut · 23/11 16:32
 ```
 
-- **Numero del segnale (#27):** progressivo, uno per ogni segnale inviato (non per quelli in solo registro né per il ritracciamento, che ha il suo messaggio giornaliero). Ricompare sul grafico allegato, nel promemoria di chiusura, nel messaggio "segnale concluso" e in `/posizioni`; con `/pl 0,5 #27` calcoli il guadagno o la perdita su quel segnale preciso.
+- **Numero del segnale (#27):** progressivo, uno per ogni segnale inviato (non per quelli in solo registro né per il ritracciamento, che ha il suo messaggio giornaliero). Ricompare sul grafico allegato, nel promemoria di chiusura, nel messaggio "segnale concluso" e in `/posizioni`; il "segnale concluso", il promemoria di chiusura di una sola posizione, `/pl` e `/segnale` arrivano come **risposta al messaggio del segnale**, così Telegram mostra il segnale sopra e toccandolo ci torni (per i segnali inviati da questa versione in poi); con `/pl 0,5 #27` calcoli il guadagno o la perdita su quel segnale preciso.
 - **Tabella dei livelli:** per entrata, stop e target la **distanza** dall'ingresso, la stessa distanza **in percentuale** e il **livello**. È in carattere a larghezza fissa perché le colonne restino allineate; toccandola Telegram copia tutto il blocco, quindi serve da guardare. I numeri da inserire su Revolut sono nel blocco 📦 sotto, dove un tocco copia il singolo numero.
 - **Tutti i prezzi sono di Yahoo Finance**, non di Revolut. Su Revolut usa le **distanze** (−125.30, +313.25) applicate al tuo prezzo d'ingresso, oppure la **percentuale** (es. `(1.72%)`) con l'opzione **Distance** di stop e take profit: vale uguale da qualunque prezzo entri. Controlla che il "Price" mostrato da Revolut sia vicino al livello atteso.
   - Esempio: entri a 7280,00, quindi lo stop va a 7280,00 − 125,30 = 7154,70.
@@ -152,6 +152,7 @@ Scrivi al bot uno di questi comandi (c'è anche il menu "/" di Telegram) e rispo
 | `/posizioni` | posizioni teoriche aperte del registro (entrata, stop, target, prezzo attuale in R, chiusura teorica) e ritracciamenti in corso |
 | `/resoconto` | il resoconto del sabato sugli ultimi 7 giorni; `/resoconto 30` per 30 giorni (da 1 a 365) |
 | `/agenda` | agenda di oggi e domani: orari di Wall Street, notizie e utili che bloccano le strategie |
+| `/segnale` | rivede un segnale passato: `/segnale #27` (senza numero: l'ultimo inviato, negli ultimi 30 giorni). Tabella dei livelli e blocco 📦 come nel messaggio di entrata, poi lo stato: aperto (prezzo ora in R e chiusura teorica), ordine limite in attesa, o concluso (esito, ora, uscita e R). Arriva come risposta al messaggio originale: toccando il riquadro sopra ci torni |
 | `/pl` | guadagno o perdita teorici sull'ultimo segnale inviato con la quantità che scrivi: `/pl 0,5` (unità, come in Amount su Revolut) o `/pl 200$` (dollari di margine, convertiti in unità con la leva, per difetto). Mostra il risultato allo stop, al target e ora (o all'uscita, se il segnale è concluso), in dollari: 1 unità = 1 $ per punto. Se il segnale è ancora aperto aggiunge il blocco 📦 "Su Revolut" con quantità, stop loss e take profit in Amount, come nei messaggi di entrata (con i centesimi sotto i 100 $). Senza cifra (`/pl`, `/pl #27`) usa la quantità del blocco 📦, calcolata da `RISCHIO_DOLLARI`. Per un segnale preciso aggiungi il suo numero: `/pl 0,5 #27`; per l'ultimo di una strategia il nome: `/pl 0,5 kumo`, `/pl 2 cat` (ultimi 30 giorni). Prezzi Yahoo, senza spread; per le azioni indica a parte la commissione dello 0,5% andata e ritorno |
 | `/aiuto` | l'elenco dei comandi (anche per un comando sconosciuto) |
 
@@ -160,7 +161,7 @@ Scrivi al bot uno di questi comandi (c'è anche il menu "/" di Telegram) e rispo
 - Dopo un riavvio non risponde ai comandi scritti più di 2 minuti prima.
 - L'ascolto gira a parte (`main.ascolta_comandi`): se Telegram non risponde, segnali e controlli continuano.
 - Le brevi interruzioni della connessione con Telegram (capitano più volte al giorno), comprese le risposte "server non disponibile" o "troppe richieste" (HTTP 429, 500, 502, 503, 504, frequenti di notte), finiscono nei log solo come avviso e il bot riprova dopo 10 secondi; diventano un errore, contato nel buongiorno, dopo 5 tentativi falliti di fila.
-- **Menu "/":** all'avvio il bot scrive i 6 comandi nell'elenco generale, in quello delle chat private e in quello della tua chat, senza lingua e in italiano, e rimette il pulsante del menu della chat sui comandi. Al primo messaggio da un'app in un'altra lingua lo scrive anche in quella. Così nessun vecchio elenco (es. impostato a mano con BotFather per una lingua) resta in vista al posto di quello giusto. Dopo un deploy, se il menu non si aggiorna, chiudi e riapri la chat.
+- **Menu "/":** all'avvio il bot scrive i 7 comandi nell'elenco generale, in quello delle chat private e in quello della tua chat, senza lingua e in italiano, e rimette il pulsante del menu della chat sui comandi. Al primo messaggio da un'app in un'altra lingua lo scrive anche in quella. Così nessun vecchio elenco (es. impostato a mano con BotFather per una lingua) resta in vista al posto di quello giusto. Dopo un deploy, se il menu non si aggiorna, chiudi e riapri la chat.
 - Se sul bot è impostato un webhook, Telegram non permette di leggere i messaggi: il bot lo scrive nei log e i comandi restano spenti.
 
 ---
@@ -237,7 +238,7 @@ Railway riavvia il bot da solo quando cambi una variabile.
 | `avvisi.py` | avvisi su Telegram: dati Yahoo assenti o fermi, ritardo dei dati, calendario in scadenza, date degli utili |
 | `notifier.py` · `news_filter.py` | messaggi Telegram e lettura dei comandi · calendario notizie e orari di mercato (anche la chiusura anticipata delle intraday nelle mezze sedute) |
 | `grafico.py` | immagine allegata ai segnali di entrata, con il numero del segnale (matplotlib, caricato solo al primo segnale) |
-| `comandi.py` | risposte ai comandi in chat (`/stato`, `/posizioni`, `/resoconto`, `/agenda`, `/pl`, `/aiuto`) |
+| `comandi.py` | risposte ai comandi in chat (`/stato`, `/posizioni`, `/resoconto`, `/agenda`, `/pl`, `/segnale`, `/aiuto`) |
 | `testi.py` | numeri, prezzi, dollari e durate all'italiana, uguali in tutti i messaggi (`−1,05 R`, `7.388,80`, `−9,30 $`, `3 giorni e 4 ore`, numero del segnale ` #27`) |
 | `registro.py` · `stato.py` · `ritardi.py` · `buongiorno.py` | esiti teorici e numeri dei segnali (`riserva_numero`) · memoria su file · ritardo dei dati · messaggio delle 07:50 |
 | `backtest.py` · `backtest_sperimentale.py` · `verifica_backtest.py` | backtest del bot · strategie non nel bot · confronto bot/backtest |

@@ -162,6 +162,8 @@ def registra(name: str, ticker: str, signal: dict, inviato: Optional[datetime] =
                 rec["ombra"] = True
             else:
                 rec["numero"] = signal.get("numero") or riserva_numero()
+                if type(signal.get("messaggio")) is int:   # message_id del segnale su Telegram
+                    rec["messaggio"] = signal["messaggio"]
                 _ultimo_numero = max(_ultimo_numero, rec["numero"])
             _tutti().append(rec)
             _salva()
