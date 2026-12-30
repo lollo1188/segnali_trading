@@ -12,7 +12,7 @@ import news_filter as nf
 @pytest.fixture
 def inviati(bot, monkeypatch):
     lista = []
-    monkeypatch.setitem(bot, "send_testo", lambda t: lista.append(t) or True)
+    monkeypatch.setitem(bot, "send_testo", lambda t, **k: lista.append(t) or True)
     monkeypatch.setitem(bot, "send_documento", lambda *a: True)
     monkeypatch.setitem(bot, "salva_stato", lambda: None)
     monkeypatch.setitem(bot, "is_news_window", lambda *a, **k: False)
@@ -324,7 +324,7 @@ def test_avvisi_dati_non_ripetuti_dopo_un_riavvio(monkeypatch, tmp_path):
     ns = __import__("conftest").carica_main("main_riavvio")
     assert ns["AV"].ticker_fermi == {"GC=F"} and ns["AV"].ticker_in_errore == {"CAT"}
     inviati = []
-    ns["send_testo"] = lambda t: inviati.append(t) or True
+    ns["send_testo"] = lambda t, **k: inviati.append(t) or True
     R = ns["ROME_TZ"]
     ora = datetime.now(R)
     avm.SALUTE_DATI.clear()
@@ -574,7 +574,7 @@ def test_segnali_conclusi_pianificato_e_promemoria_estratto(bot, inviati, monkey
     class Finto:
         def valuta(self, *a): return []
         def da_avvisare(self, *a): return []
-        def riepilogo(self, giorni): return "📊 resoconto"
+        def riepilogo(self, giorni, **k): return "📊 resoconto"
     monkeypatch.setitem(bot, "registro", Finto())
     monkeypatch.setitem(bot, "ritardi", None)
     bot["job_resoconto"]()
@@ -592,13 +592,13 @@ def test_quantita_per_rischio_fisso(monkeypatch):
         assert notifier._rischio_dollari() == atteso
     monkeypatch.setattr(notifier, "RISCHIO_DOLLARI", 0.0)
     sig = {"direzione": "LONG", "entry": "6900", "sl": "6880", "tp": "6950"}
-    assert "Su Revolut" not in notifier._blocco_livelli(sig)
+    assert "Su Revolut" not in notifier.blocco_livelli(sig)
     monkeypatch.setattr(notifier, "RISCHIO_DOLLARI", 40.0)
-    t = notifier._blocco_livelli(sig)
+    t = notifier.blocco_livelli(sig)
     assert ("📦 <b>Su Revolut</b>\nQuantità <code>2.00</code>\n"
             "Stop loss · Amount <code>40</code> $\nTake profit · Amount <code>100</code> $\n") in t
     oro = {"direzione": "LONG", "entry": "4330", "sl": "4322.9", "tp": "4347.75", "prezzi_future": True}
-    t = notifier._blocco_livelli(oro)
+    t = notifier.blocco_livelli(oro)
     assert "Quantità <code>5.63</code>" in t and "Take profit · Amount <code>100</code> $" in t
     # "Entrando ora" sposta stop e target della stessa distanza: la quantità resta quella
     tardi = dict(sig, direzione="SHORT", sl="6920", tp="6850", prezzo_attuale="6895")
@@ -613,15 +613,15 @@ def test_margine_accanto_alla_quantita(monkeypatch):
     assert (LEVA_REVOLUT[TICKER_GOLD], LEVA_REVOLUT[TICKER_SP500], LEVA_REVOLUT[TICKER_CAT]) == (20, 20, 5)
     monkeypatch.setattr(notifier, "RISCHIO_DOLLARI", 40.0)
     sig = {"direzione": "LONG", "entry": "6900", "sl": "6880", "tp": "6950", "ticker": TICKER_SP500}
-    assert "Quantità <code>2.00</code> · margine ≈ 690 $ (leva 20x)\n" in notifier._blocco_livelli(sig)
+    assert "Quantità <code>2.00</code> · margine ≈ 690 $ (leva 20x)\n" in notifier.blocco_livelli(sig)
     sig["prezzo_attuale"] = "7000"
-    assert "· margine ≈ 700 $ (leva 20x)" in notifier._blocco_livelli(sig)
+    assert "· margine ≈ 700 $ (leva 20x)" in notifier.blocco_livelli(sig)
     oro = {"direzione": "LONG", "entry": "4330", "sl": "4325", "tp": "4340", "ticker": TICKER_GOLD}
-    assert "Quantità <code>8.00</code> · margine ≈ 1.732 $ (leva 20x)" in notifier._blocco_livelli(oro)
+    assert "Quantità <code>8.00</code> · margine ≈ 1.732 $ (leva 20x)" in notifier.blocco_livelli(oro)
     cat = {"direzione": "SHORT", "entry": "600", "sl": "610", "tp": "580", "ticker": TICKER_CAT}
-    assert "Quantità <code>4.00</code> · margine ≈ 480 $ (leva 5x)" in notifier._blocco_livelli(cat)
+    assert "Quantità <code>4.00</code> · margine ≈ 480 $ (leva 5x)" in notifier.blocco_livelli(cat)
     del sig["ticker"]
-    assert "Quantità <code>2.00</code>\n" in notifier._blocco_livelli(sig)
+    assert "Quantità <code>2.00</code>\n" in notifier.blocco_livelli(sig)
 
 
 def test_quantita_nel_ritracciamento(monkeypatch):
@@ -687,10 +687,49 @@ def test_resoconto_poi_copia(bot, inviati, monkeypatch):
     class Finto:
         def valuta(self, *a): return []
         def da_avvisare(self, *a): return []
-        def riepilogo(self, giorni): return "📊 resoconto"
+        def riepilogo(self, giorni, **k): return "📊 resoconto"
     monkeypatch.setitem(bot, "registro", Finto())
     monkeypatch.setitem(bot, "ritardi", None)
-    monkeypatch.setitem(bot, "send_testo", lambda t: ordine.append("testo") or True)
+    monkeypatch.setitem(bot, "send_testo", lambda t, **k: ordine.append("testo") or True)
     monkeypatch.setitem(bot, "invia_copia_dati", lambda ora=None: ordine.append("copia"))
     bot["job_resoconto"]()
     assert ordine == ["testo", "copia"]
+
+
+def test_risposta_al_messaggio_del_segnale(monkeypatch):
+    """_send restituisce il message_id di Telegram; con rispondi_a il messaggio parte come
+    risposta (anche se l'originale è stato cancellato)."""
+    import notifier
+
+    class R:
+        status_code, text = 200, ""
+        def json(self):
+            return {"ok": True, "result": {"message_id": 812}}
+    inviati = []
+    monkeypatch.setattr(notifier, "TOKEN", "x"); monkeypatch.setattr(notifier, "CHAT_ID", "1")
+    monkeypatch.setattr(notifier.requests, "post", lambda url, json, timeout: inviati.append(json) or R())
+    assert notifier.send_testo("ciao") == 812 and "reply_parameters" not in inviati[-1]
+    assert notifier.send_testo("esito", rispondi_a=812)
+    assert inviati[-1]["reply_parameters"] == {"message_id": 812, "allow_sending_without_reply": True}
+    notifier.send_testo("x", rispondi_a=True)            # non un id: messaggio normale
+    assert "reply_parameters" not in inviati[-1]
+
+
+def test_segnale_concluso_risponde_al_segnale(bot, monkeypatch, tmp_path):
+    import registro
+    monkeypatch.setenv("STATO_PATH", str(tmp_path / "stato.json"))
+    monkeypatch.setattr(registro, "_registro", None)
+    monkeypatch.setitem(bot, "registro", registro)
+    R = bot["ROME_TZ"]
+    fine = R.localize(datetime(2026, 12, 7, 17, 0))
+    registro.registra("orb_sp500", "^GSPC", {"direzione": "SHORT", "entry": "7227.80", "sl": "7265.63",
+                                            "tp": "7133.22", "candela_fine": fine, "messaggio": 812},
+                      fine + timedelta(minutes=2))
+    rec = registro._tutti()[-1]
+    assert rec["messaggio"] == 812 and rec["numero"] == 1
+    rec.update(esito="STOP", r=-1.0, uscita=7265.63, chiuso=fine + timedelta(hours=1), toccato=fine + timedelta(hours=1))
+    risposte = []
+    monkeypatch.setitem(bot, "send_testo", lambda t, rispondi_a=None: risposte.append(rispondi_a) or True)
+    monkeypatch.setattr(registro, "valuta", lambda *a, **k: [rec])
+    bot["job_valuta_registro"](ora=fine + timedelta(hours=1, minutes=5))
+    assert risposte == [812]

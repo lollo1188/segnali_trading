@@ -31,20 +31,34 @@ def _solo_testo(text: str) -> str:
     return html.unescape(re.sub(r"<[^>]+>", "", text))
 
 
-def _send(text: str) -> bool:
+def _id_messaggio(r):
+    """message_id del messaggio appena inviato, o True se la risposta non lo contiene."""
+    try:
+        mid = r.json()["result"]["message_id"]
+        return mid if type(mid) is int and mid > 0 else True
+    except Exception:
+        return True
+
+
+def _send(text: str, rispondi_a=None):
+    """Invia il testo. rispondi_a: message_id di un messaggio a cui rispondere (es. il segnale
+    di entrata); se nel frattempo è stato cancellato, il messaggio parte lo stesso.
+    Restituisce il message_id inviato (o True se Telegram non lo dice), False se fallisce."""
     if not TOKEN or not CHAT_ID:
         logger.error("TELEGRAM_TOKEN o CHAT_ID mancanti")
         return False
+    extra = ({"reply_parameters": {"message_id": rispondi_a, "allow_sending_without_reply": True}}
+             if type(rispondi_a) is int else {})
     try:
-        r = requests.post(API, json={"chat_id": CHAT_ID, "text": text, "parse_mode": "HTML"}, timeout=10)
+        r = requests.post(API, json={"chat_id": CHAT_ID, "text": text, "parse_mode": "HTML", **extra}, timeout=10)
         if r.status_code == 400 and "entities" in r.text:
             # formattazione rifiutata da Telegram: meglio un messaggio semplice che nessun messaggio
             logger.error(f"Telegram ha rifiutato l'HTML ({r.text[:200]}): invio senza formattazione")
-            r = requests.post(API, json={"chat_id": CHAT_ID, "text": _solo_testo(text)}, timeout=10)
+            r = requests.post(API, json={"chat_id": CHAT_ID, "text": _solo_testo(text), **extra}, timeout=10)
         if r.status_code != 200:
             logger.error(f"Telegram HTTP {r.status_code}: {r.text[:300]}")
             return False
-        return True
+        return _id_messaggio(r)
     except Exception as e:
         # solo il tipo: il testo delle eccezioni di requests contiene l'URL con il token
         logger.error(f"Telegram error: {type(e).__name__}"); return False
@@ -77,9 +91,10 @@ def send_documento(nome: str, dati: bytes, didascalia: str = "") -> bool:
                        {"caption": didascalia, "parse_mode": "HTML"}, "documento", 30)
 
 
-def send_testo(text: str) -> bool:
-    """Messaggio libero (avvisi, resoconti). Testo già in HTML di Telegram."""
-    return _send(text)
+def send_testo(text: str, rispondi_a=None):
+    """Messaggio libero (avvisi, resoconti). Testo già in HTML di Telegram.
+    rispondi_a: message_id del messaggio a cui rispondere (vedi _send)."""
+    return _send(text, rispondi_a)
 
 
 # ── Comandi in chat: lettura dei messaggi (getUpdates) ───────────────────────
@@ -256,7 +271,7 @@ def _tabella_livelli(entry: float, sl: float, tp: float, future: bool) -> str:
     return "<pre>" + html.escape("\n".join(righe)) + "</pre>\n"
 
 
-def _blocco_livelli(signal: dict) -> str:
+def blocco_livelli(signal: dict) -> str:
     """Tabella di entrata, stop e target (distanza, percentuale, livello), poi il blocco
     "Su Revolut" con i numeri da inserire (quantità, stop e take profit in Amount)."""
     lv = _livelli(signal)
@@ -407,7 +422,7 @@ def send_telegram(signal: dict) -> bool:
     msg = (
         f"{direzione} · <b>{nome}</b>{numero_segnale(signal)}\n"
         f"{sotto}\n"
-        f"\n{_blocco_livelli(signal)}\n"
+        f"\n{blocco_livelli(signal)}\n"
         f"{' · '.join(gestione)}\n"
         f"{avviso_oro}"
         f"\n"

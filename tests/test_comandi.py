@@ -216,7 +216,7 @@ def _msg(uid, testo, chat="42", eta=timedelta(seconds=5)):
 def test_ciclo_comandi_solo_la_tua_chat_e_niente_comandi_vecchi(bot, monkeypatch):
     inviati = []
     monkeypatch.setitem(bot, "CHAT_ID", "42")
-    monkeypatch.setitem(bot, "send_testo", lambda t: inviati.append(t) or True)
+    monkeypatch.setitem(bot, "send_testo", lambda t, **k: inviati.append(t) or True)
     monkeypatch.setitem(bot, "leggi_messaggi", lambda offset: [
         _msg(10, "/aiuto"),
         _msg(11, "/aiuto", chat="999"),                           # altra chat: ignorata
@@ -277,7 +277,7 @@ def test_menu_nella_lingua_della_tua_app(bot, monkeypatch):
     menu = []
     monkeypatch.setitem(bot, "CHAT_ID", "42")
     monkeypatch.setitem(bot, "LINGUE_MENU", {"", "it"})
-    monkeypatch.setitem(bot, "send_testo", lambda t: True)
+    monkeypatch.setitem(bot, "send_testo", lambda t, **k: True)
     monkeypatch.setitem(bot, "imposta_menu", lambda c, chat, lingue: menu.append((chat, lingue)))
     messaggi = [dict(_msg(1, "/aiuto"), lingua="en"), dict(_msg(2, "/aiuto"), lingua="en"),
                 dict(_msg(3, "/aiuto"), lingua="it"), dict(_msg(4, "/aiuto", chat="999"), lingua="de")]
@@ -412,3 +412,35 @@ def test_pl_senza_cifra_usa_la_quantita_del_segnale():
     assert "Allo stop: 7.370,20 → <b>−39,99 $</b>" in t
     assert "VWAP Oro SHORT" in fai("vwap", 40) and "Quantità <b>1,38</b>" in fai("vwap", 40)
     assert "<code>/pl 0,5</code>" in fai("", 0)                          # senza RISCHIO_DOLLARI: l'aiuto
+
+
+def _livelli_finti(s):
+    return f"<pre>LIVELLI {s['entry']} {s['sl']} {s['tp']} future={s['prezzi_future']}</pre>\n"
+
+
+def test_segnale_per_numero():
+    seg = _segnali_pl()
+    seg[0].update(numero=12, messaggio=812, scadenza=ORA.replace(hour=21, minute=45))
+    seg[1].update(numero=9, chiuso=ORA - timedelta(days=3, hours=-2), r=1.95)
+    seg[2].update(numero=11)
+    fai = lambda a: comandi.testo_segnale(a, ORA, seg, NOMI, {"^GSPC": 7395.0}.get, _livelli_finti)
+    t = fai("#12")
+    assert t.startswith("🟢 <b>ORB S&amp;P500 LONG #12</b> · inviato 16:17")
+    assert "LIVELLI 7388.8 7370.2 7425.9 future=False" in t
+    assert "📍 Aperto · ora 7.395,00 (+0,3 R) · chiusura teorica entro le 21:45" in t
+    assert t.rispondi_a == 812                           # in risposta al messaggio del segnale
+    assert fai("") == fai("#12") and fai("12") == fai("#12")   # senza numero: l'ultimo
+    t = fai("#9")
+    assert "future=True" in t and "Concluso · 🎯 target raggiunto alle 12/12 20:40: 3.612,50 (+1,95 R)" in t
+    assert "Oro: prezzi del future" in t and t.rispondi_a is None
+    assert fai("#99") == "Segnale #99 non trovato negli ultimi 30 giorni."
+    assert "<code>/segnale #27</code>" in fai("kumo")
+    assert comandi.testo_segnale("", ORA, [], NOMI, {}.get, _livelli_finti) == "Nessun segnale negli ultimi 30 giorni."
+
+
+def test_pl_e_risposta_lunga_mantengono_il_messaggio():
+    seg = _segnali_pl(); seg[0]["messaggio"] = 812
+    t = comandi.testo_pl("0,5", ORA, seg, NOMI, {}.get, {"^GSPC": 20}, lambda t: 0.0)
+    assert t.rispondi_a == 812
+    lunga = comandi.rispondi("/x", {"x": lambda a: comandi.Risposta("a" * 5000, 7)})
+    assert len(lunga) < 4100 and lunga.rispondi_a == 7

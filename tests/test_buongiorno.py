@@ -85,7 +85,7 @@ def test_job_buongiorno_invia(bot, monkeypatch, tmp_path):
     monkeypatch.setenv("STATO_PATH", str(tmp_path / "stato.json"))
     monkeypatch.setattr(registro, "_registro", None)
     inviati = []
-    monkeypatch.setitem(bot, "send_testo", lambda t: inviati.append(t) or True)
+    monkeypatch.setitem(bot, "send_testo", lambda t, **k: inviati.append(t) or True)
     monkeypatch.setitem(bot, "job_valuta_registro", lambda: None)
     ieri = datetime.now(ROME) - timedelta(days=1)
     while ieri.weekday() >= 5:
