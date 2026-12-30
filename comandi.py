@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta
 from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
 from strategie_config import margine
-from testi import durata, erre, prezzo as fmt_prezzo
+from testi import durata, erre, numero_segnale, prezzo as fmt_prezzo
 
 # Comando -> descrizione (anche nel menu "/" di Telegram, impostato all'avvio)
 COMANDI: List[Tuple[str, str]] = [
@@ -18,7 +18,7 @@ COMANDI: List[Tuple[str, str]] = [
     ("posizioni", "posizioni teoriche aperte"),
     ("resoconto", "risultati degli ultimi 7 giorni (/resoconto 30 per 30 giorni)"),
     ("agenda", "eventi di oggi e domani che bloccano le strategie"),
-    ("pl", "guadagno o perdita sull'ultimo segnale: /pl 0,5 (unità) o /pl 200$ (margine)"),
+    ("pl", "guadagno o perdita su un segnale: /pl 0,5 (unità), /pl 200$ (margine), /pl 0,5 #27"),
     ("aiuto", "questo elenco"),
 ]
 GIORNI_RESOCONTO = 7          # /resoconto senza numero
@@ -89,10 +89,16 @@ def _quando(t: datetime, ora: datetime) -> str:
     return f"{t:%H:%M}" if t.date() == ora.date() else f"{t:%d/%m %H:%M}"
 
 
+def _titolo(r: dict, nomi: Dict[str, str]) -> str:
+    """"🔴 <b>ORB S&P500 SHORT #27</b>": direzione, strategia e numero del segnale."""
+    return (f"{'🟢' if r['direzione'] == 'LONG' else '🔴'} "
+            f"<b>{nomi.get(r['strategia'], r['strategia'])} {r['direzione']}{numero_segnale(r)}</b>")
+
+
 def _riga_posizione(r: dict, ora: datetime, nomi: Dict[str, str],
                     prezzo: Callable[[str], Optional[float]]) -> List[str]:
     long = r["direzione"] == "LONG"
-    titolo = (f"{'🟢' if long else '🔴'} <b>{nomi.get(r['strategia'], r['strategia'])} {r['direzione']}</b>"
+    titolo = (_titolo(r, nomi)
               + (" 👻 <i>solo registro</i>" if r.get("ombra") else "")
               + f" · dalle {_quando(r['inviato'], ora)}")
     livelli = f"   entrata {_prezzo(r['entry'])} · stop {_prezzo(r['sl'])} · target {_prezzo(r['tp'])}"
@@ -167,15 +173,20 @@ ESITI_PL = {"TARGET": "🎯 target raggiunto", "STOP": "🛑 stop toccato",
 AIUTO_PL = ("Scrivi quanto investi:\n"
             "• <code>/pl 0,5</code> — unità, come in Amount su Revolut\n"
             "• <code>/pl 200$</code> — dollari di margine bloccati sul conto\n"
-            "Per un'altra strategia aggiungi il nome: <code>/pl 0,5 kumo</code>")
+            "Per un segnale preciso aggiungi il suo numero: <code>/pl 0,5 #27</code>\n"
+            "Per l'ultimo di una strategia aggiungi il nome: <code>/pl 0,5 kumo</code>")
 
 
-def interpreta_pl(argomento: str) -> Tuple[Optional[float], bool, str]:
-    """'/pl 200$ kumo' -> (200.0, True, 'kumo'): importo, True se in dollari di margine,
-    parole per scegliere la strategia. Importo None se manca o non è un numero positivo."""
-    importo, dollari, parole = None, False, []
+def interpreta_pl(argomento: str) -> Tuple[Optional[float], bool, str, Optional[int]]:
+    """'/pl 200$ kumo' -> (200.0, True, 'kumo', None); '/pl 0,5 #27' -> (0.5, False, '', 27):
+    importo, True se in dollari di margine, parole per scegliere la strategia, numero del
+    segnale. Importo None se manca o non è un numero positivo."""
+    importo, dollari, parole, numero = None, False, [], None
     for parola in (argomento or "").split():
         p = parola.lower()
+        if p.startswith("#") and p[1:].isdigit():
+            numero = int(p[1:])
+            continue
         if importo is None and any(c.isdigit() for c in p):
             dollari = "$" in p or p.endswith("usd")
             num = p.replace("$", "").replace("usd", "")
@@ -183,7 +194,7 @@ def interpreta_pl(argomento: str) -> Tuple[Optional[float], bool, str]:
             try:
                 importo = float(num)
             except ValueError:
-                return None, False, ""
+                return None, False, "", None
             continue
         if p in ("dollari", "usd", "$"):
             dollari = True
@@ -191,7 +202,7 @@ def interpreta_pl(argomento: str) -> Tuple[Optional[float], bool, str]:
         parole.append(p)
     if importo is not None and not importo > 0:
         importo = None
-    return importo, dollari, " ".join(parole)
+    return importo, dollari, " ".join(parole), numero
 
 
 def _dollari(x: float) -> str:
@@ -212,17 +223,21 @@ def _unita(q: float) -> str:
 def testo_pl(argomento: str, ora: datetime, segnali: List[dict], nomi: Dict[str, str],
              prezzo: Callable[[str], Optional[float]], leva: Dict[str, int],
              commissione: Callable[[str], float]) -> str:
-    """Guadagno o perdita teorici sull'ultimo segnale inviato (o sull'ultimo della strategia
-    nominata) con la quantità scritta: allo stop, al target e ora (o all'uscita, se concluso).
+    """Guadagno o perdita teorici sull'ultimo segnale inviato (o su quello col numero scritto,
+    o sull'ultimo della strategia nominata) con la quantità scritta: allo stop, al target e ora (o all'uscita, se concluso).
     Se il segnale è ancora aperto, anche il blocco "Su Revolut" con quantità, stop loss e take
     profit in Amount (come nei messaggi di entrata).
     segnali: record del registro inviati su Telegram; leva: ticker -> leva Revolut;
     commissione(ticker): costo andata e ritorno in frazione del valore (azioni 0,5%)."""
-    importo, in_dollari, filtro = interpreta_pl(argomento)
+    importo, in_dollari, filtro, numero = interpreta_pl(argomento)
     if importo is None:
         return AIUTO_PL
     scelti = [r for r in segnali if not r.get("ombra") and not r.get("giornaliero")]
-    if filtro:
+    if numero is not None:
+        scelti = [r for r in scelti if r.get("numero") == numero]
+        if not scelti:
+            return f"Segnale #{numero} non trovato negli ultimi 30 giorni."
+    elif filtro:
         scelti = [r for r in scelti if all(w in (r["strategia"] + " " + html.unescape(nomi.get(r["strategia"], ""))
                                                  + " " + r.get("ticker", "")).lower() for w in filtro.split())]
     if not scelti:
@@ -244,8 +259,7 @@ def testo_pl(argomento: str, ora: datetime, segnali: List[dict], nomi: Dict[str,
         riga_q = f"Quantità <b>{_unita(q)}</b>" + (f" · margine ≈ {fmt_prezzo(stima[0], 0)} $ (leva {lv}x)" if stima else "")
     pl = lambda px: (px - entry) * d * q                          # noqa: E731  1 unità = 1 $ a punto
     rischio = abs(entry - sl)
-    righe = [f"{'🟢' if d > 0 else '🔴'} <b>{nomi.get(r['strategia'], r['strategia'])} {r['direzione']}</b>"
-             f" · inviato {_quando(r['inviato'], ora)}", LINEA, riga_q,
+    righe = [_titolo(r, nomi) + f" · inviato {_quando(r['inviato'], ora)}", LINEA, riga_q,
              f"Entrata {_prezzo(entry)}", "",
              f"🛑 Allo stop: {_prezzo(sl)} → <b>{_dollari(pl(sl))}</b>"]
     if tp:

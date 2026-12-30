@@ -440,7 +440,7 @@ def test_promemoria_chiusura(bot, inviati, monkeypatch, tmp_path):
     bot["job_promemoria_chiusura"](R.localize(datetime(2026, 12, 7, 21, 35)))
     bot["job_promemoria_chiusura"](R.localize(datetime(2026, 12, 7, 21, 40)))
     assert len(inviati) == 1
-    assert "ORB S&amp;P500 SHORT</b> entro le <b>21:45</b>" in inviati[0] and "<code>7227.80</code>" in inviati[0]
+    assert "ORB S&amp;P500 SHORT #1</b> entro le <b>21:45</b>" in inviati[0] and "<code>7227.80</code>" in inviati[0]
     # il giorno dopo: posizione chiusa dallo stop prima del promemoria → nessun messaggio
     fine2 = fine + timedelta(days=1)
     registro.registra("orb_sp500", "^GSPC", dict(sig, candela_fine=fine2), fine2 + timedelta(minutes=2))
@@ -536,7 +536,7 @@ def test_avviso_segnale_concluso(bot, inviati, monkeypatch, tmp_path):
     bot["job_valuta_registro"](ora + timedelta(minutes=5), solo_intraday=True)
     assert len(inviati) == 1
     t = inviati[0]
-    assert "🛑" in t and "LONG</b> delle 09:27" in t and "stop toccato</b> tra le 10:30 e le 10:45" in t
+    assert "🛑" in t and "London Sweep LONG #1</b> delle 09:27" in t and "stop toccato</b> tra le 10:30 e le 10:45" in t
     assert "−1,0" in t and " R</b>" in t and "non entrare più" in t and "future" in t
 
 

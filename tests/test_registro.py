@@ -187,3 +187,21 @@ def test_valuta_solo_intraday_inviati():
     ora = ET.localize(datetime(2027, 3, 16, 16, 30)).astimezone(ROME)
     chiusi = registro.valuta(scarica, ora, registro.intraday_inviato)
     assert scaricati == ["^GSPC"] and [r["strategia"] for r in chiusi] == ["orb_sp500"]
+
+
+def test_numeri_dei_segnali(tmp_path):
+    """Ogni segnale inviato ha un numero progressivo; i solo registro no. I segnali salvati
+    prima dei numeri li ricevono in ordine di invio; dopo un riavvio si riparte dal più alto."""
+    for i, ombra in enumerate([False, True, False]):
+        registro.registra("orb_sp500", "^GSPC", _sig("LONG", 100, 99, 102.5), FINE + timedelta(days=i), ombra=ombra)
+    for r in registro._tutti():
+        r.pop("numero", None)                       # come i record di prima della modifica
+    registro._salva()
+    registro._registro = None
+    assert [r.get("numero") for r in registro._tutti()] == [1, None, 2]
+    assert registro.riserva_numero() == 3            # riservato e non usato (invio fallito)
+    registro.registra("orb_cat", "CAT", dict(_sig("SHORT", 100, 101, 97.5), numero=4), FINE + timedelta(days=5))
+    registro.registra("orb_cat", "CAT", _sig("SHORT", 100, 101, 97.5), FINE + timedelta(days=6))
+    assert [r.get("numero") for r in registro._tutti()] == [1, None, 2, 4, 5]
+    registro._registro = None                        # riavvio: riparte dal più alto salvato
+    assert registro.riserva_numero() == 6

@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta
 
 from strategie_config import interruttore_da_env, margine
-from testi import durata, erre, numero, prezzo
+from testi import durata, erre, numero, numero_segnale, prezzo
 
 
 def test_numero_e_erre():
@@ -54,3 +54,8 @@ def test_margine():
     assert margine(1, 100, "SCONOSCIUTO") is None
     assert margine(1, None, "^GSPC") is None and margine(1, 0, "^GSPC") is None
     assert margine(1, 100, "X", leve={"X": 10}) == (10.0, 10)
+
+
+def test_numero_segnale():
+    assert numero_segnale({"numero": 27}) == " #27"
+    assert numero_segnale({}) == "" and numero_segnale({"numero": None}) == ""

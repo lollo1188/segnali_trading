@@ -85,11 +85,38 @@ def percorso() -> str:
 _registro: Optional[List[dict]] = None
 
 
+def _numerabile(r: dict) -> bool:
+    """Segnale inviato su Telegram: ha un numero (#27) per /pl e i messaggi."""
+    return not r.get("ombra") and not r.get("giornaliero")
+
+
 def _tutti() -> List[dict]:
-    global _registro
+    global _registro, _ultimo_numero
     if _registro is None:
         _registro = list(stato.leggi_json(percorso(), []))
+        # Segnali registrati prima dei numeri: li numera in ordine di invio, una volta sola
+        senza = sorted((r for r in _registro if _numerabile(r) and not r.get("numero")),
+                       key=lambda r: r["inviato"])
+        if senza:
+            primo = max((r.get("numero") or 0 for r in _registro), default=0)
+            for i, r in enumerate(senza, primo + 1):
+                r["numero"] = i
+        _ultimo_numero = max((r.get("numero") or 0 for r in _registro), default=0)
     return _registro
+
+
+_ultimo_numero = 0
+
+
+def riserva_numero() -> int:
+    """Prossimo numero di segnale (#1, #2…), assegnato prima dell'invio perché compaia nel
+    messaggio. Mai lo stesso due volte, anche con due segnali nello stesso minuto; dopo un
+    riavvio riparte dal più alto del registro."""
+    global _ultimo_numero
+    with _lock:
+        _tutti()
+        _ultimo_numero += 1
+        return _ultimo_numero
 
 
 def _salva() -> None:
@@ -110,7 +137,9 @@ def _scadenza(name: str, fine: datetime) -> datetime:
 
 def registra(name: str, ticker: str, signal: dict, inviato: Optional[datetime] = None,
              ombra: bool = False) -> None:
-    """Salva un segnale appena inviato (ombra=True: modalità solo registro, non inviato)."""
+    """Salva un segnale appena inviato (ombra=True: modalità solo registro, non inviato).
+    Il numero è signal["numero"] (riservato prima dell'invio) o, se manca, uno nuovo."""
+    global _ultimo_numero
     try:
         fine = signal.get("candela_fine")
         if fine is None:
@@ -128,9 +157,12 @@ def registra(name: str, ticker: str, signal: dict, inviato: Optional[datetime] =
         if signal.get("ordine") == "limite":
             rec["ordine"] = "limite"
             rec["limite_fine"] = inviato + timedelta(minutes=signal.get("limite_minuti", 60))
-        if ombra:
-            rec["ombra"] = True
         with _lock:
+            if ombra:
+                rec["ombra"] = True
+            else:
+                rec["numero"] = signal.get("numero") or riserva_numero()
+                _ultimo_numero = max(_ultimo_numero, rec["numero"])
             _tutti().append(rec)
             _salva()
     except Exception as e:

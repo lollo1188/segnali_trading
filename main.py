@@ -64,7 +64,7 @@ from strategies import (
 from notifier import send_telegram, send_startup_message, send_pullback, send_testo, send_foto, send_documento
 from notifier import CHAT_ID, leggi_messaggi, imposta_menu, Conflitto, WebhookAttivo, NonRaggiungibile
 import comandi
-from testi import erre, numero
+from testi import erre, numero, numero_segnale
 from grafico import disegna_segnale
 from news_filter import is_news_window, prossimo_sblocco, motivo_blocco, agenda_del_giorno
 from avvisi import Avvisi
@@ -313,6 +313,8 @@ def run_check(name, fn, cooldown_h=None):
                 logger.warning(f"[{name}] Prezzo attuale non disponibile: {type(e).__name__}")
             signal["rischio_aperti"] = blocco_rischio(name, signal["direzione"])
             signal["ticker"] = SIGNAL_TICKER.get(name, "")   # leva per il margine nel messaggio
+            if registro is not None:
+                signal["numero"] = registro.riserva_numero()  # #27 nel titolo, per /pl #27
             if send_telegram(signal):
                 logger.info(f"[{name}] Segnale inviato: {signal['direzione']}")
                 register(name, signal["direzione"])
@@ -463,7 +465,7 @@ def _orario(t, ora):
 
 def testo_segnale_concluso(rec, ora):
     """Messaggio quando la posizione teorica di un segnale inviato si chiude."""
-    nome = f"<b>{NOME_BREVE.get(rec['strategia'], rec['strategia'])} {rec['direzione']}</b>"
+    nome = f"<b>{NOME_BREVE.get(rec['strategia'], rec['strategia'])} {rec['direzione']}{numero_segnale(rec)}</b>"
     inviato = f"delle {_orario(rec['inviato'], ora)}"
     toccato, quando = rec.get("toccato"), ""
     if toccato is not None:
@@ -494,7 +496,7 @@ def testo_promemoria_chiusura(recs):
              "Secondo le regole queste posizioni sono ancora aperte: chiudile prima della fine "
              "della seduta, non tenerle di notte.", ""]
     for r in sorted(recs, key=lambda r: r["scadenza"]):
-        righe.append(f"• <b>{NOME_BREVE.get(r['strategia'], r['strategia'])} {r['direzione']}</b> "
+        righe.append(f"• <b>{NOME_BREVE.get(r['strategia'], r['strategia'])} {r['direzione']}{numero_segnale(r)}</b> "
                      f"entro le <b>{r['scadenza']:%H:%M}</b> — entry <code>{r['entry']:.2f}</code> · "
                      f"stop {r['sl']:.2f} · target {r['tp']:.2f}")
     righe += ["", "<i>Posizione teorica: se l'hai già chiusa o non l'hai aperta, ignora il messaggio.</i>"]
