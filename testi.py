@@ -29,6 +29,12 @@ def prezzo(x: float, dec: int = 2, togli_zeri: bool = False) -> str:
     return testo.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
+def numero_segnale(d: dict) -> str:
+    """" #27": numero del segnale inviato su Telegram (vuoto se non ne ha, es. solo registro)."""
+    n = d.get("numero")
+    return f" #{n}" if n else ""
+
+
 def durata(da: datetime, a: datetime) -> str:
     """Tempo trascorso, in parole: giorni e ore, oppure ore, oppure minuti."""
     sec = max(0, (a - da).total_seconds())

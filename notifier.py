@@ -5,7 +5,7 @@ from datetime import timedelta
 from datetime import datetime
 import pytz
 
-from testi import erre, prezzo as fmt_prezzo
+from testi import erre, numero_segnale, prezzo as fmt_prezzo
 from strategie_config import (STRATEGIE, R_ATTESO, APERTURA_USA_ET, margine,
                               CHIUSURA_INTRADAY_ORO, numero_da_env)
 
@@ -406,7 +406,7 @@ def send_telegram(signal: dict) -> bool:
 
     nota = _nota_breve(signal.get("note", ""))
     msg = (
-        f"{direzione} · <b>{nome}</b>\n"
+        f"{direzione} · <b>{nome}</b>{numero_segnale(signal)}\n"
         f"{sotto}\n"
         f"\n{_blocco_livelli(signal)}\n"
         f"{' · '.join(gestione)}\n"

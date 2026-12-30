@@ -336,14 +336,16 @@ def _pl(arg, prezzi=None):
 
 
 def test_interpreta_pl():
-    assert comandi.interpreta_pl("0,5") == (0.5, False, "")
-    assert comandi.interpreta_pl("200$") == (200.0, True, "")
-    assert comandi.interpreta_pl("$200 vwap") == (200.0, True, "vwap")
-    assert comandi.interpreta_pl("200 $ cat") == (200.0, True, "cat")
-    assert comandi.interpreta_pl("1.000,5 dollari") == (1000.5, True, "")
-    assert comandi.interpreta_pl("0,5 ORB S&P") == (0.5, False, "orb s&p")
+    assert comandi.interpreta_pl("0,5") == (0.5, False, "", None)
+    assert comandi.interpreta_pl("200$") == (200.0, True, "", None)
+    assert comandi.interpreta_pl("$200 vwap") == (200.0, True, "vwap", None)
+    assert comandi.interpreta_pl("200 $ cat") == (200.0, True, "cat", None)
+    assert comandi.interpreta_pl("1.000,5 dollari") == (1000.5, True, "", None)
+    assert comandi.interpreta_pl("0,5 ORB S&P") == (0.5, False, "orb s&p", None)
     for vuoto in ("", "abc", "0", "-3", "1,2,3"):
         assert comandi.interpreta_pl(vuoto)[0] is None
+    assert comandi.interpreta_pl("0,5 #27") == (0.5, False, "", 27)
+    assert comandi.interpreta_pl("#27 200$") == (200.0, True, "", 27)     # il numero non è l'importo
 
 
 def test_pl_unita_e_margine():
@@ -385,3 +387,15 @@ def test_pl_senza_importo_e_ordine_limite():
     t = comandi.testo_pl("1", ORA, seg, NOMI, lambda t: 4310, {}, lambda t: 0.0)
     assert "nessun guadagno né perdita" in t and "margine" not in t
     assert "Leva di questo strumento non nota" in comandi.testo_pl("100$", ORA, seg, NOMI, lambda t: None, {}, lambda t: 0.0)
+
+
+def test_pl_per_numero():
+    seg = _segnali_pl()
+    seg[0]["numero"], seg[1]["numero"], seg[2]["numero"] = 12, 9, 11
+    fai = lambda a: comandi.testo_pl(a, ORA, seg, NOMI, {"^GSPC": 7395.0}.get, {"^GSPC": 20, "GC=F": 20, "CAT": 5},
+                                     lambda t: 0.0)
+    assert "🔴 <b>VWAP Oro SHORT #9</b> · inviato 12/12 18:40" in fai("0,5 #9")
+    assert "<b>ORB S&amp;P500 LONG #12</b>" in fai("0,5")                   # senza numero: l'ultimo
+    assert fai("0,5 #99") == "Segnale #99 non trovato negli ultimi 30 giorni."
+    assert "#" not in comandi.testo_posizioni(ORA, [_rec()], {}, [], NOMI, set(), {}.get).split("\n")[2]
+    assert "<b>ORB S&amp;P500 SHORT #4</b>" in comandi.testo_posizioni(ORA, [_rec(numero=4)], {}, [], NOMI, set(), {}.get)
