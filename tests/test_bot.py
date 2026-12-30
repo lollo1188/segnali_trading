@@ -36,6 +36,10 @@ def test_dati_yahoo_assenti(bot, inviati):
     S["GC=F"]["fallimenti"] = 0
     bot["AV"].job_salute_dati()
     assert len(inviati) == 2 and "non disponibili" in inviati[0] and "di nuovo disponibili" in inviati[1]
+    S.clear()                                    # chiave strumento · intervallo
+    S["GC=F · 15m"] = {"fallimenti": 3, "ultimo_ok": datetime.now(bot["ROME_TZ"]) - timedelta(hours=2), "errore": "x"}
+    bot["AV"].job_salute_dati()
+    assert "<code>GC=F · 15m</code>" in inviati[-1] and "non disponibili" in inviati[-1]
 
 
 def test_calendario_in_scadenza(bot, inviati, monkeypatch):

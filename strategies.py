@@ -99,18 +99,37 @@ def vwap_giornaliero(df: pd.DataFrame, fuso=None, bande: bool = False):
 
 
 # ── Download dati ─────────────────────────────────────────────────────────────
-# Salute dei dati: per ogni ticker, download falliti di fila, ultimo download riuscito e
-# chiusura dell'ultima candela intraday ricevuta. main.py la controlla e avvisa su
-# Telegram se Yahoo non risponde o se risponde con dati fermi.
+# Salute dei dati: per ogni strumento e intervallo ("GC=F · 15m"), download falliti di fila,
+# ultimo download riuscito e chiusura dell'ultima candela intraday ricevuta. avvisi.py la
+# controlla e avvisa su Telegram se Yahoo non risponde o se risponde con dati fermi.
+# Per intervallo perché Yahoo può mancare un intervallo e non un altro (30/12/2026: oro a
+# 15 minuti vuoto, a 1 ora regolare): un solo stato per strumento nascondeva il problema.
 SALUTE_DATI: dict = {}
+
+
+def chiave_salute(ticker: str, interval: str) -> str:
+    return f"{ticker} · {interval}"
+
+
+def ticker_di(chiave: str) -> str:
+    """Il ticker da una chiave di SALUTE_DATI ("GC=F · 15m" -> "GC=F")."""
+    return chiave.split(" · ")[0]
+
+
+# Ripiego: il 30/12/2026 Yahoo ha restituito 0 candele dell'oro a 15 minuti chiedendo 1, 3 o 5
+# giorni, ma dati regolari chiedendo 7 giorni. Con troppe poche candele su un periodo breve,
+# il bot richiede 7 giorni e tiene solo le ultime sedute del periodo chiesto.
+PERIODI_BREVI = {"1d": 1, "2d": 2, "3d": 3, "4d": 4, "5d": 5}
+PERIODO_RIPIEGO = "7d"
+MIN_CANDELE = 30
 # solo intraday: fine dell'ultima candela, per gli avvisi sui dati fermi (avvisi.py)
 _MINUTI_INTERVALLO = {k: m for k, m in MINUTI_CANDELA.items() if m < 1440}
 
 
 def _segna_download(ticker: str, ok: bool, errore: str = "",
                     df: Optional[pd.DataFrame] = None, interval: str = "") -> None:
-    s = SALUTE_DATI.setdefault(ticker, {"fallimenti": 0, "ultimo_ok": None, "errore": "",
-                                        "ultima_candela": None})
+    s = SALUTE_DATI.setdefault(chiave_salute(ticker, interval),
+                               {"fallimenti": 0, "ultimo_ok": None, "errore": "", "ultima_candela": None})
     if ok:
         s["fallimenti"] = 0
         s["ultimo_ok"] = datetime.now(ROME_TZ)
@@ -123,13 +142,41 @@ def _segna_download(ticker: str, ok: bool, errore: str = "",
         s["errore"] = errore
 
 
+def ultime_sedute(df: pd.DataFrame, n: int) -> pd.DataFrame:
+    """Le candele delle ultime n sedute (giorni di calendario nel fuso dei dati di Yahoo,
+    come fa Yahoo con period="5d")."""
+    giorni = sorted(set(df.index.date))[-n:]
+    return df[pd.Index(df.index.date).isin(giorni)]
+
+
+def _ripiego(ticker: str, period: str, interval: str) -> Optional[pd.DataFrame]:
+    """Periodo breve con troppe poche candele: le stesse sedute prese da 7 giorni."""
+    if period not in PERIODI_BREVI or interval not in _MINUTI_INTERVALLO:
+        return None
+    try:
+        lungo = yf.Ticker(ticker).history(period=PERIODO_RIPIEGO, interval=interval, auto_adjust=True)
+    except Exception as e:
+        logger.warning(f"Ripiego {ticker} {interval}: {type(e).__name__}")
+        return None
+    if lungo is None or len(lungo) == 0:
+        return None
+    df = ultime_sedute(lungo, PERIODI_BREVI[period])
+    if len(df) < MIN_CANDELE:
+        return None
+    logger.warning(f"[dati] {ticker} {interval}: Yahoo vuoto con {period}, uso le stesse sedute da "
+                   f"{PERIODO_RIPIEGO} ({len(df)} candele)")
+    return df
+
+
 def get_data(ticker: str, period: str, interval: str) -> Optional[pd.DataFrame]:
     try:
         t = yf.Ticker(ticker)
         df = t.history(period=period, interval=interval, auto_adjust=True)
-        if df is None or len(df) < 30:
+        if df is None or len(df) < MIN_CANDELE:
+            df = _ripiego(ticker, period, interval)
+        if df is None or len(df) < MIN_CANDELE:
             logger.warning(f"Dati insufficienti per {ticker}")
-            _segna_download(ticker, False, "dati insufficienti")
+            _segna_download(ticker, False, "dati insufficienti", interval=interval)
             return None
         if df.index.tz is None:
             df.index = df.index.tz_localize("UTC")
@@ -138,7 +185,7 @@ def get_data(ticker: str, period: str, interval: str) -> Optional[pd.DataFrame]:
         return df.dropna()
     except Exception as e:
         logger.error(f"Errore download {ticker}: {e}")
-        _segna_download(ticker, False, f"{type(e).__name__}: {e}"[:200])
+        _segna_download(ticker, False, f"{type(e).__name__}: {e}"[:200], interval=interval)
         return None
 
 

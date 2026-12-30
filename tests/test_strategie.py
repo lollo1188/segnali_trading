@@ -211,3 +211,63 @@ def test_criteri_nuovi_strumenti():
     assert "PF" in b._esito(r(40, 1.1), r(20, 1.1), r(20, 1.1), r(40, 1.0))
     assert "metà" in b._esito(r(40, 1.4), r(20, 0.9), r(20, 1.8), r(40, 1.3))
     assert "costi x2" in b._esito(r(40, 1.3), r(20, 1.2), r(20, 1.4), r(40, 1.05))
+
+
+# ── Download: ripiego su 7 giorni e salute per intervallo ─────────────────────
+def _candele(giorni, per_giorno=40, tz="America/New_York"):
+    idx = pd.DatetimeIndex([], tz=tz)
+    for g in giorni:
+        idx = idx.append(pd.date_range(pd.Timestamp(g, tz=tz) + pd.Timedelta(hours=1), periods=per_giorno, freq="15min"))
+    c = pd.Series(range(len(idx)), index=idx, dtype=float) + 3600
+    return pd.DataFrame({"Open": c, "High": c + 1, "Low": c - 1, "Close": c, "Volume": 1})
+
+
+class _YahooFinto:
+    """Come Yahoo il 30/12/2026: 0 candele chiedendo 3 o 5 giorni, regolari con 7."""
+    def __init__(self, dati, rotti=("3d", "5d")):
+        self.dati, self.rotti, self.richieste = dati, rotti, []
+
+    def __call__(self, ticker):
+        finto = self
+
+        class T:
+            def history(self, period, interval, auto_adjust=True):
+                finto.richieste.append((ticker, period, interval))
+                return finto.dati.iloc[0:0] if period in finto.rotti else finto.dati
+        return T()
+
+
+GIORNI = ["2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30"]
+
+
+def test_ultime_sedute():
+    df = _candele(GIORNI)
+    assert sorted(set(st.ultime_sedute(df, 3).index.date)) == [date(2026, 12, 28), date(2026, 12, 29), date(2026, 12, 30)]
+    assert len(st.ultime_sedute(df, 10)) == len(df)
+
+
+def test_ripiego_su_sette_giorni(monkeypatch):
+    finto = _YahooFinto(_candele(GIORNI))
+    monkeypatch.setattr(st.yf, "Ticker", finto)
+    st.SALUTE_DATI.clear()
+    df = st.get_data("GC=F", period="5d", interval="15m")
+    assert finto.richieste == [("GC=F", "5d", "15m"), ("GC=F", "7d", "15m")]
+    assert len(df) == 5 * 40 and min(df.index.date) == date(2026, 12, 23)
+    assert st.SALUTE_DATI["GC=F · 15m"]["fallimenti"] == 0
+    # periodo lungo o intervallo giornaliero: nessun ripiego
+    finto.rotti = ("2y",)
+    assert st.get_data("GC=F", period="2y", interval="1h") is None
+    assert ("GC=F", "7d", "1h") not in finto.richieste
+
+
+def test_salute_per_intervallo(monkeypatch):
+    """Il Kumo (1 ora) che funziona non deve nascondere i download falliti a 15 minuti."""
+    finto = _YahooFinto(_candele(GIORNI), rotti=("3d", "5d", "7d"))
+    monkeypatch.setattr(st.yf, "Ticker", finto)
+    st.SALUTE_DATI.clear()
+    for _ in range(3):
+        assert st.get_data("GC=F", period="5d", interval="15m") is None
+        assert st.get_data("GC=F", period="2y", interval="1h") is not None
+    assert st.SALUTE_DATI["GC=F · 15m"]["fallimenti"] == 3
+    assert st.SALUTE_DATI["GC=F · 1h"]["fallimenti"] == 0
+    assert st.ticker_di("GC=F · 15m") == "GC=F" and st.ticker_di("GC=F") == "GC=F"

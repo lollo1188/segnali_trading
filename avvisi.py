@@ -18,7 +18,7 @@ from datetime import datetime, timedelta
 import pytz
 
 from news_filter import confronta_utili, fine_calendario, mercato_aperto, minuti_di_mercato
-from strategies import SALUTE_DATI, misura_ritardo
+from strategies import SALUTE_DATI, misura_ritardo, ticker_di
 
 logger = logging.getLogger(__name__)
 
@@ -87,12 +87,12 @@ class Avvisi:
         """Avvisa se un ticker non scarica dati da un po', o se i dati sono fermi a mercato
         aperto (e quando tornano a posto)."""
         now = datetime.now(ROME_TZ)
-        for ticker, s in list(SALUTE_DATI.items()):
+        for ticker, s in list(SALUTE_DATI.items()):      # ticker = "GC=F · 15m" (strumento · intervallo)
             # ── dati fermi: solo se il ticker è stato scaricato di recente (strategia attiva)
             ultima = s.get("ultima_candela")
             recente = s.get("ultimo_ok") is not None and now - s["ultimo_ok"] < timedelta(minutes=45)
             if ultima is not None and recente:
-                aperto_min = minuti_di_mercato(tipo_mercato(ticker), ultima, now)
+                aperto_min = minuti_di_mercato(tipo_mercato(ticker_di(ticker)), ultima, now)
                 ore = (now - ultima).total_seconds() / 3600
                 if aperto_min > DATI_FERMI_MIN and ticker not in self.ticker_fermi:
                     self.ticker_fermi.add(ticker)
