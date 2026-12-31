@@ -271,3 +271,17 @@ def test_salute_per_intervallo(monkeypatch):
     assert st.SALUTE_DATI["GC=F · 15m"]["fallimenti"] == 3
     assert st.SALUTE_DATI["GC=F · 1h"]["fallimenti"] == 0
     assert st.ticker_di("GC=F · 15m") == "GC=F" and st.ticker_di("GC=F") == "GC=F"
+
+
+def test_candele_4h_su_griglia_fissa():
+    """L'inizio delle candele da 4 ore non dipende dalla stagione del primo dato (ora legale)."""
+    def ore(inizio):
+        idx = pd.date_range(inizio, periods=24 * 400, freq="1h", tz="UTC").tz_convert(st.ROME_TZ)
+        df = pd.DataFrame({"Open": 1.0, "High": 1.0, "Low": 1.0, "Close": 1.0, "Volume": 1}, index=idx)
+        return st.resample_4h(df)
+    inverno, estate = ore("2025-01-06"), ore("2025-04-07")
+    comuni = inverno.index.intersection(estate.index)
+    assert len(comuni) > 1000 and len(comuni) == len(estate) - (estate.index > inverno.index[-1]).sum()
+    assert set(comuni.tz_convert("UTC").hour) == {0, 4, 8, 12, 16, 20}
+    luglio = inverno[inverno.index.month == 7].index[0]
+    assert luglio.hour == 2 and luglio.utcoffset().total_seconds() == 7200     # 02:00 italiane d'estate
