@@ -15,7 +15,7 @@ Altri documenti:
 | 1 | VWAP Reversal (`vwap_gold`) | Oro | 15 min | 08:27–21:42 | PF 1,71 su 10 trade; con l'ordine limite 9 eseguiti su 11 segnali |
 | 2 | London Sweep (`london_sweep`) | Oro | 15 min | 08:42–09:57, solo long | PF 0,69 su 8 trade |
 | 3 | ORB S&P500 (`orb_sp500`) | S&P 500 | 15 min | 16:02–21:32 | PF 1,40 su 59 trade |
-| 4 | Kumo Rider Oro (`kumo_gold_4h`) | Oro | 4 ore, swing | 12 min dopo ogni candela 4H | PF 0,83 su 10 trade |
+| 4 | Kumo Rider Oro (`kumo_gold_4h`) | Oro | 4 ore, swing (candele 01, 05, 09… ora italiana d'inverno, 02, 06, 10… d'estate) | 12 min dopo ogni candela 4H | PF 2,29 su 11 trade (Yahoo, 2 anni); oro spot 2003–2026: PF 1,32 su 143 trade con costi prudenti (`docs/BACKTEST.md`) |
 | 5 | Kumo Rider Nasdaq (`kumo_nasdaq`) | Nasdaq 100 | 1 ora, swing | 16:32–21:32, ogni ora | 5 trade, tutti persi |
 | 6 | ORB Anthropic (`orb_ant`) | ANT | 15 min | 16:00–20:30 | impossibile |
 | 7 | ORB Caterpillar (`orb_cat`) | CAT | 15 min | 16:00–20:30 | PF 0,37 su 42 trade con le commissioni |

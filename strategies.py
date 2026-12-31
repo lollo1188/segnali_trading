@@ -254,10 +254,19 @@ def ichimoku(df: pd.DataFrame, tenkan=9, kijun=26, senkou_b=52, disp=26):
 
 
 def resample_4h(df: pd.DataFrame) -> pd.DataFrame:
-    return df.resample("4h").agg({
+    """Candele da 4 ore su una griglia fissa in UTC (00, 04, 08... UTC, cioè 01, 05, 09... ora
+    italiana d'inverno e 02, 06, 10... d'estate), nel fuso dell'indice ricevuto.
+    Fino al 31/12/2026 la griglia partiva dalla mezzanotte italiana del primo giorno dei dati:
+    con l'ora legale si spostava di un'ora a seconda della stagione di quel giorno, quindi
+    due volte l'anno nel bot (che scarica 2 anni di candele orarie) e nei backtest a seconda
+    della data d'inizio."""
+    fuso = df.index.tz
+    utc = df.tz_convert("UTC") if fuso is not None else df
+    out = utc.resample("4h", origin="epoch").agg({
         "Open": "first", "High": "max",
         "Low": "min", "Close": "last", "Volume": "sum"
     }).dropna()
+    return out.tz_convert(fuso) if fuso is not None else out
 
 
 def fmt(value, decimals: int = 2) -> str:
