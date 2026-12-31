@@ -420,8 +420,15 @@ def test_messaggio_di_avvio_dal_catalogo(monkeypatch):
     attive, resto = t.split("👻")
     assert f"<b>Strategie attive ({len(STRATEGIE) - 3}):</b>" in attive
     r, n = notifier.R_ATTESO["vwap_gold"]
-    assert (f"• VWAP Reversal Oro · 15min · ordine limite · backtest +{r:.2f} R a trade su {n} (pochi)"
-            .replace(".", ",")) in attive
+    assert (f"• VWAP Reversal Oro · 15min · ordine limite\n   recente +{r:.2f} R a trade su {n} (pochi)"
+            .replace(".", ",") + " · molti anni: non testabile") in attive
+    r, n = notifier.R_ATTESO["orb_sp500"]
+    assert (f"• ORB S&amp;P500 · 15min\n   recente {r:+.2f} R a trade su {n}".replace(".", ",")
+            + " · 2017–2026 −0,01 R su 3.149") in attive
+    assert "2003–2026 +0,20 R su 143 (oro spot, indicativo)" in attive
+    r, n = notifier.R_ATTESO["pullback_sp500"]
+    assert f"   dal 1993 {r:+.2f} R a trade su {n}".replace(".", ",") in attive
+    assert "recente" not in attive.split("Ritracciamento S&amp;P500")[1]
     assert "Anthropic" not in attive and "ORB CAT" not in attive and "Ritracciamento AVGO" not in attive
     assert "Solo registro</b> (nessun segnale, solo nel resoconto): ORB CAT" in resto
     assert "⏸ <b>Spente:</b> ORB Anthropic PBC, Ritracciamento AVGO" in resto

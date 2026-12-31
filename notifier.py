@@ -6,7 +6,7 @@ from datetime import datetime
 import pytz
 
 from testi import erre, numero_segnale, prezzo as fmt_prezzo
-from strategie_config import (STRATEGIE, R_ATTESO, APERTURA_USA_ET, margine, quantita_per_rischio,
+from strategie_config import (STRATEGIE, R_ATTESO, R_STORICO, NON_TESTABILI_SU_ANNI, INIZIO_BACKTEST_GIORNALIERO, APERTURA_USA_ET, margine, quantita_per_rischio,
                               CHIUSURA_INTRADAY_ORO, numero_da_env)
 
 logger       = logging.getLogger(__name__)
@@ -507,16 +507,24 @@ def send_pullback(m: dict) -> bool:
 
 
 def _riga_strategia(chiave: str) -> str:
+    """Nome e descrizione, poi a capo i backtest: periodo recente di Yahoo (R_ATTESO) e prova su
+    molti anni (R_STORICO); per le giornaliere un solo valore, già su decenni."""
     st = STRATEGIE[chiave]
     riga = f"• {st.nome}" + (f" · {st.descrizione}" if st.descrizione else "")
+    parti = []
     if chiave in R_ATTESO:
         r, n = R_ATTESO[chiave]
-        riga += f" · backtest {erre(r)} a trade su {n}"
-        if n < 30:
-            riga += " (pochi)"
-    else:
-        riga += " · senza backtest"
-    return riga
+        if chiave in INIZIO_BACKTEST_GIORNALIERO:
+            parti.append(f"dal {INIZIO_BACKTEST_GIORNALIERO[chiave]} {erre(r)} a trade su {n}")
+        else:
+            parti.append(f"recente {erre(r)} a trade su {n}" + (" (pochi)" if n < 30 else ""))
+    if chiave in R_STORICO:
+        r, n, periodo, nota = R_STORICO[chiave]
+        parti.append(f"{periodo} {erre(r)} su {n:,}".replace(f"{n:,}", f"{n:,}".replace(",", "."))
+                     + (f" ({nota})" if nota else ""))
+    elif chiave in NON_TESTABILI_SU_ANNI:
+        parti.append("molti anni: non testabile")
+    return riga + "\n   " + (" · ".join(parti) or "senza backtest")
 
 
 def send_startup_message(spente=None, nota_stato="", ombra=None):
@@ -538,7 +546,9 @@ def send_startup_message(spente=None, nota_stato="", ombra=None):
     if nota_stato:
         righe.append(nota_stato)
     righe += ["━━━━━━━━━━━━━━━━━━━━",
-              "ℹ️ Backtest: R medio a trade al netto dei costi; «pochi» = meno di 30 trade, solo indicativo",
+              "ℹ️ Backtest: R medio a trade al netto dei costi. «recente» = ultimi 60 giorni di Yahoo "
+              "(Kumo: 2 anni), «pochi» = meno di 30 trade; gli anni = prova su molti anni "
+              "(docs/BACKTEST.md), il dato più affidabile",
               "⚠️ Max 1.5% per trade | Max 4% totale",
               f"🕐 {now}"]
     return _send("\n".join(righe))

@@ -53,6 +53,10 @@ def test_r_atteso_solo_per_strategie_del_catalogo():
     from strategie_config import R_ATTESO, STRATEGIE
     assert set(R_ATTESO) <= set(STRATEGIE)
     assert all(isinstance(r, float) and n > 0 for r, n in R_ATTESO.values())
+    from strategie_config import R_STORICO, NON_TESTABILI_SU_ANNI, INIZIO_BACKTEST_GIORNALIERO
+    assert set(R_STORICO) <= set(STRATEGIE) and not set(R_STORICO) & NON_TESTABILI_SU_ANNI
+    assert all(isinstance(r, float) and n >= 30 and "–" in periodo for r, n, periodo, _ in R_STORICO.values())
+    assert set(INIZIO_BACKTEST_GIORNALIERO) == {k for k, st in STRATEGIE.items() if st.candele == "1d"}
 
 
 def test_uscita_tp1():

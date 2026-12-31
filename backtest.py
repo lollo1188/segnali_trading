@@ -33,7 +33,7 @@ from strategies import (indicatori_kumo, regola_kumo, regola_orb, vwap_giornalie
 
 # Gli stessi indicatori del bot: se ne cambia uno, bot e backtest restano allineati.
 from strategies import ROME_TZ, ET_TZ, ema, rsi, resample_4h, atr as atr_calc  # noqa: F401
-from strategie_config import (SPREAD, COSTI, FINANZIAMENTO_ANNUO, STRATEGIE, CHIUSURA_INTRADAY_ORO,
+from strategie_config import (SPREAD, COSTI, FINANZIAMENTO_ANNUO, STRATEGIE, INIZIO_BACKTEST_GIORNALIERO, CHIUSURA_INTRADAY_ORO,
                               FINESTRA_VWAP_ORO, RANGE_ASIATICO, INIZIO_ORB_SP500_ET, INIZIO_ORB_AZIONI_ET,
                               ULTIMI_INGRESSI_AZIONI_ET, CANDELE_KUMO_NASDAQ_ET, APERTURA_USA_ET)
 from esiti import esito_candela, esegui_limite, costo_in_r   # stesse regole del registro
@@ -975,9 +975,9 @@ def r_attesi():
         "kumo_nasdaq": backtest_kumo_nasdaq_1h,
         "orb_cat": lambda: backtest_orb_azione("CAT", "ORB CAT", max_risk_pct=0.03),
         "orb_avgo": lambda: backtest_orb_azione("AVGO", "ORB AVGO", max_risk_pct=0.04),
-        "pullback_sp500": lambda: _r_pullback("^GSPC", "1993-01-01"),
-        "pullback_nasdaq": lambda: _r_pullback("^NDX", "1985-01-01"),
-        "pullback_avgo": lambda: _r_pullback("AVGO", "2010-01-01", COSTI_AZIONI["spread"]),
+        "pullback_sp500": lambda: _r_pullback("^GSPC", f"{INIZIO_BACKTEST_GIORNALIERO['pullback_sp500']}-01-01"),
+        "pullback_nasdaq": lambda: _r_pullback("^NDX", f"{INIZIO_BACKTEST_GIORNALIERO['pullback_nasdaq']}-01-01"),
+        "pullback_avgo": lambda: _r_pullback("AVGO", f"{INIZIO_BACKTEST_GIORNALIERO['pullback_avgo']}-01-01", COSTI_AZIONI["spread"]),
     }
     righe = []
     for chiave, f in calcoli.items():

@@ -189,6 +189,20 @@ R_ATTESO = {   # strategia: (R medio a trade al netto dei costi, trade nel backt
     "pullback_avgo": (-0.00, 262),  # 12/12/2026: idem (PF 0,98, prima 1,44)
 }
 
+# Backtest su molti anni (docs/BACKTEST.md, "Storia lunga con Dukascopy"), misurati il 30–31/12/2026
+# con i dati Dukascopy: il bot non li ricalcola. Nel messaggio di avvio stanno accanto a R_ATTESO
+# (periodo recente di Yahoo); nel resoconto del sabato sono il riferimento quando ci sono.
+R_STORICO = {   # strategia: (R medio a trade al netto dei costi, trade, periodo, nota)
+    "london_sweep": (-0.10, 145, "2019–2026", ""),
+    "orb_sp500": (-0.01, 3149, "2017–2026", ""),
+    "kumo_gold_4h": (0.20, 143, "2003–2026", "oro spot, indicativo"),   # con commissione notturna
+    "kumo_nasdaq": (-0.30, 39, "2019–2026", ""),
+}
+NON_TESTABILI_SU_ANNI = {"vwap_gold"}      # servono i volumi veri, che Dukascopy non ha
+
+# Strategie giornaliere: R_ATTESO è già un backtest su decenni, dall'anno indicato (backtest.r_attesi)
+INIZIO_BACKTEST_GIORNALIERO = {"pullback_sp500": 1993, "pullback_nasdaq": 1985, "pullback_avgo": 2010}
+
 # Nome mostrato nei messaggi del ritracciamento (ENTRATA, MANTIENI, ESCI...)
 NOME_STRUMENTO = {"pullback_sp500": "S&P 500", "pullback_avgo": "Broadcom (AVGO)",
                   "pullback_nasdaq": "Nasdaq 100"}
