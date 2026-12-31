@@ -180,7 +180,7 @@ R_ATTESO = {   # strategia: (R medio a trade al netto dei costi, trade nel backt
     "vwap_gold": (0.73, 9),         # 11/12/2026: ordine limite 1h, solo trade eseguiti (come il registro)
     "london_sweep": (-0.12, 7),
     "orb_sp500": (0.16, 59),
-    "kumo_gold_4h": (-0.12, 10),
+    "kumo_gold_4h": (0.61, 11),        # 31/12/2026: candele 4H su griglia fissa UTC (resample_4h)
     "kumo_nasdaq": (-1.04, 5),
     "orb_cat": (-0.35, 42),         # 12/12/2026: con la commissione azioni (0,5% andata+ritorno)
     "orb_avgo": (-0.34, 49),        # 12/12/2026: idem
