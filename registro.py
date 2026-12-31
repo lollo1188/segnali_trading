@@ -11,7 +11,7 @@ successive di Yahoo, come sarebbe finito, con le stesse regole del backtest:
 Il risultato è in R (multipli del rischio iniziale), al netto dello spread stimato.
 
 Il resoconto settimanale riporta, per strategia: segnali, vinti/persi, PF in R,
-R totale, R atteso dal backtest sugli stessi trade chiusi (strategie_config.R_ATTESO),
+R totale, R atteso dal backtest sugli stessi trade chiusi (strategie_config.R_STORICO se c'è, se no R_ATTESO),
 slittamento medio al momento dell'invio e ritardo medio rispetto alla chiusura della candela.
 
 Quando la posizione teorica di un segnale inviato si chiude (stop, target, ordine limite
@@ -42,7 +42,7 @@ import stato
 from testi import dollari, erre, numero
 from esiti import esito_candela, esegui_limite, costo_in_r
 from news_filter import chiusura_intraday_et
-from strategie_config import (STRATEGIE, FINANZIAMENTO_ANNUO, SPREAD, R_ATTESO, CHIUSURA_INTRADAY_ORO,
+from strategie_config import (STRATEGIE, FINANZIAMENTO_ANNUO, SPREAD, R_ATTESO, R_STORICO, CHIUSURA_INTRADAY_ORO,
                               MINUTI_CANDELA)
 
 logger = logging.getLogger(__name__)
@@ -398,7 +398,12 @@ def _riga(nome: str, s: dict, chiave: Optional[str] = None, rischio: float = 0.0
             + f" | {erre(s['r_tot'])}"
             + ("" if s.get("ombra") else _in_dollari(s["r_tot"], rischio))
             + f" | PF {pf}")
-    if chiave in R_ATTESO and s["chiusi"]:
+    if chiave in R_STORICO and s["chiusi"]:          # riferimento: la prova su molti anni
+        r_st, _, periodo, _ = R_STORICO[chiave]
+        riga += f" | atteso {erre(r_st * s['chiusi'])} ({periodo})"
+        if chiave in R_ATTESO:
+            riga += f" · recente {erre(R_ATTESO[chiave][0] * s['chiusi'])}"
+    elif chiave in R_ATTESO and s["chiusi"]:
         r_trade, n_bt = R_ATTESO[chiave]
         riga += f" | backtest {erre(r_trade * s['chiusi'])}"
         if n_bt < 30:
