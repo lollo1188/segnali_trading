@@ -27,14 +27,14 @@ Il backtest usa gli stessi indicatori e le stesse regole d'ingresso del bot (`st
 | Strategia | Dati | Risultato | Giudizio |
 |---|---|---|---|
 | Ritracciamento S&P 500 | giornaliero dal 1993 | PF ≈1,43 sia nello sviluppo (70%) sia nella verifica (30%), 506 trade | **la più solida** |
-| Ritracciamento Nasdaq 100 | giornaliero dal 1985 | PF 1,27 sviluppo, 1,56 verifica, 505 trade, 1,22 con costi doppi | candidato, in solo registro |
+| Ritracciamento Nasdaq 100 | giornaliero dal 1985 | PF 1,27 sviluppo, 1,56 verifica, 505 trade, 1,22 con costi doppi (uscita alla chiusura); con l'uscita all'apertura del giorno dopo come il bot PF 1,13 su 609 trade | in solo registro; sovrapposto all'S&P 500 il 70% dei giorni (vedi "Controlli sulle strategie da seguire") |
 | Ritracciamento AVGO | giornaliero dal 2010 | PF 0,98 su 262 trade con la commissione azioni (solo spread: 1,39 sviluppo, 1,77 verifica) | nessun vantaggio dopo i costi; prima sembrava merito del trend del titolo (vedi sotto) |
 | Ritracciamento CAT | giornaliero | PF 0,90 sviluppo, 0,92 verifica | nessun vantaggio, non inclusa |
-| ORB S&P500 | 60 giorni a 15 min | PF 1,40 su 59 trade, 1,22 con costi doppi | non validata: campione piccolo |
+| ORB S&P500 | 60 giorni a 15 min | PF 1,40 su 59 trade, 1,22 con costi doppi | **non regge**: su 10 anni di Dukascopy PF 0,98 su 3.149 trade |
 | ORB CAT / AVGO | 60 giorni a 15 min | PF 0,37 (42 trade) / 0,38 (49 trade) con la commissione azioni (solo spread: 1,25 / 1,30) | in perdita, in solo registro |
-| VWAP Reversal Oro | 60 giorni | PF 1,71 su 10 trade | campione troppo piccolo |
+| VWAP Reversal Oro | 60 giorni | PF 1,71 su 10 trade | campione troppo piccolo; non testabile su più anni con dati gratuiti |
 | London Sweep Oro | 60 giorni | PF 0,69 su 8 trade | in perdita; su 8 anni di oro spot PF 0,81 su 145 trade (vedi "Storia lunga con Dukascopy") |
-| Kumo Rider Oro 4H | 2 anni | PF 0,83 su 10 trade | in perdita; su 8 anni di oro spot PF 1,11 su 46 trade, non passa i criteri |
+| Kumo Rider Oro 4H | 2 anni | PF 2,29 su 11 trade (candele a orario fisso, 31/12/2026) | su 23 anni di oro spot PF 1,32 su 143 trade con commissione notturna; incerta nell'ultimo decennio, non dimostrata |
 | Kumo Rider Nasdaq 1H | 2 anni | 5 trade, tutti in perdita | in perdita; su 8 anni di CFD Nasdaq 100 PF 0,63 su 39 trade |
 | ORB ANT | — | quotata dal 19/11/2026 | backtest impossibile |
 
@@ -61,20 +61,40 @@ Passa solo il **Ritracciamento Nasdaq 100**. Non passano:
 
 Da ripetere a metà marzo 2027, quando Yahoo avrà 60 giorni di dati nuovi: l'ORB Nasdaq 100 e le varianti più larghe del VWAP Oro (RSI 40/60 invece di 35/65, target ad almeno 1,2 volte il rischio invece di 1,5). Al 16/12 il VWAP più largo passava i criteri, ma con solo 1–3 trade in più in due mesi: troppo pochi per cambiare il bot.
 
-## Storia lunga con Dukascopy (30/12/2026)
+## Storia lunga con Dukascopy (30–31/12/2026)
 
-Yahoo dà 60 giorni a 15 minuti e 2 anni a 1 ora. Dukascopy dà anni di candele a 15 minuti dell'oro **spot** (XAU/USD) e del **CFD sul Nasdaq 100**, gratis e senza conto. Dati scaricati con [dukascopy-node](https://github.com/Leo4815162342/dukascopy-node), prezzo medio tra bid e ask:
+Yahoo dà 60 giorni a 15 minuti e 2 anni a 1 ora: troppo pochi trade per giudicare le strategie intraday. Per questo le strategie del bot sono state provate anche su anni di dati di Dukascopy Bank, gratuiti e senza conto.
+
+**Fonte dei dati:** il repository GitHub **[Leo4815162342/dukascopy-node](https://github.com/Leo4815162342/dukascopy-node)**, una libreria Node.js open source che scarica lo storico di Dukascopy. Per ogni strumento sono stati scaricati bid e ask a 15 minuti, e il backtest usa il prezzo medio:
 
 ```
-npx dukascopy-node -i xauusd -from 2019-01-01 -to 2026-12-30 -t m15 -p bid -v -f csv     # e -p ask
+npx dukascopy-node -i xauusd -from 2003-05-05 -to 2026-12-30 -t m15 -p bid -v -f csv     # e -p ask
 npx dukascopy-node -i usatechidxusd -from 2019-01-01 -to 2026-12-30 -t m15 -p bid -v -f csv
 ```
 
-Nelle sessioni cloud serve `NODE_USE_ENV_PROXY=1` (Node non usa da solo il proxy). Il backtest usa le funzioni di `backtest.py` (`cattura_segnali` con i dati Dukascopy), quindi regole e costi del bot. Per il Kumo Nasdaq solo la seduta 9:30–16:00 di New York, con candele orarie che iniziano alle :30 come `^NDX` di Yahoo; l'oro a 1 ora e 4 ore è ricavato dalle candele a 15 minuti.
+- **Strumenti usati:**
+  - oro spot `xauusd` (dal 2003) e argento `xagusd`;
+  - CFD sugli indici `usa500idxusd`, `usatechidxusd`, `usa30idxusd`, `ussc2000idxusd`;
+  - Brent, WTI, gas naturale, gasolio e T-Bond;
+  - ETF `spyususd`, `iwmususd`, `gldususd`, solo per i volumi;
+  - 505 azioni USA dell'elenco Revolut (`*ususd`).
+- **Proxy:** nelle sessioni cloud serve `NODE_USE_ENV_PROXY=1`, perché Node non usa da solo il proxy.
+- **Script:** gli script di prova non sono nel repository. Usano le funzioni di `backtest.py` (`cattura_segnali` con i dati Dukascopy), quindi regole e costi sono quelli del bot.
+- **Kumo Nasdaq:** solo la seduta 9:30–16:00 di New York, con candele orarie che iniziano alle :30 come `^NDX` di Yahoo.
+- **Candele più lunghe:** a 1 ora e a 4 ore sono ricavate dalle candele a 15 minuti.
 
-**Limite importante: i volumi.** I volumi di Dukascopy non sono quelli degli scambi veri, quindi le strategie che li usano (VWAP Oro, ORB con il filtro sul VWAP) danno segnali diversi: non vanno giudicate con questi dati.
+**Controlli fissati prima di vedere i risultati:**
+- **Dati affidabili:** negli stessi mesi di Yahoo, almeno 2 segnali su 3 in comune (stessa direzione, entro 1 ora).
+- **Strategia valida:** almeno 30 trade, PF ≥ 1,2, PF > 1 in entrambe le metà, PF > 1,1 con costi doppi.
 
-**Oro spot come riserva di Yahoo** (dopo il 30/12/2026, quando Yahoo non dava l'oro a 15 minuti chiedendo pochi giorni). Stessi 60 giorni del future, criteri fissati prima: almeno 2 segnali su 3 in comune (stessa direzione, entro 1 ora) e R medio dello stesso segno, al massimo 0,3 R peggiore.
+**Limite importante: i volumi.** I volumi dei CFD di Dukascopy su indici e oro non sono quelli degli scambi veri, e le strategie che li usano (VWAP Oro, ORB con il filtro sul VWAP) danno segnali diversi.
+- **Indici:** si usano i volumi dell'ETF corrispondente (SPY per l'S&P 500). Funziona: l'ORB S&P 500 ha 55 segnali su 58 in comune con Yahoo.
+- **Azioni:** i volumi delle azioni di Dukascopy funzionano. L'ORB ha 39 segnali su 44 in comune con Yahoo per CAT e 42 su 47 per AVGO.
+- **Oro:** i volumi dell'ETF GLD non funzionano (vedi sotto).
+
+### Oro spot come riserva di Yahoo
+
+Dopo il 30/12/2026 Yahoo non dava l'oro a 15 minuti chiedendo pochi giorni. La prova usa gli stessi 60 giorni del future. Criteri fissati prima: almeno 2 segnali su 3 in comune e R medio dello stesso segno, al massimo 0,3 R peggiore.
 
 | | Future `GC=F` | Oro spot | In comune | Esito |
 |---|---|---|---|---|
@@ -83,17 +103,137 @@ Nelle sessioni cloud serve `NODE_USE_ENV_PROXY=1` (Node non usa da solo il proxy
 
 Nessuna riserva con lo spot: il bot resta su Yahoo, con il ripiego su 7 giorni (`strategies.get_data`).
 
-**8 anni, 2019–2026.** Criteri delle strategie nuove (almeno 30 trade, PF ≥ 1,2, PF > 1 in entrambe le metà, PF > 1,1 con costi doppi). Prima, controllo che i dati si comportino come quelli di Yahoo negli stessi mesi:
+### Strategie del bot su molti anni
 
-| Strategia | Segnali in comune con Yahoo | Trade | PF | R medio | PF metà 1 / 2 | Costi doppi | Esito |
+| Strategia | Dati | Segnali in comune con Yahoo | Trade | PF | Metà 1 / 2 | Costi doppi | Esito |
 |---|---|---|---|---|---|---|---|
-| London Sweep Oro | 7 su 8 | 145 | 0,81 | −0,10 | 0,77 / 0,83 | 0,75 | **non regge**: perde in 6 anni su 8 |
-| Kumo Rider Nasdaq 1H | 4 su 5 | 39 | 0,63 | −0,30 | 0,49 / 0,85 | 0,52 | **non regge**: perde in 5 anni su 8 |
-| Kumo Rider Oro 4H | 6 su 11 | 46 | 1,11 | +0,08 | 0,99 / 1,27 | 1,06 | **non regge**: quasi in pari, molto variabile da un anno all'altro (2020 −1,03 R, 2025 +1,38 R, 2026 −0,52 R) |
+| ORB S&P 500 | 2017–2026, volumi SPY | 55 su 58 | 3.149 | 0,98 | — | 0,81 | **non regge** (vedi sotto) |
+| ORB Nasdaq 100 | 2019–2026 | 52 su 55 | 2.297 | 1,03 | — | — | non regge |
+| ORB US 30 | 2019–2026 | 49 su 52 | 2.264 | 0,90 | — | — | non regge |
+| ORB Russell 2000 | 2019–2026 | 48 su 62 | 2.113 | 0,96 | — | — | non regge |
+| London Sweep Oro | 2019–2026 | 7 su 8 | 145 | 0,81 | 0,77 / 0,83 | 0,75 | **non regge**: perde in 6 anni su 8 |
+| Kumo Rider Nasdaq 1H | 2019–2026 | 4 su 5 | 39 | 0,63 | 0,49 / 0,85 | 0,52 | **non regge**: perde in 5 anni su 8 |
+| Kumo 1H S&P 500 | 2019–2026 | 7 su 8 | 44 | 0,80 | — | — | non regge |
+| Kumo 1H US 30 | 2019–2026 | 10 su 12 | 50 | 0,82 | — | — | non regge |
+| Kumo 1H Russell 2000 | 2017–2026, prima del 2019 volumi IWM | 34 su 44 tra IWM e CFD | 62 | 0,99 | — | — | **non regge**: PF 1,25 sul 2019–2026, ma 0,51 sul 2017–2018 |
+| Momentum intraday S&P 500 (ultima mezz'ora nella direzione della prima) | 2012–2026 | — | 3.547 | 0,75 | — | — | non regge: PF 0,95 già senza costi |
+| VWAP su materie prime | 2019–2026 | — | oltre 1.000 ciascuna | 0,76–0,97 | — | — | non regge |
 
-- London Sweep e Kumo Nasdaq: dati affidabili (quasi tutti i segnali in comune con Yahoo), risultato negativo su un campione molto più grande dei 60 giorni o 2 anni di Yahoo.
-- Kumo Oro: su candele a 4 ore spot e future si somigliano meno (6 segnali su 11 in comune): indicazione più debole.
-- I Kumo fanno circa 5–6 trade l'anno.
+- **Kumo 4H su altre materie prime** (2019–2026, candele a orario fisso, vedi sotto):
+  - Brent: PF 0,38;
+  - WTI: PF 1,16, ma 0,90 nella seconda metà;
+  - gas naturale: PF 0,86;
+  - gasolio: PF 1,04;
+  - T-Bond: PF 0,65.
+  - Argento 2010–2026: PF 0,93 su 111 trade.
+  - Nessuna regge.
+- **ORB su tutte le azioni** (505 azioni dell'elenco Revolut, 2023–2026, 370.569 trade):
+  - con la commissione azioni: PF 0,23, −0,58 R a trade, 0,21 / 0,26 nelle due metà, nessuna azione in guadagno;
+  - senza costi: PF 0,99, con 242 azioni su 505 positive.
+  - La commissione costa in media 0,57 R a trade. **Non regge.**
+
+### ORB S&P 500: perché il backtest a 60 giorni sembrava buono
+
+Sugli stessi 3.149 trade (2017–2026):
+
+| | PF | R medio a trade |
+|---|---|---|
+| Senza costi | 1,13 | +0,06 |
+| Con i costi Revolut | 0,98 | −0,01 |
+| Solo long / solo short, con i costi | 1,02 / 0,95 | +0,01 / −0,03 |
+
+- **Costi:** un piccolo vantaggio c'è, ma i costi (circa 0,07 R a trade, per gli stop stretti) lo annullano.
+- **Anno per anno:** nessun anno supera PF 1,21, e cinque anni su dieci sono sotto 1.
+- **Finestre di 60 giorni**, come il backtest del bot, su 506 finestre:
+  - il 55% è in perdita;
+  - un risultato di +0,16 R o meglio, come il backtest Yahoo di dicembre 2026, esce nel 12% dei casi.
+
+### Kumo Oro 4H: 23 anni, commissione notturna e candele a 4 ore
+
+Fino al 31/12/2026 l'inizio delle candele a 4 ore dipendeva dalla stagione del primo giorno dei dati, per l'ora legale. Spostarlo di un'ora cambiava il risultato del Kumo Oro 2003–2026 da PF 1,12 a 1,29. Dalla PR #57 le candele iniziano sempre alle 00, 04, 08… UTC, una griglia scelta prima di vedere i risultati.
+
+Oro spot 2003–2026, candele a orario fisso:
+- **Commissione notturna:** 6,8% annuo, contata a ogni passaggio delle 23:00. Nel caso prudente è applicata anche agli short.
+- **Durata dei trade:** in media 1,1 notti; più di metà dei trade si chiude in giornata. Costo medio della notturna: 0,035 R.
+
+| | Trade | PF | R medio | Metà 1 / 2 | Costi doppi |
+|---|---|---|---|---|---|
+| Senza commissione notturna | 143 | 1,39 | +0,23 | 1,43 / 1,35 | — |
+| Con commissione notturna (prudente) | 143 | **1,32** | +0,20 | 1,38 / 1,27 | 1,19 |
+| Solo 2003–2009, con commissione notturna | 38 | 1,34 | +0,21 | — | — |
+
+**Robustezza:** stesse regole sulle 4 griglie possibili delle candele a 4 ore. La griglia del bot resta quella delle 00 UTC; la prova non serve a sceglierne un'altra.
+
+| Inizio candele | Trade | PF (notturna prudente) | Metà 1 / 2 | Costi doppi |
+|---|---|---|---|---|
+| **00 UTC (bot)** | 143 | 1,32 | 1,38 / 1,27 | 1,19 |
+| 01 UTC | 125 | 1,33 | 1,82 / 0,99 | 1,20 |
+| 02 UTC | 133 | 1,12 | 1,39 / 0,93 | 0,97 |
+| 03 UTC | 133 | 1,24 | 1,59 / 0,97 | 1,12 |
+
+- **Su tutto il periodo:** positivo con ogni griglia, in media circa +0,16 R a trade.
+- **Nell'ultimo decennio** (seconda metà): sopra 1 solo con la griglia del bot; con le altre è in pari. Il vantaggio è chiaro fino al 2015 circa, poi incerto.
+- **Verifica statistica:** i 143 trade sono stati ricampionati 20.000 volte. Con la griglia del bot la media viene zero o negativa nel 5,7% dei casi; con le altre griglie tra il 6% e il 27%. Il vantaggio **non è dimostrato**: per dimostrarlo servirebbero diverse centinaia di trade, cioè decenni a 6 trade l'anno.
+- **Argento** con le stesse regole e la stessa griglia: PF 0,93 su 111 trade. Non conferma l'oro.
+
+### VWAP Oro con i volumi di GLD
+
+Prezzi dell'oro spot con i volumi dell'ETF GLD, confrontati con Yahoo negli stessi 60 giorni.
+- **Esito:** solo 1 segnale su 12 in comune, sotto la soglia di 2 su 3, quindi nessun backtest lungo.
+- **Perché:** GLD si scambia solo nell'orario di Wall Street, mentre molti segnali veri arrivano tra le 8:00 e le 10:00 italiane.
+- **Conclusione:** con dati gratuiti il VWAP Oro non si può testare su più anni.
+
+## Controlli sulle strategie da seguire (31/12/2026)
+
+### Ritracciamento per periodo
+
+Dati giornalieri di Yahoo. Uscita all'apertura del giorno dopo, come il bot; spread e commissione notturna inclusi.
+
+| Periodo | S&P 500 (dal 1993) | Nasdaq 100 (dal 1985) |
+|---|---|---|
+| Tutto | PF 1,42, +0,06 R, 506 trade | PF 1,13, +0,02 R, 609 trade |
+| 1985–1994 | 0,59 (18 trade) | 0,44 e 0,87 |
+| 1995–2009 | 1,52–1,77 | 1,11–1,83 |
+| 2010–2014 | 1,19 | 1,54 |
+| 2015–2019 | 1,37 | 0,83 |
+| 2020–2024 | 1,77 | 2,48 |
+| 2025–2026 | 0,99 (35 trade) | 1,01 (34 trade) |
+| Ultimi 10 anni | 1,49 | 1,64 |
+| Anni in perdita | 12 su 32 | 19 su 41 |
+
+- **S&P 500:** positivo in quasi ogni periodo di 5 anni, senza indebolirsi negli ultimi anni.
+- **Nasdaq 100:** più irregolare, con periodi lunghi in perdita. Con l'uscita all'apertura del giorno dopo è più debole che con l'uscita alla chiusura (PF 1,27 e 1,56 nella tabella "Risultati").
+
+### Perdite di fila e calo massimo
+
+Esempio con 1 R = 40 $. "Caso brutto" = 1 su 20 rimescolando l'ordine dei trade 5.000 volte.
+
+| Strategia | Trade l'anno | Vinti | Peggior serie storica | Calo massimo storico | Calo nel caso brutto |
+|---|---|---|---|---|---|
+| Ritracciamento S&P 500 | 15 | 70% | 5 perdite di fila | 3,9 R (156 $) | 8,8 R (353 $) |
+| Ritracciamento Nasdaq 100 | 15 | 65% | 6 | 13,3 R (534 $) | 14,0 R (560 $) |
+| Kumo Oro 4H | 6 | 43% | 6 (rimescolati: fino a 12) | 9,0 R (360 $) | 17,9 R (716 $) |
+
+### Sovrapposizioni (dal 2003)
+
+- **Ritracciamento S&P 500 e Nasdaq 100:** in posizione insieme il 70% dei giorni. Sui trade aperti insieme danno lo stesso esito il 78% delle volte (correlazione 0,69): tenerli tutti e due è quasi raddoppiare il rischio sullo stesso trade.
+- **Ritracciamento S&P 500 e Kumo Oro:** insieme solo il 5% dei giorni dell'S&P 500, quindi quasi indipendenti.
+- **Insieme:**
+  - S&P 500 + Kumo Oro: PF 1,37, calo massimo 9,3 R;
+  - aggiungendo il Nasdaq 100: PF 1,36, calo massimo 12,3 R.
+
+### Quadro finale
+
+| Strategia | Giudizio |
+|---|---|
+| Ritracciamento S&P 500 | vantaggio confermato su decenni: la strategia principale |
+| Kumo Oro 4H | positiva su 23 anni con ogni griglia, ma incerta nell'ultimo decennio e non dimostrata: rischio ridotto (per esempio la metà) |
+| Ritracciamento Nasdaq 100 | più debole del previsto e sovrapposta all'S&P 500: solo registro |
+| VWAP Oro | non testabile su più anni: da giudicare con il registro |
+| ORB S&P 500, London Oro, Kumo Nasdaq | non reggono su molti anni |
+| ORB e ritracciamento azioni | i costi annullano il vantaggio |
+
+Quali strategie sono attive dipende dalle variabili su Railway (`STRATEGIE_SPENTE`, `STRATEGIE_OMBRA`), non da questo documento.
 
 ## Tutte le azioni dell'elenco Revolut (`backtest_azioni.py`)
 
@@ -200,11 +340,11 @@ Su Revolut take profit e stop loss si impostano solo dopo l'esecuzione dell'ordi
 
 ## Limiti
 
-- Yahoo dà solo circa 60 giorni di dati a 15 minuti: le strategie intraday si testano su poche decine di trade. Per l'oro e il Nasdaq 100 c'è la prova su 8 anni di Dukascopy, valida solo per le strategie che non usano i volumi.
+- Yahoo dà solo circa 60 giorni di dati a 15 minuti: le strategie intraday si testano su poche decine di trade. Per questo c'è la prova su molti anni di Dukascopy (vedi "Storia lunga con Dukascopy"); il VWAP Oro non si può testare così.
 - Nessun backtest include il filtro notizie.
 - Non sono simulati:
   - il TP1 al 50% e il trailing del London Sweep (solo nel confronto `backtest.py tp1`);
-  - la commissione notturna nel Kumo, che esce comunque dopo circa 10 giorni.
+  - la commissione notturna nel Kumo, che esce comunque dopo circa 10 giorni (simulata solo nella prova Dukascopy del Kumo Oro: costa in media 0,035 R a trade).
 - Se nella stessa candela si toccano stop e target, conta lo stop.
 - **ORB BASE** (`backtest.py orb`) riproduce il bot:
   - opening range alle 09:30 di New York;
