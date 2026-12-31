@@ -34,7 +34,7 @@ Il backtest usa gli stessi indicatori e le stesse regole d'ingresso del bot (`st
 | ORB CAT / AVGO | 60 giorni a 15 min | PF 0,37 (42 trade) / 0,38 (49 trade) con la commissione azioni (solo spread: 1,25 / 1,30) | in perdita, in solo registro |
 | VWAP Reversal Oro | 60 giorni | PF 1,71 su 10 trade | campione troppo piccolo; non testabile su più anni con dati gratuiti |
 | London Sweep Oro | 60 giorni | PF 0,69 su 8 trade | in perdita; su 8 anni di oro spot PF 0,81 su 145 trade (vedi "Storia lunga con Dukascopy") |
-| Kumo Rider Oro 4H | 2 anni | PF 2,29 su 11 trade (candele a orario fisso, 31/12/2026) | su 23 anni di oro spot PF 1,32 su 143 trade con commissione notturna; incerta nell'ultimo decennio, non dimostrata |
+| Kumo Rider Oro 4H | 2 anni | PF 2,29 su 11 trade (candele a orario fisso, 31/12/2026) | su 23 anni di oro spot PF 1,32 su 143 trade con commissione notturna (solo indicativo: 8 segnali su 15 in comune col future); incerta nell'ultimo decennio, non dimostrata |
 | Kumo Rider Nasdaq 1H | 2 anni | 5 trade, tutti in perdita | in perdita; su 8 anni di CFD Nasdaq 100 PF 0,63 su 39 trade |
 | ORB ANT | — | quotata dal 19/11/2026 | backtest impossibile |
 
@@ -175,6 +175,7 @@ Oro spot 2003–2026, candele a orario fisso:
 - **Nell'ultimo decennio** (seconda metà): sopra 1 solo con la griglia del bot; con le altre è in pari. Il vantaggio è chiaro fino al 2015 circa, poi incerto.
 - **Verifica statistica:** i 143 trade sono stati ricampionati 20.000 volte. Con la griglia del bot la media viene zero o negativa nel 5,7% dei casi; con le altre griglie tra il 6% e il 27%. Il vantaggio **non è dimostrato**: per dimostrarlo servirebbero diverse centinaia di trade, cioè decenni a 6 trade l'anno.
 - **Argento** con le stesse regole e la stessa griglia: PF 0,93 su 111 trade. Non conferma l'oro.
+- **Spot e future:** negli stessi 2 anni di Yahoo (fino a dicembre 2026) il future `GC=F` dà 15 trade, PF 3,70, +0,97 R, e lo spot 13 trade, PF 2,99, +0,82 R. Il risultato è simile, ma i segnali in comune sono 8 su 15, sotto la soglia di 2 su 3. Con candele a 4 ore e segnali rari, piccole differenze di prezzo spostano il segnale di una candela o di un giorno. Per il bot, che usa il future, la prova su 23 anni è quindi **solo indicativa**.
 
 ### VWAP Oro con i volumi di GLD
 
@@ -227,7 +228,7 @@ Esempio con 1 R = 40 $. "Caso brutto" = 1 su 20 rimescolando l'ordine dei trade 
 | Strategia | Giudizio |
 |---|---|
 | Ritracciamento S&P 500 | vantaggio confermato su decenni: la strategia principale |
-| Kumo Oro 4H | positiva su 23 anni con ogni griglia, ma incerta nell'ultimo decennio e non dimostrata: rischio ridotto (per esempio la metà) |
+| Kumo Oro 4H | positiva su 23 anni di oro spot con ogni griglia (indicativo per il future), ma incerta nell'ultimo decennio e non dimostrata: rischio ridotto (per esempio la metà) |
 | Ritracciamento Nasdaq 100 | più debole del previsto e sovrapposta all'S&P 500: solo registro |
 | VWAP Oro | non testabile su più anni: da giudicare con il registro |
 | ORB S&P 500, London Oro, Kumo Nasdaq | non reggono su molti anni |
@@ -276,17 +277,17 @@ Una strategia provata su una o due azioni scelte perché conosciute (AVGO, CAT) 
 
 `python3 verifica_backtest.py` riesegue le funzioni del bot su ogni controllo storico e le confronta con il backtest. Usa gli stessi orari dello scheduler, gli stessi dati che Yahoo dava in quel momento e le stesse pause tra segnali. Il controllo gira da solo ogni sabato su GitHub (scheda Actions, "Verifica bot e backtest"): se qualcosa non coincide fallisce e GitHub ti manda una mail. Si può anche lanciare a mano con "Run workflow".
 
-Al 14/12/2026 i segnali e i prezzi coincidono per tutte le strategie verificate. I conteggi cambiano di settimana in settimana, perché Yahoo dà solo gli ultimi 60 giorni a 15 minuti: fa fede il controllo automatico del sabato.
+Al 31/12/2026 i segnali e i prezzi coincidono per tutte le strategie verificate. I conteggi cambiano di settimana in settimana, perché Yahoo dà solo gli ultimi 60 giorni a 15 minuti: fa fede il controllo automatico del sabato.
 
 | Strategia | Segnali uguali |
 |---|---|
-| VWAP Reversal | 10/10 |
-| London Sweep | 7/7 |
-| Kumo Oro | 10/10 |
+| VWAP Reversal | 12/12 |
+| London Sweep | 8/8 |
+| Kumo Oro | 12/12 |
 | Kumo Nasdaq | 5/5 |
-| ORB S&P500 | 58/58 |
+| ORB S&P500 | 56/56 |
 | ORB CAT (solo registro) | 42/42 |
-| ORB AVGO (solo registro) | 49/49 |
+| ORB AVGO (solo registro) | 44/44 |
 | Ritracciamento S&P500 | 152/152 eventi in 4 anni |
 
 ## Costi usati

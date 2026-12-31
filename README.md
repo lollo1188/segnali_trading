@@ -12,21 +12,21 @@ Altri documenti:
 
 | # | Nome (`chiave`) | Strumento | Candele | Segnali (ora italiana) | Backtest |
 |---|---|---|---|---|---|
-| 1 | VWAP Reversal (`vwap_gold`) | Oro | 15 min | 08:27–21:42 | PF 1,71 su 10 trade; con l'ordine limite 9 eseguiti su 11 segnali |
-| 2 | London Sweep (`london_sweep`) | Oro | 15 min | 08:42–09:57, solo long | PF 0,69 su 8 trade |
-| 3 | ORB S&P500 (`orb_sp500`) | S&P 500 | 15 min | 16:02–21:32 | PF 1,40 su 59 trade |
-| 4 | Kumo Rider Oro (`kumo_gold_4h`) | Oro | 4 ore, swing (candele 01, 05, 09… ora italiana d'inverno, 02, 06, 10… d'estate) | 12 min dopo ogni candela 4H | PF 2,29 su 11 trade (Yahoo, 2 anni); oro spot 2003–2026: PF 1,32 su 143 trade con costi prudenti (`docs/BACKTEST.md`) |
-| 5 | Kumo Rider Nasdaq (`kumo_nasdaq`) | Nasdaq 100 | 1 ora, swing | 16:32–21:32, ogni ora | 5 trade, tutti persi |
+| 1 | VWAP Reversal (`vwap_gold`) | Oro | 15 min | 08:27–21:42 | PF 1,71 su 10 trade; con l'ordine limite 9 eseguiti su 11 segnali; non testabile su più anni |
+| 2 | London Sweep (`london_sweep`) | Oro | 15 min | 08:42–09:57, solo long | PF 0,69 su 8 trade; oro spot 2019–2026: PF 0,81 su 145 trade |
+| 3 | ORB S&P500 (`orb_sp500`) | S&P 500 | 15 min | 16:02–21:32 | PF 1,40 su 59 trade; 2017–2026: PF 0,98 su 3.149 trade |
+| 4 | Kumo Rider Oro (`kumo_gold_4h`) | Oro | 4 ore, swing (candele 01, 05, 09… ora italiana d'inverno, 02, 06, 10… d'estate) | 12 min dopo ogni candela 4H | PF 2,29 su 11 trade (Yahoo, 2 anni); oro spot 2003–2026: PF 1,32 su 143 trade con costi prudenti, solo indicativo (`docs/BACKTEST.md`) |
+| 5 | Kumo Rider Nasdaq (`kumo_nasdaq`) | Nasdaq 100 | 1 ora, swing | 16:32–21:32, ogni ora | 5 trade, tutti persi; 2019–2026: PF 0,63 su 39 trade |
 | 6 | ORB Anthropic (`orb_ant`) | ANT | 15 min | 16:00–20:30 | impossibile |
 | 7 | ORB Caterpillar (`orb_cat`) | CAT | 15 min | 16:00–20:30 | PF 0,37 su 42 trade con le commissioni |
 | 8 | ORB Broadcom (`orb_avgo`) | AVGO | 15 min | 16:00–20:30 | PF 0,38 su 49 trade con le commissioni |
 | 9 | Ritracciamento S&P500 (`pullback_sp500`) | S&P 500 | giornaliera | ~22:10 | **PF 1,43 su 506 trade dal 1993** |
 | 10 | Ritracciamento Broadcom (`pullback_avgo`) | AVGO | giornaliera | ~22:10 | PF 0,98 su 262 trade con le commissioni (1,44 senza) |
-| 11 | Ritracciamento Nasdaq (`pullback_nasdaq`) | Nasdaq 100 | giornaliera | 👻 solo registro | PF 1,27–1,56 su 505 trade (il resoconto del sabato usa 609 trade, da `R_ATTESO`) |
+| 11 | Ritracciamento Nasdaq (`pullback_nasdaq`) | Nasdaq 100 | giornaliera | 👻 solo registro | PF 1,27–1,56 su 505 trade uscendo alla chiusura; uscendo all'apertura come il bot PF 1,13 su 609 trade (`R_ATTESO`) |
 
 La tabella elenca tutte le strategie del codice: quali sono accese, spente o in solo registro lo decidono le variabili su Railway (vedi [Variabili opzionali](#-installazione-su-railway)) e lo dice il messaggio di avvio.
 
-**Solo il ritracciamento ha un backtest su decenni di dati.** Le strategie intraday si possono testare solo su circa 60 giorni e i loro PF non dimostrano un vantaggio. Dettagli in [docs/BACKTEST.md](docs/BACKTEST.md).
+**Backtest su molti anni.** Il ritracciamento usa decenni di dati giornalieri di Yahoo. Yahoo dà solo circa 60 giorni a 15 minuti, quindi le strategie intraday sono state provate anche su 8–23 anni di dati Dukascopy: a parte il Kumo Oro, nessuna regge. Il VWAP Oro non si può provare così. Dettagli in [docs/BACKTEST.md](docs/BACKTEST.md).
 
 **ORB (3, 6, 7, 8): breakout della prima candela di Wall Street**
 - La candela di riferimento è quella delle 09:30 di New York.
